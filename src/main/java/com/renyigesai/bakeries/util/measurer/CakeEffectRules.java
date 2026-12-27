@@ -23,6 +23,11 @@ public class CakeEffectRules {
         RULES.add(rule);
     }
 
+    /** 清空已注册的蛋糕效果规则，防止重复启动服务端时叠加注册 */
+    public static void clearRules() {
+        RULES.clear();
+    }
+
     public static List<Function<List<MobEffectInstance>, List<MobEffectInstance>>> getRules() {
         return RULES;
     }

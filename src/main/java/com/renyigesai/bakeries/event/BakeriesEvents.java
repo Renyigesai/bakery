@@ -20,6 +20,7 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -59,20 +60,30 @@ public class BakeriesEvents {
 
     @SubscribeEvent
     public static void onUseCreeper(PlayerInteractEvent.EntityInteract event){
+        if (event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
         Player entity = event.getEntity();
         Entity target = event.getTarget();
-        if (entity != null && entity.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof BaguetteItem baguetteItem && target instanceof Creeper){
-            Level level = event.getEntity().level();
-            double x = target.getX();
-            double y = target.getY();
-            double z = target.getZ();
-            ItemStack hand = entity.getItemInHand(InteractionHand.MAIN_HAND);
-            if (((Creeper) target).getRandom().nextInt(3) == 0) {
-                target.spawnAtLocation(new ItemStack(BakeriesItems.MUSIC_DISC_BAKING_IN_PROGRESS.get()));
+        if (entity != null && entity.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof BaguetteItem baguetteItem && target instanceof Creeper creeper){
+            Level level = entity.level();
+            // 仅在服务端主手结算交互，避免客户端生成幽灵唱片及双端重复消耗法棍
+            if (!level.isClientSide()) {
+                double x = target.getX();
+                double y = target.getY();
+                double z = target.getZ();
+                ItemStack hand = entity.getItemInHand(InteractionHand.MAIN_HAND);
+                if (creeper.getRandom().nextInt(3) == 0) {
+                    target.spawnAtLocation(new ItemStack(BakeriesItems.MUSIC_DISC_BAKING_IN_PROGRESS.get()));
+                }
+                baguetteItem.consume(hand, entity);
+                if (level instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.BREAD)), x, y + target.getBbHeight() / 2.0, z, 6, 0.15D, 0.15D, 0.15D, 0.05D);
+                }
+                level.playSound(null, BlockPos.containing(x, y, z), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS);
             }
-            baguetteItem.consume(hand,null);
-            level.addParticle(new ItemParticleOption(ParticleTypes.ITEM,new ItemStack(Items.BREAD)),x,y+target.getBbHeight()/2,z,((double)level.random.nextFloat() - 0.5D) * 0.08D, ((double)level.random.nextFloat() - 0.5D) * 0.08D, ((double)level.random.nextFloat() - 0.5D) * 0.08D);
-            level.playSound(null,new BlockPos((int) x,(int)y,(int)z),SoundEvents.GENERIC_EAT, SoundSource.PLAYERS);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
         }
     }
 
@@ -200,7 +211,8 @@ public class BakeriesEvents {
     }
 
     private static void initCakeEffectRules(){
-
+        // 每次服务端启动时先清空旧规则，保证单人或局域网重进存档时的注册幂等性
+        CakeEffectRules.clearRules();
         CakeEffectRulesRegistrationEvent event = new CakeEffectRulesRegistrationEvent();
         event.registerRule(CakeEffectRules::tooDisgusting);
         event.registerRule(CakeEffectRules::amplification);
