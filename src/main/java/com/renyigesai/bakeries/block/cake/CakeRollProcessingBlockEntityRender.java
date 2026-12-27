@@ -24,6 +24,11 @@ public class CakeRollProcessingBlockEntityRender implements BlockEntityRenderer<
 
     @Override
     public void render(CakeRollProcessingBlockEntity entity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, int pPackedOverlay) {
+        // 离世界渲染时 level 可能为 null，提前返回以避免光照查询抛出空指针异常
+        Level level = entity.getLevel();
+        if (level == null) {
+            return;
+        }
         BlockState blockState = entity.getBlockState();
         if (!blockState.getValue(CakeRollProcessingBlock.ROLL)){
             Direction direction = entity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
@@ -39,7 +44,7 @@ public class CakeRollProcessingBlockEntityRender implements BlockEntityRenderer<
                     pPoseStack.mulPose(Axis.XP.rotationDegrees(-90));
                     pPoseStack.translate(itemOff.x, itemOff.y, 0.0);
                     pPoseStack.scale(0.285f, 0.285f, 0.285f);
-                    setRenderItemModel(stackInSlot,entity.getLevel(),entity.getBlockPos(),pPackedOverlay,pPoseStack,pBuffer,posLong);
+                    setRenderItemModel(stackInSlot, level, entity.getBlockPos(), pPackedOverlay, pPoseStack, pBuffer, posLong);
                     pPoseStack.popPose();
                 }
             }
@@ -47,6 +52,9 @@ public class CakeRollProcessingBlockEntityRender implements BlockEntityRenderer<
     }
 
     private void setRenderItemModel(ItemStack stack, Level level, BlockPos pos, int packedOverlay, PoseStack poseStack, MultiBufferSource buffer, int posLong){
+        if (level == null) {
+            return;
+        }
         Minecraft.getInstance().getItemRenderer().renderStatic(
                 stack, ItemDisplayContext.FIXED, LevelRenderer.getLightColor(level, pos), packedOverlay, poseStack, buffer, level, posLong + 1);
     }

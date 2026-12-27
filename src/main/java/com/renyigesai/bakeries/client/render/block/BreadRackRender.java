@@ -23,10 +23,12 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec2;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -127,14 +129,19 @@ public class BreadRackRender implements IBBlockEntityRenderer<BreadRackBlockEnti
 
         float progress = rack.getProgress(pPartialTick);
         Direction direction = rack.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
-        float doorX = getLeftByBlock(rack.getLevel(), rack.getBlockPos(), direction.getOpposite()).isAir() ? -12F : 12F;
+        // 离世界渲染或区块卸载边缘帧中 level 可能为 null，跳过邻居方块查询并采用默认偏移
+        Level level = rack.getLevel();
+        float doorX = (level == null || getLeftByBlock(level, rack.getBlockPos(), direction.getOpposite()).isAir()) ? -12F : 12F;
         this.model.getAll().x = -progress * doorX;
 
         this.model.renderToBuffer(poseStack, vertexConsumer, i, i1, 1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();
     }
 
-    protected BlockState getLeftByBlock(Level level, BlockPos pos, Direction direction) {
+    protected BlockState getLeftByBlock(@Nullable Level level, BlockPos pos, Direction direction) {
+        if (level == null) {
+            return Blocks.AIR.defaultBlockState();
+        }
         return level.getBlockState(pos.relative(direction.getCounterClockWise()));
     }
 }
