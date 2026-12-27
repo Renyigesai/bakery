@@ -1,0 +1,54 @@
+# Forge 1.20.1 持续集成工作流：自动编译、资源处理与重混淆打包验证
+name: Forge 1.20.1 构建校验
+
+on:
+  push:
+    branches:
+      - 'master'
+  pull_request:
+    branches:
+      - 'master'
+  workflow_dispatch:
+
+# 遵循最小权限原则，仅授予仓库内容只读权限
+permissions:
+  contents: read
+
+# 同一 PR 或分支连续推送时自动取消未完成的旧运行，避免浪费构建资源
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: 编译与重混淆打包
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出仓库代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 配置 Gradle 缓存
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          # 保持只读最小权限边界，不向仓库提交依赖图
+          dependency-graph: disabled
+
+      - name: 执行编译与重混淆打包
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: 归档重混淆模组产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: bakeries-forge-1.20.1-jar
+          path: build/libs/*.jar
+          retention-days: 14
+          if-no-files-found: error
