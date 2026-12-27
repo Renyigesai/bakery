@@ -43,13 +43,18 @@ public class MagneticPlateRenderer implements IBBlockEntityRenderer<MagneticPlat
     }
 
     private void renderTool(ItemStack stack, MagneticPlateBlockEntity tile, PoseStack poseStack, float pPartialTick, MultiBufferSource buffer, int packedLight, int packedOverlay, int slot) {
-        float u, v;
-        if (slot == 0) {
-            u = tile.getXyo()[0];
-            v = tile.getXyo()[1];
-        } else {
-            u = tile.getXyo()[2];
-            v = tile.getXyo()[3];
+        // 渲染前校验 xyo 非空且长度至少为 4，不足时回退到 0f 避免越界崩溃
+        float[] xyo = tile.getXyo();
+        float u = 0f;
+        float v = 0f;
+        if (xyo != null && xyo.length >= 4) {
+            if (slot == 0) {
+                u = xyo[0];
+                v = xyo[1];
+            } else {
+                u = xyo[2];
+                v = xyo[3];
+            }
         }
 
         int posLong = (int) tile.getBlockPos().asLong();
