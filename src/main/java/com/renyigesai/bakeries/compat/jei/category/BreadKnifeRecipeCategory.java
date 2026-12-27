@@ -66,6 +66,6 @@ public class BreadKnifeRecipeCategory implements IRecipeCategory<BreadKnifeRecip
             builder.addSlot(RecipeIngredientRole.OUTPUT,74 + (i * 16),2).addItemStack(output.get(i));
         }
         //添加图标
-        builder.addSlot(RecipeIngredientRole.OUTPUT,3,3).addItemStack(new ItemStack(BakeriesItems.BREAD_KNIFE.get()));
+        builder.addSlot(RecipeIngredientRole.CATALYST,3,3).addItemStack(new ItemStack(BakeriesItems.BREAD_KNIFE.get()));
     }
 }
