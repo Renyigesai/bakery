@@ -4,7 +4,6 @@ import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.block.HorizontalConnectBlock;
 import com.renyigesai.bakeries.util.ItemUtils;
 import com.renyigesai.bakeries.util.WorldUtil;
-import com.renyigesai.bakeries.util.measurer.ClientUtilsMeasurer;
 import com.renyigesai.bakeries.util.measurer.IUtilsMeasurer;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
@@ -82,9 +81,9 @@ public class LuminousLightSignBlock extends HorizontalConnectBlock implements En
         if (blockEntity instanceof LuminousLightSignBlockEntity sign){
             IUtilsMeasurer utilsMeasurer = BakeriesMod.utilsMeasurer;
             String text = component.getString();
-            if (utilsMeasurer instanceof ClientUtilsMeasurer clientUtilsMeasurer){
-                int length = clientUtilsMeasurer.getLength(text);
-                String cutText = component.getString(clientUtilsMeasurer.getLength(text,45));
+            if (utilsMeasurer != null){
+                int length = utilsMeasurer.getLength(text);
+                String cutText = component.getString(utilsMeasurer.getLength(text,45));
                 sign.setText(cutText);
                 sign.setCenter(isCenter);
                 sign.update();

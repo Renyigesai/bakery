@@ -1,10 +1,11 @@
 package com.renyigesai.bakeries.network;
 
-import com.renyigesai.bakeries.block.baysalt_frame.BaysaltFrameBlockEntity;
-import net.minecraft.client.Minecraft;
+import com.renyigesai.bakeries.client.ClientPacketHandlers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
@@ -31,10 +32,8 @@ public class FluidSyncS2CPacket {
 
     public void handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
-        context.enqueueWork(() -> {
-            if(Minecraft.getInstance().level.getBlockEntity(pos) instanceof BaysaltFrameBlockEntity blockEntity) {
-                blockEntity.setFluid(this.fluidStack);
-            }
-        });
+        context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> ClientPacketHandlers.handleFluidSync(this.pos, this.fluidStack)));
+        context.setPacketHandled(true);
     }
 }
