@@ -5,9 +5,11 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -79,10 +81,15 @@ public class MagneticPlateModel implements BakedModel {
             return quads.get(0).getSprite();
         }
 
-        // 4. 最后回退：粒子图标
+        // 4. 最后回退：粒子图标（校验精灵自身资源标识而非图集路径，过滤缺失贴图）
         TextureAtlasSprite particle = textureModel.getParticleIcon();
-        if (particle != null && !particle.atlasLocation().getPath().contains("missingno")) {
-            return particle;
+        if (particle != null && particle.contents() != null) {
+            ResourceLocation spriteName = particle.contents().name();
+            if (spriteName != null
+                    && !MissingTextureAtlasSprite.getLocation().equals(spriteName)
+                    && !spriteName.getPath().contains("missingno")) {
+                return particle;
+            }
         }
         return null;
     }

@@ -40,6 +40,9 @@ public class  StoneKilnOverlay implements ILookOverlay<StoneKilnBlockEntity>{
          * */
 
         float scale = 1.5f;
+        // 绘制透明 HUD 纹理前按需开启混合
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(w, h, 0); // 调整平移坐标
         guiGraphics.pose().scale(scale, scale, scale);
@@ -55,11 +58,8 @@ public class  StoneKilnOverlay implements ILookOverlay<StoneKilnBlockEntity>{
             guiGraphics.drawString(mc.font, Component.translatable("tip.bakeries.stone_kiln_stone_kiln_shovel"),25,35,16777215);
         }
         guiGraphics.pose().popPose();
-        RenderSystem.depthMask(true);
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+        // 仅重置着色器颜色，避免在 RenderGuiEvent.Pre 末尾强改深度测试与混合状态污染后续 HUD
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private static int getProgressWidth(StoneKilnBlockEntity stoneKilnBlockEntity) {
