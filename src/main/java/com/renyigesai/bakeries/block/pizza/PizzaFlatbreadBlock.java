@@ -2,6 +2,7 @@ package com.renyigesai.bakeries.block.pizza;
 
 import com.renyigesai.bakeries.block.blender.BlenderBlockEntity;
 import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.init.BakeriesItemTag;
 import com.renyigesai.bakeries.init.BakeriesParticleTypes;
 import com.renyigesai.bakeries.item.StoneKilnShovelItem;
 import net.minecraft.core.BlockPos;
@@ -78,7 +79,7 @@ public class PizzaFlatbreadBlock extends BaseEntityBlock {
         }
 
         if (!pState.getValue(SAUCE)){
-            if (itemInHand.is(ItemTags.create(new ResourceLocation("forge", "crops/tomato")))){
+            if (itemInHand.is(BakeriesItemTag.FORGE_CROPS_TOMATO)){
                 pLevel.scheduleTick(pPos, this, 8);
                 if (!pPlayer.getAbilities().instabuild){
                     itemInHand.shrink(1);
@@ -92,7 +93,7 @@ public class PizzaFlatbreadBlock extends BaseEntityBlock {
         }
         boolean flag = false;
         boolean isCheese = false;
-            if (itemInHand.is(ItemTags.create(new ResourceLocation("forge", "cheese")))){
+            if (itemInHand.is(BakeriesItemTag.FORGE_CHEESE)){
                 if (pizza.getCheeses().getStackInSlot(0).isEmpty()){
                     pizza.getCheeses().setStackInSlot(0,itemInHand.copy());
                     pizza.updateBlock();

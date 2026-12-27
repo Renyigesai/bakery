@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class PileBlock extends HorizontalDirectionalBlock {
+    private static final VoxelShape SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 4.0D, 15.0D);
     public static final SoundType PASTRY = new SoundType(1.0F, 1.0F, SoundEvents.WOOL_BREAK, SoundEvents.WOOL_STEP, BakeriesSounds.PASTRY_PLACE.get(), SoundEvents.WOOL_HIT, SoundEvents.WOOL_FALL);
     public static final IntegerProperty integerProperty = IntegerProperty.create("pile", 1, 4);
 
@@ -63,7 +64,7 @@ public class PileBlock extends HorizontalDirectionalBlock {
 
     @Override
     public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context) {
-        return Block.box(1.0D, 0.0D, 1.0D, 15.0D, 4.0D, 15.0D);
+        return SHAPE;
     }
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext pContext) {

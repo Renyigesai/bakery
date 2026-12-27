@@ -2,6 +2,7 @@ package com.renyigesai.bakeries.block;
 
 import com.renyigesai.bakeries.util.ItemUtils;
 import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.init.BakeriesItemTag;
 import com.renyigesai.bakeries.init.BakeriesItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,7 +46,7 @@ public class MilkTankBlock extends TankBlock {
             return ladleOut(pLevel,pPos,pState,pPlayer,pHand);
         } else if (hand.is(BakeriesItems.BOTTLE_MILK.get())) {
             return fillMilk(pLevel,pPos,pState,pPlayer,pHand);
-        } else if (hand.is(ItemTags.create(new ResourceLocation("forge","salt")))) {
+        } else if (hand.is(BakeriesItemTag.FORGE_SALT)) {
             return fillSalt(pLevel,pPos,pState,pPlayer,pHand);
         }
         return super.use(pState, pLevel, pPos, pPlayer, pHand, pHit);

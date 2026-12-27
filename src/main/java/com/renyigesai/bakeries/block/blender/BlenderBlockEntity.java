@@ -29,6 +29,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -81,6 +82,10 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
     public float progressOld;
     public float rProgress;
     public float rProgressOld;
+
+    // 搅拌机配方缓存查询器与复用输入容器，避免每刻分配容器并兼容数据包重载
+    private final RecipeManager.CachedCheck<SimpleContainer, BlenderRecipe> quickCheck = RecipeManager.createCheck(BlenderRecipe.Type.INSTANCE);
+    private final SimpleContainer recipeCheckContainer = new SimpleContainer(9);
 
     public BlenderBlockEntity(BlockPos pos, BlockState state) {
         super(BakeriesBlocks.BLENDER_ENTITY.get(), pos, state);
@@ -275,22 +280,27 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
     }
 
     private Optional<BlenderRecipe> getCurrentRecipe() {
-        SimpleContainer inventory = new SimpleContainer(9);
-        List<ItemStack> inputs = new ArrayList<>();
-
+        if (this.level == null) {
+            return Optional.empty();
+        }
+        int count = 0;
         for (int i = 0; i < 9; i++) {
             ItemStack stack = this.inventory.getStackInSlot(i);
             if (!stack.isEmpty()) {
-                inputs.add(stack);
+                this.recipeCheckContainer.setItem(count++, stack);
             }
         }
-
-        for (int i = 0; i < inputs.size(); i++) {
-            inventory.setItem(i, inputs.get(i));
+        if (count == 0) {
+            return Optional.empty();
         }
-
-        return level.getRecipeManager()
-                .getRecipeFor(BlenderRecipe.Type.INSTANCE, inventory, level);
+        for (int i = count; i < 9; i++) {
+            this.recipeCheckContainer.setItem(i, ItemStack.EMPTY);
+        }
+        Optional<BlenderRecipe> recipe = this.quickCheck.getRecipeFor(this.recipeCheckContainer, this.level);
+        for (int i = 0; i < count; i++) {
+            this.recipeCheckContainer.setItem(i, ItemStack.EMPTY);
+        }
+        return recipe;
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, BlenderBlockEntity blockEntity){
@@ -352,38 +362,12 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
     }
 
     private boolean craftItem() {
-        Optional<? extends Recipe<?>> recipeOptional = Optional.empty();
-        boolean save = false;
-        if (theSameRecipe()){
-            ResourceLocation cachedId = parseCachedRecipeId(cacheRecipeId);
-            if (cachedId != null) {
-                Optional<? extends Recipe<?>> recipe = this.level.getRecipeManager().byKey(cachedId);
-                if (recipe.isPresent()){
-                    recipeOptional = recipe;
-                }
-            }
-            // 缓存配方解析失败或已被移除时，回退重新匹配并刷新缓存
-            if (recipeOptional.isEmpty()) {
-                recipeOptional = getCurrentRecipe();
-                save = true;
-            }
-        }else {
-            recipeOptional = getCurrentRecipe();
-            save = true;
-        }
+        Optional<BlenderRecipe> recipeOptional = getCurrentRecipe();
         if (recipeOptional.isEmpty()) {
             cookingTotalTime = 0;
             return false;
         }
-        if (recipeOptional.get() instanceof BlenderRecipe blenderRecipe){
-
-        }else {
-            cookingTotalTime = 0;
-            return false;
-        }
-        if (save){
-            saveRecipe(blenderRecipe);
-        }
+        BlenderRecipe blenderRecipe = recipeOptional.get();
         ItemStack resultItem = blenderRecipe.getResultItem(null);
         ItemStack outputStack = inventory.getStackInSlot(OUTPUT_SLOT);
         if (!canCraft(resultItem, outputStack) || !isContainer(blenderRecipe)) {

@@ -23,6 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -71,9 +72,17 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
     public float progressOld;
     public FermentationBoxBlockEntity.State state = FermentationBoxBlockEntity.State.CLOSE;
 
+    // 为每个发酵箱槽位维护独立的配方缓存查询器并复用单槽容器
+    @SuppressWarnings("unchecked")
+    private final RecipeManager.CachedCheck<SimpleContainer, FermentationBoxRecipe>[] quickChecks = new RecipeManager.CachedCheck[6];
+    private final SimpleContainer recipeCheckContainer = new SimpleContainer(1);
+
     public FermentationBoxBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BakeriesBlocks.FERMENTATION_BOX_ENTITY.get(), pPos, pBlockState);
         this.fermentationTime = new int[6];
+        for (int i = 0; i < this.quickChecks.length; i++) {
+            this.quickChecks[i] = RecipeManager.createCheck(BakeriesRecipeTypes.FERMENTATION_BOX.get());
+        }
     }
 
     @Override
@@ -339,7 +348,7 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
             if (stackInSlot.isEmpty()) {
                 continue;
             }
-            Optional<FermentationBoxRecipe> currentRecipe = fermentation.getCurrentRecipe(stackInSlot);
+            Optional<FermentationBoxRecipe> currentRecipe = fermentation.getCurrentRecipe(i, stackInSlot);
             if (currentRecipe.isPresent()){
                 int time = fermentation.fermentationTime[i];
                 if (time < fermentation.fermentationMaxTime){
@@ -414,8 +423,14 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
         return deviation <= 100;
     }
 
-    private Optional<FermentationBoxRecipe> getCurrentRecipe(ItemStack stack) {
-        return level.getRecipeManager().getRecipeFor(BakeriesRecipeTypes.FERMENTATION_BOX.get(), new SimpleContainer(stack), level);
+    private Optional<FermentationBoxRecipe> getCurrentRecipe(int slot, ItemStack stack) {
+        if (this.level == null || stack.isEmpty() || slot < 0 || slot >= this.quickChecks.length) {
+            return Optional.empty();
+        }
+        this.recipeCheckContainer.setItem(0, stack);
+        Optional<FermentationBoxRecipe> recipe = this.quickChecks[slot].getRecipeFor(this.recipeCheckContainer, this.level);
+        this.recipeCheckContainer.setItem(0, ItemStack.EMPTY);
+        return recipe;
     }
 
     @Override

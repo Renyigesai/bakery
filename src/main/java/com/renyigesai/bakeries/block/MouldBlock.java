@@ -25,6 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.function.Supplier;
 
 public class MouldBlock extends HorizontalDirectionalBlock {
+    private static final VoxelShape SHAPE = box(2.0D, 0.0D, 2.0D, 14.0D, 7.0D, 14.0D);
     public final Supplier<Item> mould;
     public MouldBlock(Supplier<Item> mould) {
         super(BlockBehaviour.Properties.of().sound(SoundType.METAL).strength(0.5F,0.5F));
@@ -33,7 +34,7 @@ public class MouldBlock extends HorizontalDirectionalBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        return box(2.0D, 0.0D, 2.0D, 14.0D, 7.0D, 14.0D);
+        return SHAPE;
     }
 
     @Override

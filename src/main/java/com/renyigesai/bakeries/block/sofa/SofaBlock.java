@@ -1,6 +1,7 @@
 package com.renyigesai.bakeries.block.sofa;
 
 import com.renyigesai.bakeries.block.HorizontalConnectBlock;
+import com.renyigesai.bakeries.init.BakeriesBlockTag;
 import com.renyigesai.bakeries.init.BakeriesEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +18,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SofaBlock extends HorizontalConnectBlock {
+    private static final VoxelShape SHAPE_SOUTH = box(0, 0, 1, 16, 12, 16);
+    private static final VoxelShape SHAPE_NORTH = box(0, 0, 0, 16, 12, 15);
+    private static final VoxelShape SHAPE_EAST = box(1, 0, 0, 16, 12, 16);
+    private static final VoxelShape SHAPE_WEST = box(0, 0, 0, 15, 12, 16);
+
     public SofaBlock(Properties pProperties) {
         super(pProperties);
     }
@@ -25,10 +31,10 @@ public class SofaBlock extends HorizontalConnectBlock {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return switch (state.getValue(FACING)) {
-            default -> box(0, 0, 1, 16, 12, 16);
-            case NORTH -> box(0, 0, 0, 16, 12, 15);
-            case EAST -> box(1, 0, 0, 16, 12, 16);
-            case WEST -> box(0, 0, 0, 15, 12, 16);
+            default -> SHAPE_SOUTH;
+            case NORTH -> SHAPE_NORTH;
+            case EAST -> SHAPE_EAST;
+            case WEST -> SHAPE_WEST;
         };
     }
 
@@ -43,7 +49,7 @@ public class SofaBlock extends HorizontalConnectBlock {
 
     @Override
     public boolean matchConnect(BlockState state) {
-        return state.is(BlockTags.create(new ResourceLocation("bakeries","sofa")));
+        return state.is(BakeriesBlockTag.SOFA);
     }
 
     private void sit(Level world, BlockPos pos, Player pPlayer){
