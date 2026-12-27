@@ -54,12 +54,18 @@ public class MooncakeRecipe implements CraftingRecipe {
             } else if (input.is(Items.HONEY_BOTTLE)) {
                 sugar ++;
             }else {
+                if (input.isEmpty()) {
+                    continue;
+                }
                 if (input.getFoodProperties(null) != null && !input.is(BakeriesItems.MOONCAKE.get())){
                     if (input.getCount() == 1){
                         food ++;
                     }else {
                         return false;
                     }
+                } else {
+                    // 拒绝无关非食物物品与月饼本身，防止合成时被错误吞噬
+                    return false;
                 }
             }
         }

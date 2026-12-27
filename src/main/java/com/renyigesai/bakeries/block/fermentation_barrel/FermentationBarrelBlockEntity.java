@@ -107,11 +107,12 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
     }
 
     public void drops(FermentationBarrelBlockEntity blockEntity) {
-        SimpleContainer inventory = new SimpleContainer(7);
-        for (int i = 0; i < 6; i++) {
+        // 遍历全部 0-8 槽位，确保容器槽（6）与成品暂存槽（7）不会在破坏时丢失
+        int slots = blockEntity.inventory.getSlots();
+        SimpleContainer inventory = new SimpleContainer(slots);
+        for (int i = 0; i < slots; i++) {
             inventory.setItem(i, blockEntity.inventory.getStackInSlot(i));
         }
-        inventory.setItem(6,blockEntity.inventory.getStackInSlot(OUTPUT_SLOT));
         if (this.level != null) {
             Containers.dropContents(this.level, this.worldPosition, inventory);
         }

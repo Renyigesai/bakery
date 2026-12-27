@@ -2,14 +2,17 @@ package com.renyigesai.bakeries.block.stone_kiln;
 
 import com.renyigesai.bakeries.init.BakeriesBlocks;
 import com.renyigesai.bakeries.item.StoneKilnShovelItem;
+import com.renyigesai.bakeries.util.ItemUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -77,7 +80,8 @@ public class StoneKilnBlock extends BaseEntityBlock {
                 if (itemInHand.getItem() instanceof FlintAndSteelItem){
                     pLevel.setBlock(pPos, pState.setValue(LIT,true),3);
                     if (!pPlayer.getAbilities().instabuild) {
-                        itemInHand.shrink(1);
+                        // 非创造模式下仅扣除 1 点耐久，避免整把销毁打火石
+                        itemInHand.hurtAndBreak(1, pPlayer, p -> p.broadcastBreakEvent(pHand));
                     }
                     pLevel.playSound(null, pPos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.8F, 0.8F);
                     return InteractionResult.SUCCESS;
@@ -87,15 +91,17 @@ public class StoneKilnBlock extends BaseEntityBlock {
                     pLevel.setBlock(pPos, pState.setValue(LIT,false),3);
                     if (!pPlayer.getAbilities().instabuild){
                         itemInHand.shrink(1);
+                        // 仅在非创造模式下归还空桶，满背包时自动掉落至玩家脚下
+                        ItemUtils.givePlayerItem(pPlayer, new ItemStack(Items.BUCKET));
                     }
-                    pPlayer.addItem(new ItemStack(Items.BUCKET));
                     pLevel.playSound(null, pPos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.8F, 0.8F);
                     return InteractionResult.SUCCESS;
                 }
                 if (itemInHand.getItem() instanceof ShovelItem && !(itemInHand.getItem() instanceof StoneKilnShovelItem)){
                     pLevel.setBlock(pPos, pState.setValue(LIT,false),3);
                     if (!pPlayer.getAbilities().instabuild) {
-                        itemInHand.shrink(1);
+                        // 非创造模式下仅扣除 1 点耐久，避免整把销毁铲子
+                        itemInHand.hurtAndBreak(1, pPlayer, p -> p.broadcastBreakEvent(pHand));
                     }
                     pLevel.playSound(null, pPos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.8F);
                     return InteractionResult.SUCCESS;
@@ -118,6 +124,24 @@ public class StoneKilnBlock extends BaseEntityBlock {
                 pLevel.addParticle(ParticleTypes.FLAME, d0 + pRandom.nextDouble() * 0.6D - 0.3D, d1 + pRandom.nextDouble() * 0.6D - 0.3D, d2 + pRandom.nextDouble() * 0.6D - 0.3D , 0.0D, 0.0D, 0.0D);
             }
             pLevel.addParticle(ParticleTypes.LARGE_SMOKE, d0 + pRandom.nextDouble() * 0.6D - 0.3D, d1 + pRandom.nextDouble() * 0.6D - 0.3D, d2 + pRandom.nextDouble() * 0.6D - 0.3D , 0.0D, 0.0D, 0.0D);
+        }
+    }
+
+    @Override
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
+        // 仅在方块类型变更时掉落内部物品，避免点燃或熄灭状态切换误触发掉落
+        if (pState.getBlock() != pNewState.getBlock()) {
+            BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
+            if (blockEntity instanceof StoneKilnBlockEntity kiln) {
+                int slots = kiln.getInventory().getSlots();
+                SimpleContainer container = new SimpleContainer(slots);
+                for (int i = 0; i < slots; i++) {
+                    container.setItem(i, kiln.getInventory().getStackInSlot(i));
+                }
+                Containers.dropContents(pLevel, pPos, container);
+                pLevel.updateNeighbourForOutputSignal(pPos, this);
+            }
+            super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
         }
     }
 

@@ -77,13 +77,14 @@ public class MilkTankBlock extends TankBlock {
     public static InteractionResult fillSalt(Level level, BlockPos pos, BlockState state, Player playerIn,InteractionHand pHand){
         ItemStack handStack = playerIn.getItemInHand(pHand);
         int milk = state.getValue(MILK);
-        if (milk == 3) {
-            level.setBlock(pos, state.setValue(SALT, true), 0);
-            handStack.shrink(1);
+        // 仅在满奶且尚未加盐时消耗 1 份盐，并以标志位 3 同步方块状态
+        if (milk == 3 && !state.getValue(SALT)) {
+            level.setBlock(pos, state.setValue(SALT, true), 3);
             ItemUtils.shrink(handStack,1,playerIn);
             level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.8F, 0.8F);
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.PASS;
     }
 
     @Override
