@@ -100,6 +100,13 @@ public class BakeriesClientHandler {
 
     }
 
+    @SubscribeEvent
+    public static void onBakingCompleted(ModelEvent.BakingCompleted event) {
+        // 资源包重载或模型重新烘焙完成后清空客户端模型与路径缓存，防止残留陈旧贴图
+        MagneticPlateRenderer.clearModelCache();
+        CustomCakeRenderer.clearCache();
+    }
+
     private static void registerItemModel(ResourceLocation itemId, ModelEvent.ModifyBakingResult event){
         ModelResourceLocation itemModelKey = new ModelResourceLocation(itemId, "inventory");
         BakedModel originalModel = event.getModels().get(itemModelKey);

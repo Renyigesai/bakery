@@ -15,12 +15,58 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class MagneticPlateRenderer implements IBBlockEntityRenderer<MagneticPlateBlockEntity> {
 
     public static final ResourceLocation DEFAULT_TEXTURE =
             new ResourceLocation("bakeries", "textures/block/magnetic_plate.png");
+    private static final int MAX_MODEL_CACHE_SIZE = 512;
+
+    // 按磁吸板自身状态与伪装方块状态缓存烘焙模型，并限制上限防止长期游玩内存泄漏
+    private static final Map<ModelCacheKey, MagneticPlateModel> MODEL_CACHE = new LinkedHashMap<>(64, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<ModelCacheKey, MagneticPlateModel> eldest) {
+            return size() > MAX_MODEL_CACHE_SIZE;
+        }
+    };
+
+    private record ModelCacheKey(BlockState shapeState, BlockState textureState) {
+    }
+
+    /**
+     * 在客户端资源包重载或模型重新烘焙完成后清空磁吸板模型缓存。
+     */
+    public static void clearModelCache() {
+        synchronized (MODEL_CACHE) {
+            MODEL_CACHE.clear();
+        }
+    }
+
+    private static MagneticPlateModel getOrCreateModel(BlockState shapeState, BlockState textureState) {
+        ModelCacheKey key = new ModelCacheKey(shapeState, textureState);
+        synchronized (MODEL_CACHE) {
+            MagneticPlateModel cached = MODEL_CACHE.get(key);
+            if (cached != null) {
+                return cached;
+            }
+        }
+        BakedModel blockModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(textureState);
+        BakedModel mpModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(shapeState);
+        MagneticPlateModel created = new MagneticPlateModel(mpModel, blockModel, textureState);
+        synchronized (MODEL_CACHE) {
+            MagneticPlateModel existing = MODEL_CACHE.get(key);
+            if (existing != null) {
+                return existing;
+            }
+            MODEL_CACHE.put(key, created);
+        }
+        return created;
+    }
 
     public MagneticPlateRenderer(BlockEntityRendererProvider.Context pContext) {
 
@@ -99,13 +145,12 @@ public class MagneticPlateRenderer implements IBBlockEntityRenderer<MagneticPlat
             return;
         }
 
-        BakedModel blockModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(tile.getBlock().defaultBlockState());
-        BakedModel mpModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(tile.getBlockState());
-
-        MagneticPlateModel magneticPlateModel = new MagneticPlateModel(mpModel, blockModel,tile.getBlock().defaultBlockState());
+        BlockState shapeState = tile.getBlockState();
+        BlockState textureState = tile.getBlock().defaultBlockState();
+        MagneticPlateModel magneticPlateModel = getOrCreateModel(shapeState, textureState);
 
         poseStack.pushPose();
-        renderModel(level, tile.getBlockState(), tile.getBlockPos(), magneticPlateModel, poseStack, buffer, packedLight, packedOverlay);
+        renderModel(level, shapeState, tile.getBlockPos(), magneticPlateModel, poseStack, buffer, packedLight, packedOverlay);
         poseStack.popPose();
     }
 }

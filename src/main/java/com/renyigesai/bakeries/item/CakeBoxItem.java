@@ -1,6 +1,7 @@
 package com.renyigesai.bakeries.item;
 
 import com.renyigesai.bakeries.block.cake_box.CakeBoxBlockEntity;
+import com.renyigesai.bakeries.init.BakeriesItemTag;
 import com.renyigesai.bakeries.init.BakeriesItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -54,7 +55,7 @@ public class CakeBoxItem extends BlockItem {
 
             ItemStack offhandItem = pPlayer.getOffhandItem();
             Item fitem = offhandItem.getItem();
-            if (offhandItem.isEmpty() || fitem instanceof CakeBoxItem || offhandItem.is(ItemTags.create(new ResourceLocation("bakeries","not_cake_box_ingredients"))))//如果副手为空,或为蛋糕盒直接返回
+            if (offhandItem.isEmpty() || fitem instanceof CakeBoxItem || offhandItem.is(BakeriesItemTag.NOT_CAKE_BOX_INGREDIENTS))//如果副手为空,或为蛋糕盒直接返回
                 return super.use(pLevel, pPlayer, pUsedHand);
 
             CompoundTag compoundTag = new CompoundTag();

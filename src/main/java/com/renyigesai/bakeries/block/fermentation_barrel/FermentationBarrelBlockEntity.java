@@ -20,6 +20,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -57,6 +58,11 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
     private static final int STORAGE_CONTAINER_SLOT = 6;
     private static final int STORAGE_SLOT = 7;
     private static final int OUTPUT_SLOT = 8;
+
+    // 发酵桶配方缓存查询器与复用输入容器，避免每刻分配容器与临时列表
+    private final RecipeManager.CachedCheck<SimpleContainer, FermentationRecipe> quickCheck = RecipeManager.createCheck(FermentationRecipe.Type.INSTANCE);
+    private final SimpleContainer recipeCheckContainer = new SimpleContainer(6);
+
     public FermentationBarrelBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BakeriesBlocks.FERMENTATION_BARREL_ENTITY.get(), pPos, pBlockState);
     }
@@ -127,22 +133,27 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
     }
 
     private Optional<FermentationRecipe> getCurrentRecipe() {
-        SimpleContainer inventory = new SimpleContainer(6);
-        List<ItemStack> inputs = new ArrayList<>();
-
+        if (this.level == null) {
+            return Optional.empty();
+        }
+        int count = 0;
         for (int i = 0; i < 6; i++) {
             ItemStack stack = this.inventory.getStackInSlot(i);
             if (!stack.isEmpty()) {
-                inputs.add(stack);
+                this.recipeCheckContainer.setItem(count++, stack);
             }
         }
-
-        for (int i = 0; i < inputs.size(); i++) {
-            inventory.setItem(i, inputs.get(i));
+        if (count == 0) {
+            return Optional.empty();
         }
-
-        return level.getRecipeManager()
-                .getRecipeFor(FermentationRecipe.Type.INSTANCE, inventory, level);
+        for (int i = count; i < 6; i++) {
+            this.recipeCheckContainer.setItem(i, ItemStack.EMPTY);
+        }
+        Optional<FermentationRecipe> recipe = this.quickCheck.getRecipeFor(this.recipeCheckContainer, this.level);
+        for (int i = 0; i < count; i++) {
+            this.recipeCheckContainer.setItem(i, ItemStack.EMPTY);
+        }
+        return recipe;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, FermentationBarrelBlockEntity blockEntity) {

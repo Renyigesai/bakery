@@ -51,6 +51,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class MixBlock extends BaseEntityBlock {
+    private static final VoxelShape SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 4.0D, 15.0D);
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty TRAY = BooleanProperty.create("tray");
@@ -94,7 +95,7 @@ public class MixBlock extends BaseEntityBlock {
 
     @Override
     public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context) {
-        return Block.box(1.0D, 0.0D, 1.0D, 15.0D, 4.0D, 15.0D);
+        return SHAPE;
     }
 
     @Override

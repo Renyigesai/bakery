@@ -8,11 +8,14 @@ import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.block.custom_cake.CakePartData;
 import com.renyigesai.bakeries.network.CakePartTypeSyncS2CPacket;
 import com.renyigesai.bakeries.network.Messages;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.fml.ModList;
@@ -35,6 +38,8 @@ public class CakePartMeasurer {
     public static final String CAKE_TOPPING = "bakeries:cake_topping";
     private static final Map<String,CakePartData> SERVER_PARTS = new HashMap<>();
     private static final Map<ResourceLocation,String> CLIENT_PARTS_TYPE = new HashMap<>();
+    // 客户端按物品直接索引的提示文本缓存，避免悬停事件每帧线性扫描
+    private static final Map<Item, Component> CLIENT_PART_TOOLTIPS = new HashMap<>();
 
     private CakePartMeasurer() {
         GSON = new GsonBuilder().registerTypeAdapter(CakePartData.class, new CakePartData.Deserializer()).create();
@@ -123,6 +128,39 @@ public class CakePartMeasurer {
 
     public static Map<ResourceLocation,String> getClientPartsType(){
         return CLIENT_PARTS_TYPE;
+    }
+
+    /**
+     * 同步更新客户端蛋糕部件类型表并重建 O(1) 物品提示缓存。
+     */
+    public static void updateClientPartsType(Map<ResourceLocation, String> partsType) {
+        CLIENT_PARTS_TYPE.clear();
+        CLIENT_PARTS_TYPE.putAll(partsType);
+        CLIENT_PART_TOOLTIPS.clear();
+        for (Map.Entry<ResourceLocation, String> entry : CLIENT_PARTS_TYPE.entrySet()) {
+            ResourceLocation itemKey = entry.getKey();
+            if (itemKey != null && BuiltInRegistries.ITEM.containsKey(itemKey)) {
+                Item item = BuiltInRegistries.ITEM.get(itemKey);
+                CLIENT_PART_TOOLTIPS.put(item, Component.translatable("tooltip.bakeries.cake_part", getPartTypeName(entry.getValue())).withStyle(ChatFormatting.BLUE));
+            }
+        }
+    }
+
+    /**
+     * 按物品 O(1) 查询客户端蛋糕部件提示文本。
+     */
+    public static Component getClientPartTooltip(Item item) {
+        Component cached = CLIENT_PART_TOOLTIPS.get(item);
+        if (cached != null) {
+            return cached;
+        }
+        if (CLIENT_PART_TOOLTIPS.isEmpty() && !CLIENT_PARTS_TYPE.isEmpty()) {
+            String partType = CLIENT_PARTS_TYPE.get(BuiltInRegistries.ITEM.getKey(item));
+            if (partType != null) {
+                return Component.translatable("tooltip.bakeries.cake_part", getPartTypeName(partType)).withStyle(ChatFormatting.BLUE);
+            }
+        }
+        return null;
     }
 
     public static List<CakePartData> getAllParts() {
