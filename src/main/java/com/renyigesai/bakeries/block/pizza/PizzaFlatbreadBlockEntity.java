@@ -205,10 +205,10 @@ public class PizzaFlatbreadBlockEntity extends BlockEntity {
         if (tag.contains("Inventory")) {
             inventory.deserializeNBT(tag.getCompound("Inventory"));
         }
+        // 统一使用 Cheeses 键名，同时兼容旧存档中的 Cheese 键名
         if (tag.contains("Cheeses")) {
             cheeses.deserializeNBT(tag.getCompound("Cheeses"));
         } else if (tag.contains("Cheese")) {
-            // 兼容旧存档中的单数键名 "Cheese"
             cheeses.deserializeNBT(tag.getCompound("Cheese"));
         }
     }

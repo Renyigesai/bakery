@@ -124,7 +124,9 @@ public class ToasterBlockEntity extends BlockEntity {
 
     public void changeState(int type){
         this.progress = 0.0f;
-        this.level.blockEvent(worldPosition,this.getBlockState().getBlock(), 1,type);
+        if (this.level != null) {
+            this.level.blockEvent(worldPosition, this.getBlockState().getBlock(), 1, type);
+        }
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState blockstate, ToasterBlockEntity blockEntity){
@@ -243,10 +245,15 @@ public class ToasterBlockEntity extends BlockEntity {
 
     public void updateBlock() {
         Level world = this.level;
+        if (world == null) {
+            return;
+        }
         BlockPos pos = this.getBlockPos();
         BlockState state = world.getBlockState(pos);
         setChanged(world, pos, state);
-        world.sendBlockUpdated(pos, state, state, 3);
+        if (!world.isClientSide) {
+            world.sendBlockUpdated(pos, state, state, 3);
+        }
     }
 
     public Vec2[] getVec2(){

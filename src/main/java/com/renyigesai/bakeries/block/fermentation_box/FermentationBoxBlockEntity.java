@@ -46,6 +46,14 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
         protected int getStackLimit(int slot, @NotNull ItemStack stack) {
             return 1;
         }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            // 仅在服务端槽位变动时同步客户端渲染与进度
+            if (level != null && !level.isClientSide) {
+                updateBlock();
+            }
+        }
     };
 
     private static final int[] SLOTS_FOR_DOWN = new int[]{0,1,2,3,4,5};
@@ -125,9 +133,9 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     public void setItem(int pSlot, ItemStack pStack) {
-        this.items.setStackInSlot(pSlot,pStack);
+        this.items.setStackInSlot(pSlot, pStack);
         this.fermentationTime[pSlot] = 0;
-        setChanged();
+        updateBlock();
     }
 
     public int getTemperature() {
@@ -197,7 +205,9 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
         }
         BlockState state = level.getBlockState(worldPosition);
         setChanged(level, worldPosition, state);
-        level.sendBlockUpdated(worldPosition, state, state, 3);
+        if (!level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, state, state, 3);
+        }
     }
 
     public boolean stillValid(Player player) {
@@ -226,7 +236,10 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     @Override
@@ -381,9 +394,12 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
         }
     }
 
-    public void setNowPerfectTime(Level pLevel, BlockPos pPos,FermentationBoxBlockEntity fermentation){
-        fermentation.setTemperature(getNowTemperature(pLevel,pPos));
+    public void setNowPerfectTime(Level pLevel, BlockPos pPos, FermentationBoxBlockEntity fermentation) {
+        fermentation.setTemperature(getNowTemperature(pLevel, pPos));
         fermentation.setPerfectTime(getNowPerfectTime(fermentation.getTemperature()));
+        if (!pLevel.isClientSide) {
+            fermentation.updateBlock();
+        }
     }
 
     public int getNowTemperature(Level pLevel, BlockPos pPos){

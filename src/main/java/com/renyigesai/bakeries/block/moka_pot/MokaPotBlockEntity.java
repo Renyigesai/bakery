@@ -38,7 +38,10 @@ public class MokaPotBlockEntity extends BlockEntity {
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     @Override
@@ -72,7 +75,12 @@ public class MokaPotBlockEntity extends BlockEntity {
     }
 
     public void addGroundCoffee(ItemStack stack){
-        inventory.setStackInSlot(0,stack);
+        inventory.setStackInSlot(0, stack);
+        this.setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            BlockState state = this.getBlockState();
+            this.level.sendBlockUpdated(this.worldPosition, state, state, 3);
+        }
     }
 
     public boolean isCraft(Level level,BlockPos pos){

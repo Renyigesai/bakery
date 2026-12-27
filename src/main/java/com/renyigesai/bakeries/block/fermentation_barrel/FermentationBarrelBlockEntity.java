@@ -53,6 +53,15 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
         public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
             return super.extractItem(slot, amount, simulate);
         }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            if (level != null && !level.isClientSide) {
+                setChanged();
+                BlockState state = getBlockState();
+                level.sendBlockUpdated(worldPosition, state, state, 3);
+            }
+        }
     };
     private int cookingTotalTime;
     private static final int STORAGE_CONTAINER_SLOT = 6;
@@ -105,7 +114,10 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     public int getCookingTotalTime() {
@@ -157,13 +169,19 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, FermentationBarrelBlockEntity blockEntity) {
+        int prevCookingTime = blockEntity.cookingTotalTime;
         if (blockEntity.hasInput()){
             blockEntity.craftItem();
+        } else if (blockEntity.cookingTotalTime != 0) {
+            blockEntity.cookingTotalTime = 0;
         }
-        blockEntity.takeTick();
-        setChanged(level, pos, state);
-        if (!level.isClientSide) {
-            level.sendBlockUpdated(pos, state, state, 3);
+        boolean tookOutput = blockEntity.takeTick();
+        // 仅在进度或输出状态发生变化时标记脏数据并通知客户端，避免空转每 tick 刷包
+        if (blockEntity.cookingTotalTime != prevCookingTime || tookOutput) {
+            setChanged(level, pos, state);
+            if (!level.isClientSide) {
+                level.sendBlockUpdated(pos, state, state, 3);
+            }
         }
     }
 
@@ -237,7 +255,7 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
         }
     }
 
-    private void takeTick(){
+    private boolean takeTick(){
         if (!inventory.getStackInSlot(STORAGE_SLOT).isEmpty()){
             ItemStack stackInSlot = inventory.getStackInSlot(STORAGE_CONTAINER_SLOT);
             ItemStack stackInOutputSlot = inventory.getStackInSlot(OUTPUT_SLOT);
@@ -246,8 +264,10 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
                 copy.setCount(1);
                 inventory.setStackInSlot(OUTPUT_SLOT, copy);
                 inventory.extractItem(STORAGE_SLOT,1,false);
+                return true;
             }
         }
+        return false;
     }
 
     public static boolean isFill(FermentationBarrelBlockEntity blockEntity){

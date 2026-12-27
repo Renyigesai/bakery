@@ -4,11 +4,16 @@ import com.renyigesai.bakeries.block.mix_block.MixBlockEntity;
 import com.renyigesai.bakeries.init.BakeriesBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemStackHandler;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class MooncakeBlockEntity extends BlockEntity {
 
@@ -46,12 +51,26 @@ public class MooncakeBlockEntity extends BlockEntity {
         }
     }
 
+    @Override
+    public @NotNull CompoundTag getUpdateTag() {
+        // 同步月饼堆叠物品数据至客户端
+        return this.saveWithoutMetadata();
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
     public void update() {
         if (level == null){
             return;
         }
         BlockState state = level.getBlockState(worldPosition);
         setChanged(level, worldPosition, state);
-        level.sendBlockUpdated(worldPosition, state, state, 3);
+        if (!level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, state, state, 3);
+        }
     }
 }

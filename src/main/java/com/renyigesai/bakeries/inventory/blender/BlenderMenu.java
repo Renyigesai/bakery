@@ -125,7 +125,7 @@ public class BlenderMenu extends AbstractContainerMenu {
             ItemStack stackInSlot = slot.getItem();
             originalStack = stackInSlot.copy();
             if (slotIndex < 11) {
-                if (!this.moveItemStackTo(stackInSlot, 21, 56, false)) { // 尝试移到玩家背包（36槽）
+                if (!this.moveItemStackTo(stackInSlot, 21, 57, false)) { // 尝试移到玩家背包（36槽：21~56）
                     return ItemStack.EMPTY;
                 }
             }
@@ -151,9 +151,11 @@ public class BlenderMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player pPlayer) {
         super.removed(pPlayer);
-        blockEntity.getLevel().blockEvent(blockEntity.getBlockPos(),blockEntity.getBlockState().getBlock(), 0,1);
-        if (blockEntity.getLevel() instanceof ServerLevel serverLevel){
-            serverLevel.playSound(null,blockEntity.getBlockPos(), blockEntity.getCloseSound(), SoundSource.BLOCKS);
+        if (blockEntity != null && blockEntity.getLevel() != null) {
+            blockEntity.getLevel().blockEvent(blockEntity.getBlockPos(), blockEntity.getBlockState().getBlock(), 0, 1);
+            if (blockEntity.getLevel() instanceof ServerLevel serverLevel) {
+                serverLevel.playSound(null, blockEntity.getBlockPos(), blockEntity.getCloseSound(), SoundSource.BLOCKS);
+            }
         }
     }
 

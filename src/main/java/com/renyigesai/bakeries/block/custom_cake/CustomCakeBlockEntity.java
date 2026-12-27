@@ -80,7 +80,8 @@ public class CustomCakeBlockEntity extends BlockEntity {
         System.arraycopy(loadedPartUse, 0, this.partUse, 0, Math.min(loadedPartUse.length, 4));
 
         this.hunger = pTag.getInt("Hunger");
-        this.saturation = pTag.getInt("Saturation");
+        // 按浮点数读取饱和度，修复原先按 getInt 读取导致的精度截断
+        this.saturation = pTag.getFloat("Saturation");
 
         effects.clear();
         if (pTag.contains("Effects", Tag.TAG_LIST)) {

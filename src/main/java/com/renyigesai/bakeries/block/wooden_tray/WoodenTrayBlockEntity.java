@@ -36,7 +36,10 @@ public class WoodenTrayBlockEntity extends BlockEntity {
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     @Override
@@ -69,16 +72,16 @@ public class WoodenTrayBlockEntity extends BlockEntity {
     public boolean addItem(ItemStack stack, Level level, BlockPos pos, BlockState state){
         for (int i = 0; i < inventory.getSlots(); i++) {
             if (inventory.getStackInSlot(i).isEmpty()){
-                inventory.setStackInSlot(i,stack);
+                inventory.setStackInSlot(i, stack);
+                // 成功放入物品后立即标记脏数据并通知客户端同步渲染
+                this.setChanged();
+                if (!level.isClientSide){
+                    level.sendBlockUpdated(pos, state, state, 3);
+                }
                 return true;
             }
         }
-        this.setChanged();
-        if (!level.isClientSide){
-            level.sendBlockUpdated(pos,state,state,3);
-        }
         return false;
-
     }
 
     public void drops(WoodenTrayBlockEntity blockEntity) {

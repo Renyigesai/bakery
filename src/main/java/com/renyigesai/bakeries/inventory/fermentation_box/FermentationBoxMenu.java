@@ -73,7 +73,7 @@ public class FermentationBoxMenu extends AbstractContainerMenu {
             ItemStack stackInSlot = slot.getItem();
             originalStack = stackInSlot.copy();
             if (slotIndex < 6) {
-                if (!this.moveItemStackTo(stackInSlot, 6, 39, false)) { // 尝试移到玩家背包（36槽）
+                if (!this.moveItemStackTo(stackInSlot, 6, 42, false)) { // 尝试移到玩家背包（36槽：6~41）
                     return ItemStack.EMPTY;
                 }
             }
@@ -108,7 +108,9 @@ public class FermentationBoxMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player pPlayer) {
         super.removed(pPlayer);
-        blockEntity.getLevel().blockEvent(blockEntity.getBlockPos(),blockEntity.getBlockState().getBlock(),0,1);
+        if (blockEntity != null && blockEntity.getLevel() != null) {
+            blockEntity.getLevel().blockEvent(blockEntity.getBlockPos(), blockEntity.getBlockState().getBlock(), 0, 1);
+        }
     }
 
     public static class FermentationBoxSlot extends SlotItemHandler{

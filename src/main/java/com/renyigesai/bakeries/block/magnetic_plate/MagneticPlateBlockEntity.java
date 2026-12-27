@@ -130,12 +130,25 @@ public class MagneticPlateBlockEntity extends BlockEntity {
         this.rotationFlag = rotationFlag;
     }
 
+    @Override
+    public void handleUpdateTag(CompoundTag tag) {
+        super.handleUpdateTag(tag);
+        // 客户端收到区块同步或方块实体更新包后刷新 ModelData 并通知重绘
+        requestModelDataUpdate();
+        if (this.level != null && this.level.isClientSide) {
+            BlockState state = getBlockState();
+            this.level.sendBlockUpdated(this.worldPosition, state, state, 3);
+        }
+    }
+
     public void update() {
         if (level == null){
             return;
         }
         BlockState state = level.getBlockState(worldPosition);
         setChanged(level, worldPosition, state);
-        level.sendBlockUpdated(worldPosition, state, state, 3);
+        if (!level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, state, state, 3);
+        }
     }
 }

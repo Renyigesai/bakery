@@ -131,9 +131,10 @@ public class MagneticPlateBlock extends HorizontalDirectionalBlock implements En
             BlockState blockState = blockItem.getBlock().defaultBlockState();
             if (blockState.isCollisionShapeFullBlock(pLevel,pPos)){
                 mp.setBlockId(BuiltInRegistries.BLOCK.getKey(blockItem.getBlock()).toString());
-                pLevel.setBlock(pPos,pState.setValue(CONTENT,true),3);
+                BlockState newState = pState.setValue(CONTENT, true);
+                pLevel.setBlock(pPos, newState, 3);
                 mp.setChanged();
-                pLevel.sendBlockUpdated(pPos, pState, pState, Block.UPDATE_ALL);
+                pLevel.sendBlockUpdated(pPos, pState, newState, Block.UPDATE_ALL);
                 pLevel.playSound(null,pPos,blockItem.getBlock().getSoundType(blockState).getPlaceSound(),SoundSource.BLOCKS);
             }
         }

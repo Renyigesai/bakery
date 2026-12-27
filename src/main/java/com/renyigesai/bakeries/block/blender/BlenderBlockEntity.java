@@ -51,7 +51,16 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
     private static final int OUTPUT_SLOT = 10;
     private static final int[] SLOTS_FOR_DOWN = new int[]{10};
 
-    protected final ItemStackHandler inventory = new ItemStackHandler(11);//11个槽位
+    protected final ItemStackHandler inventory = new ItemStackHandler(11){
+        @Override
+        protected void onContentsChanged(int slot) {
+            if (level != null && !level.isClientSide) {
+                setChanged();
+                BlockState state = getBlockState();
+                level.sendBlockUpdated(worldPosition, state, state, 3);
+            }
+        }
+    };//11个槽位
     public ItemStackHandler cacheInventory = new ItemStackHandler(10);
 
     protected final ItemStackHandler filtrationinventory = new ItemStackHandler(10){
@@ -63,6 +72,15 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
         @Override
         public void setStackInSlot(int slot, @NotNull ItemStack stack) {
             super.setStackInSlot(slot, stack);
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            if (level != null && !level.isClientSide) {
+                setChanged();
+                BlockState state = getBlockState();
+                level.sendBlockUpdated(worldPosition, state, state, 3);
+            }
         }
     };//9个过滤槽位
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
@@ -229,7 +247,10 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     public float getProgress(float pPartialTicks) {

@@ -31,7 +31,10 @@ public class CakeRollProcessingBlockEntity extends BlockEntity {
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     @Override
@@ -66,6 +69,11 @@ public class CakeRollProcessingBlockEntity extends BlockEntity {
             if (inventory.getStackInSlot(i).isEmpty()) {
                 inventory.setStackInSlot(i, stack.copy());
                 setChanged();
+                // 通知客户端刷新蛋糕卷内馅渲染
+                if (this.level != null && !this.level.isClientSide) {
+                    BlockState state = this.getBlockState();
+                    this.level.sendBlockUpdated(this.worldPosition, state, state, 3);
+                }
                 return true;
             }
         }

@@ -48,6 +48,14 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
         public int getSlotLimit(int slot) {
             return 1;
         }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            // 仅在服务端内容变更时标记脏数据并通知客户端同步渲染
+            if (level != null && !level.isClientSide) {
+                updateBlock(OvenBlockEntity.this);
+            }
+        }
     };
     public final Component name = Component.translatable("container.oven");
     private LazyOptional<IItemHandler> lazyItemHandlers = LazyOptional.empty();
@@ -160,11 +168,11 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
                 itemHandler.deserializeNBT(pTag.getCompound("Inventory"));
             }
         }
+        // 优先读取当前使用的下划线键名，同时兼容旧存档的大驼峰键名
         if (pTag.contains("cooking_times", 11)) {
             int[] aint = pTag.getIntArray("cooking_times");
             System.arraycopy(aint, 0, this.cooking_times, 0, Math.min(this.cooking_times.length, aint.length));
         } else if (pTag.contains("CookingTimes", 11)) {
-            // 兼容旧存档中的大驼峰键名
             int[] aint = pTag.getIntArray("CookingTimes");
             System.arraycopy(aint, 0, this.cooking_times, 0, Math.min(this.cooking_times.length, aint.length));
         }
@@ -361,7 +369,9 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
         BlockPos pos = ovenBlockEntity.getBlockPos();
         BlockState state = world.getBlockState(pos);
         setChanged(world, pos, state);
-        world.sendBlockUpdated(pos, state, state, 3);
+        if (!world.isClientSide) {
+            world.sendBlockUpdated(pos, state, state, 3);
+        }
     }
 
     private static void recipeItem(Level world, BlockPos pos, BlockState state, int slot, OvenBlockEntity ovenBlockEntity) {
@@ -393,8 +403,9 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
                     } else {
                         ovenBlockEntity.itemHandler.setStackInSlot(slot, new ItemStack(Items.CHARCOAL, 1));
                     }
-                    world.sendBlockUpdated(pos, state, state, 3);
                     resetProgress(ovenBlockEntity, slot);
+                    setChanged(world, pos, state);
+                    world.sendBlockUpdated(pos, state, state, 3);
                     boolean playSound = true;
                     for (int i = 0; i < ovenBlockEntity.cooking_times.length; i++) {
                         if (ovenBlockEntity.cooking_times[i] != 0) {
@@ -409,8 +420,12 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
             }
         } else {
             if (!world.isClientSide()) {
-                world.sendBlockUpdated(pos, state, state, 3);
+                boolean hadProgress = ovenBlockEntity.cooking_times[slot] != 0 || ovenBlockEntity.max_cooking_times[slot] != 0;
                 resetProgress(ovenBlockEntity, slot);
+                if (hadProgress) {
+                    setChanged(world, pos, state);
+                    world.sendBlockUpdated(pos, state, state, 3);
+                }
             }
         }
     }

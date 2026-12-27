@@ -137,7 +137,9 @@ public class StoneKilnBlockEntity extends BlockEntity {
             this.size = 0f;
             initialize();
             this.setChanged();
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            if (level != null && !level.isClientSide) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            }
             return true;
         }else {
             return false;
@@ -158,6 +160,7 @@ public class StoneKilnBlockEntity extends BlockEntity {
         tag.putIntArray("TurnOver", new int[]{turnOver,maxTurnOver});
         tag.putBoolean("IsTurnOver", isTurnOver);
         tag.putFloat("Size", size);
+        tag.putInt("NextStage", nextStage);
 
         return tag;
     }
@@ -289,7 +292,14 @@ public class StoneKilnBlockEntity extends BlockEntity {
         this.turnOver ++;
         this.progress = 0.0f;
         this.isTurnOver = false;
-        this.level.blockEvent(worldPosition,this.getBlockState().getBlock(), 1,0);
+        this.setChanged();
+        if (this.level != null) {
+            if (!this.level.isClientSide) {
+                BlockState state = this.getBlockState();
+                this.level.sendBlockUpdated(this.worldPosition, state, state, 3);
+            }
+            this.level.blockEvent(worldPosition, this.getBlockState().getBlock(), 1, 0);
+        }
     }
 
     public Optional<SmokingRecipe> getSmokerRecipe() {

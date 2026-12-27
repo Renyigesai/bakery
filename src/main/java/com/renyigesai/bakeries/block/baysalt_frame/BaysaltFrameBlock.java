@@ -81,6 +81,7 @@ public class BaysaltFrameBlock extends BaseEntityBlock {
                 }else if(pPlayer.getItemInHand(pHand).is(BakeriesItems.SALT_SCRAPER_RAKE.get())){
                     if(baysaltFrameBlockEntity.salts >= 10){
                         baysaltFrameBlockEntity.salts -= 10;
+                        BaysaltFrameBlockEntity.updateBlock(baysaltFrameBlockEntity);
                         pPlayer.getInventory().placeItemBackInInventory(BakeriesItems.SALT.get().getDefaultInstance());
                         if (!pPlayer.getAbilities().instabuild) {
                             pPlayer.getItemInHand(pHand).hurt(1, RandomSource.create(), null);
