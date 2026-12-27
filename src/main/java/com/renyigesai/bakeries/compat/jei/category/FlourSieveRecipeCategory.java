@@ -61,6 +61,6 @@ public class FlourSieveRecipeCategory implements IRecipeCategory<FlourSieveRecip
         builder.addSlot(RecipeIngredientRole.INPUT,26,2).addItemStacks(List.of(recipeIngredients.get(0).getItems()));
         //添加输出槽
         builder.addSlot(RecipeIngredientRole.OUTPUT,74,2).addItemStack(recipe.getResultItem(null));
-        builder.addSlot(RecipeIngredientRole.OUTPUT,3,3).addItemStack(new ItemStack(BakeriesItems.FLOUR_SIEVE.get()));
+        builder.addSlot(RecipeIngredientRole.CATALYST,3,3).addItemStack(new ItemStack(BakeriesItems.FLOUR_SIEVE.get()));
     }
 }

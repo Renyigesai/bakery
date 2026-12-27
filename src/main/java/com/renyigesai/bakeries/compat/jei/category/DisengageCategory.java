@@ -34,7 +34,7 @@ public class DisengageCategory extends AbstractRecipeCategory<IListRecipe> {
     public void setRecipe(IRecipeLayoutBuilder builder, IListRecipe recipe, IFocusGroup focuses) {
         builder.addInputSlot(26, 2).setStandardSlotBackground().addItemStacks(List.of(recipe.inputs()));
         builder.addOutputSlot(74, 2).setStandardSlotBackground().addItemStacks(List.of(recipe.outputs()));
-        builder.addSlot(RecipeIngredientRole.OUTPUT,3,3).addItemStack(new ItemStack(BakeriesItems.BREAD_KNIFE.get()));
+        builder.addSlot(RecipeIngredientRole.CATALYST,3,3).addItemStack(new ItemStack(BakeriesItems.BREAD_KNIFE.get()));
     }
 
     @SuppressWarnings("removal")
