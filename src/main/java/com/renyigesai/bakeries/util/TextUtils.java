@@ -3,14 +3,12 @@ package com.renyigesai.bakeries.util;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import com.renyigesai.bakeries.BakeriesMod;
+import com.renyigesai.bakeries.util.measurer.IUtilsMeasurer;
+import com.renyigesai.bakeries.util.measurer.ServerUtilsMeasurer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -21,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 public class TextUtils {
     private static final MutableComponent NO_EFFECTS = Component.translatable("effect.none").withStyle(ChatFormatting.GRAY);
@@ -96,46 +93,23 @@ public class TextUtils {
 
     }
 
-    /**获取当前字符串的长度,可指定最大值*/
+    /**获取当前字符串的长度,可指定最大值（已委托给双端安全的 IUtilsMeasurer）*/
     @Deprecated
     public static int getLength(String string,int maxLength){
-        if (string == null || maxLength == 0 || maxLength > MAX_LENGTH){
+        if (string == null || maxLength <= 0 || maxLength > MAX_LENGTH){
             throw new IllegalArgumentException("The text cannot be empty and its length must be greater than 0 and less than 1024.");
         }
-        int width = 0;
-        int length = 0;
-        Minecraft mc = Minecraft.getInstance();
-        for (int i = 0; i < string.length(); i++) {
-            char _char = string.charAt(i);
-            width += mc.font.width(String.valueOf(_char));
-            length ++;
-            if (width > maxLength){
-                return length - 1;
-            }
-        }
-        return maxLength;
+        IUtilsMeasurer measurer = BakeriesMod.utilsMeasurer != null ? BakeriesMod.utilsMeasurer : new ServerUtilsMeasurer();
+        return measurer.getLength(string, maxLength);
     }
 
-    /**获取当前字符串的像素长度*/
+    /**获取当前字符串的像素长度（已委托给双端安全的 IUtilsMeasurer）*/
     @Deprecated
     public static int getPixelLength(String string){
         if (string == null){
             throw new IllegalArgumentException("The text cannot be empty and its length must be greater than 0 and less than 1024.");
         }
-        int width = 0;
-        Minecraft mc = Minecraft.getInstance();
-        for (int i = 0; i < string.length(); i++) {
-            char _char = string.charAt(i);
-            width += mc.font.width(String.valueOf(_char));
-        }
-        return width;
-    }
-
-    /**输入资源地址返回一个自定义字体*/
-    @Deprecated
-    public static Font getCustomFont(ResourceLocation fontLocation,boolean filterFishyGlyphs){
-        FontSet fontSet = Minecraft.getInstance().font.getFontSet(fontLocation);
-        Function<ResourceLocation, FontSet> function = location -> fontSet;
-        return new Font(function,filterFishyGlyphs);
+        IUtilsMeasurer measurer = BakeriesMod.utilsMeasurer != null ? BakeriesMod.utilsMeasurer : new ServerUtilsMeasurer();
+        return measurer.getLength(string);
     }
 }

@@ -6,8 +6,6 @@ import com.renyigesai.bakeries.block.luminous_light_sign.LuminousLightSignBlockE
 import com.renyigesai.bakeries.block.toaster.ToasterBlockEntity;
 import com.renyigesai.bakeries.init.BakeriesItems;
 import com.renyigesai.bakeries.util.ItemUtils;
-import com.renyigesai.bakeries.util.TextUtils;
-import com.renyigesai.bakeries.util.measurer.ClientUtilsMeasurer;
 import com.renyigesai.bakeries.util.measurer.IUtilsMeasurer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -152,8 +150,8 @@ public class MixBlock extends BaseEntityBlock {
             if (blockEntity instanceof MixBlockEntity mix) {
                 Component hoverName = itemInHand.getHoverName();
                 IUtilsMeasurer utilsMeasurer = BakeriesMod.utilsMeasurer;
-                if (utilsMeasurer instanceof ClientUtilsMeasurer clientUtilsMeasurer){
-                    int length = clientUtilsMeasurer.getLength(hoverName.getString(),90);
+                if (utilsMeasurer != null){
+                    int length = utilsMeasurer.getLength(hoverName.getString(),90);
                     String string = hoverName.getString(length);
                     mix.setText(string);
                     return true;
