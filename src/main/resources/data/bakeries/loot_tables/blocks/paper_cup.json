@@ -1,0 +1,138 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "bakeries:paper_cup",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "fill": "false"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "bakeries:paper_cup",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "pile": "2"
+                  }
+                }
+              ],
+              "count": 2.0,
+              "function": "minecraft:set_count"
+            },
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "bakeries:paper_cup",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "pile": "3"
+                  }
+                }
+              ],
+              "count": 3.0,
+              "function": "minecraft:set_count"
+            },
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "bakeries:paper_cup",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "pile": "4"
+                  }
+                }
+              ],
+              "count": 4.0,
+              "function": "minecraft:set_count"
+            },
+            {
+              "function": "minecraft:explosion_decay"
+            }
+          ],
+          "name": "bakeries:paper_cup"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "bakeries:paper_cup",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "fill": "true"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "bakeries:paper_cup",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "pile": "2"
+                  }
+                }
+              ],
+              "count": 2.0,
+              "function": "minecraft:set_count"
+            },
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "bakeries:paper_cup",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "pile": "3"
+                  }
+                }
+              ],
+              "count": 3.0,
+              "function": "minecraft:set_count"
+            },
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "bakeries:paper_cup",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "pile": "4"
+                  }
+                }
+              ],
+              "count": 4.0,
+              "function": "minecraft:set_count"
+            },
+            {
+              "function": "minecraft:explosion_decay"
+            }
+          ],
+          "name": "bakeries:paper_cup_cake_paste"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "bakeries:blocks/paper_cup"
+}

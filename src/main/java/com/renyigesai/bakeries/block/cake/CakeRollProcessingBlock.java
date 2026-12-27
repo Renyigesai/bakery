@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -52,6 +53,8 @@ public class CakeRollProcessingBlock extends BaseEntityBlock {
                 BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
                 if (blockEntity instanceof CakeRollProcessingBlockEntity cake){
                     summonCakeRollItem(cake,pLevel,pPos.getX() + 0.5,pPos.getY() + 0.5,pPos.getZ() + 0.5,new Vec3(0.0,0.0,0.0));
+                    // 成品已序列化并生成，先清空槽位再移除方块，防止触发 onRemove 重复掉落食材
+                    clearInventory(cake);
                 }
                 pLevel.removeBlock(pPos,false);
                 return InteractionResult.SUCCESS;
@@ -64,7 +67,8 @@ public class CakeRollProcessingBlock extends BaseEntityBlock {
         if (blockEntity instanceof CakeRollProcessingBlockEntity cake){
             flag = (!hand.is(ItemTags.create(new ResourceLocation("bakeries","not_cake_roll_ingredients"))) && hand.getItem().isEdible() && !(hand.getItem() instanceof BlockItem) && !hand.hasCraftingRemainingItem() && !hand.is(BakeriesItems.CAKE_ROLL.get()));
             if (flag){
-                boolean trigger = cake.addItem(hand);
+                // 仅存入单个食材副本，避免手持整组物品时在库存内记录整组数量导致破坏刷物
+                boolean trigger = cake.addItem(hand.copyWithCount(1));
                 if (trigger){
                     if (!pPlayer.getAbilities().instabuild){
                         hand.shrink(1);
@@ -96,6 +100,38 @@ public class CakeRollProcessingBlock extends BaseEntityBlock {
             CakeRollItem.setName(roll);
         }
         ItemUtils.spawnItemEntity(level,roll,x,y,z,vec3);
+    }
+
+    /**
+     * 清空蛋糕卷加工方块实体中的全部食材槽位。
+     */
+    private void clearInventory(CakeRollProcessingBlockEntity blockEntity) {
+        ItemStackHandler inventory = blockEntity.getInventory();
+        for (int i = 0; i < inventory.getSlots(); i++) {
+            inventory.setStackInSlot(i, ItemStack.EMPTY);
+        }
+        blockEntity.setChanged();
+    }
+
+    @Override
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
+        if (!pState.is(pNewState.getBlock())) {
+            if (!pLevel.isClientSide) {
+                BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
+                if (blockEntity instanceof CakeRollProcessingBlockEntity cake) {
+                    ItemStackHandler inventory = cake.getInventory();
+                    for (int i = 0; i < inventory.getSlots(); i++) {
+                        ItemStack stack = inventory.getStackInSlot(i);
+                        if (!stack.isEmpty()) {
+                            // 按单个食材掉落，兼容旧存档中可能残留的非 1 堆叠数量并防止刷物
+                            Containers.dropItemStack(pLevel, pPos.getX(), pPos.getY(), pPos.getZ(), stack.copyWithCount(1));
+                        }
+                    }
+                    pLevel.updateNeighbourForOutputSignal(pPos, this);
+                }
+            }
+            super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston);
+        }
     }
 
     @Nullable
