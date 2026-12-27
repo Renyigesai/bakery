@@ -129,19 +129,24 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
         this.temperature = temperature;
     }
 
+    /** 发酵箱允许设置的最小与最大发酵时长（tick） */
+    public static final int MIN_FERMENTATION_MAX_TIME = 0;
+    public static final int MAX_FERMENTATION_MAX_TIME = 1200;
+
     public void addFermentationMaxTime(FermentationBoxBlockEntity box, int amount) {
-        updateBlock();
-        box.fermentationMaxTime = Math.min(Math.max(fermentationMaxTime + amount, 0), 1200);
+        // 先更新目标发酵时长再标记脏数据并同步区块，避免客户端收到旧状态
+        box.fermentationMaxTime = Math.min(Math.max(box.fermentationMaxTime + amount, MIN_FERMENTATION_MAX_TIME), MAX_FERMENTATION_MAX_TIME);
+        box.updateBlock();
     }
 
-    public void subFermentationMaxTime(FermentationBoxBlockEntity box,int amount) {
-        updateBlock();
-        box.fermentationMaxTime = Math.min(Math.max(fermentationMaxTime - amount, 0),1200);
+    public void subFermentationMaxTime(FermentationBoxBlockEntity box, int amount) {
+        box.fermentationMaxTime = Math.min(Math.max(box.fermentationMaxTime - amount, MIN_FERMENTATION_MAX_TIME), MAX_FERMENTATION_MAX_TIME);
+        box.updateBlock();
     }
 
-    public void setFermentationMaxTime(FermentationBoxBlockEntity box,int fermentationMaxTime) {
-        updateBlock();
-        box.fermentationMaxTime = fermentationMaxTime;
+    public void setFermentationMaxTime(FermentationBoxBlockEntity box, int fermentationMaxTime) {
+        box.fermentationMaxTime = Math.min(Math.max(fermentationMaxTime, MIN_FERMENTATION_MAX_TIME), MAX_FERMENTATION_MAX_TIME);
+        box.updateBlock();
     }
 
     public int getPerfectTime() {
