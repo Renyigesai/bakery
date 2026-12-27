@@ -151,15 +151,32 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
                 itemHandler.deserializeNBT(pTag.getCompound("Inventory"));
             }
         }
-        if (pTag.contains("CookingTimes", 11)) {
+        if (pTag.contains("cooking_times", 11)) {
+            int[] aint = pTag.getIntArray("cooking_times");
+            System.arraycopy(aint, 0, this.cooking_times, 0, Math.min(this.cooking_times.length, aint.length));
+        } else if (pTag.contains("CookingTimes", 11)) {
+            // 兼容旧存档中的大驼峰键名
             int[] aint = pTag.getIntArray("CookingTimes");
-            System.arraycopy(aint, 0, this.cooking_times, 0, Math.min(this.max_cooking_times.length, aint.length));
+            System.arraycopy(aint, 0, this.cooking_times, 0, Math.min(this.cooking_times.length, aint.length));
         }
-        if (pTag.contains("MinTemperatures", 11)) {
+        if (pTag.contains("max_cooking_times", 11)) {
+            int[] aint = pTag.getIntArray("max_cooking_times");
+            System.arraycopy(aint, 0, this.max_cooking_times, 0, Math.min(this.max_cooking_times.length, aint.length));
+        } else if (pTag.contains("MaxCookingTimes", 11)) {
+            int[] aint = pTag.getIntArray("MaxCookingTimes");
+            System.arraycopy(aint, 0, this.max_cooking_times, 0, Math.min(this.max_cooking_times.length, aint.length));
+        }
+        if (pTag.contains("min_temperatures", 11)) {
+            int[] aint = pTag.getIntArray("min_temperatures");
+            System.arraycopy(aint, 0, this.min_temperatures, 0, Math.min(this.min_temperatures.length, aint.length));
+        } else if (pTag.contains("MinTemperatures", 11)) {
             int[] aint = pTag.getIntArray("MinTemperatures");
             System.arraycopy(aint, 0, this.min_temperatures, 0, Math.min(this.min_temperatures.length, aint.length));
         }
-        if (pTag.contains("MaxTemperatures", 11)) {
+        if (pTag.contains("max_temperatures", 11)) {
+            int[] aint = pTag.getIntArray("max_temperatures");
+            System.arraycopy(aint, 0, this.max_temperatures, 0, Math.min(this.max_temperatures.length, aint.length));
+        } else if (pTag.contains("MaxTemperatures", 11)) {
             int[] aint = pTag.getIntArray("MaxTemperatures");
             System.arraycopy(aint, 0, this.max_temperatures, 0, Math.min(this.max_temperatures.length, aint.length));
         }
@@ -452,17 +469,29 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
         return takeItem(this.itemHandler, pSlot);
     }
     public static ItemStack takeItem(ItemStackHandler itemHandler, int pSlot) {
-        return pSlot >= 0 && pSlot < itemHandler.getSlots() ? itemHandler.insertItem(pSlot, ItemStack.EMPTY, false) : ItemStack.EMPTY;
+        if (pSlot < 0 || pSlot >= itemHandler.getSlots()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = itemHandler.getStackInSlot(pSlot);
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        itemHandler.setStackInSlot(pSlot, ItemStack.EMPTY);
+        return stack;
     }
     @Override
     public void setItem(int pSlot, ItemStack pStack) {
+        if (pSlot < 0 || pSlot >= this.itemHandler.getSlots()) {
+            return;
+        }
         ItemStack itemstack = this.itemHandler.getStackInSlot(pSlot);
-        boolean flag = !pStack.isEmpty() && ItemStack.isSameItemSameTags(itemstack, pStack);
-        this.itemHandler.insertItem(pSlot,pStack, false);
+        boolean isSame = (itemstack.isEmpty() && pStack.isEmpty())
+                || (!pStack.isEmpty() && ItemStack.isSameItemSameTags(itemstack, pStack) && itemstack.getCount() == pStack.getCount());
         if (pStack.getCount() > this.getMaxStackSize()) {
             pStack.setCount(this.getMaxStackSize());
         }
-        if (pSlot == 0 && !flag) {
+        this.itemHandler.setStackInSlot(pSlot, pStack);
+        if (!isSame) {
             this.setChanged();
         }
     }
