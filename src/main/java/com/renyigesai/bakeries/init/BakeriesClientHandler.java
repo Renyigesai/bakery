@@ -3,9 +3,16 @@ package com.renyigesai.bakeries.init;
 import com.google.common.collect.ImmutableList;
 import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.client.render.block.*;
+import com.renyigesai.bakeries.client.render.entity.SofaEntityRender;
 import com.renyigesai.bakeries.block.cake.CakeRollProcessingBlockEntityRender;
 import com.renyigesai.bakeries.client.model.*;
+import com.renyigesai.bakeries.inventory.blender.BlenderScreen;
+import com.renyigesai.bakeries.inventory.dough_crafting_table.DoughCraftingTableScreen;
+import com.renyigesai.bakeries.inventory.fermentation_barrel.FermentationBarrelScreen;
+import com.renyigesai.bakeries.inventory.fermentation_box.FermentationBoxScreen;
+import com.renyigesai.bakeries.inventory.oven.OvenScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -19,6 +26,7 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 import java.util.Map;
 
@@ -44,6 +52,22 @@ public class BakeriesClientHandler {
         event.registerBlockEntityRenderer(BakeriesBlocks.MAGNETIC_PLATE_ENTITY.get(), MagneticPlateRenderer::new);
         event.registerBlockEntityRenderer(BakeriesBlocks.CUSTOM_CAKE_ENTITY.get(), CustomCakeRenderer::new);
         event.registerBlockEntityRenderer(BakeriesBlocks.LIGHT_BOX_ENTITY.get(), LightBoxRender::new);
+        // 在客户端专属事件中注册沙发实体渲染器
+        event.registerEntityRenderer(BakeriesEntityTypes.SOFA.get(), SofaEntityRender::new);
+    }
+
+    /**
+     * 在客户端初始化阶段统一注册全部容器界面，避免公共菜单注册类引用客户端 Screen。
+     */
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            MenuScreens.register(BakeriesMenuType.OVEN_MENU.get(), OvenScreen::new);
+            MenuScreens.register(BakeriesMenuType.DOUGH_CRAFTING_TABLE_MENU.get(), DoughCraftingTableScreen::new);
+            MenuScreens.register(BakeriesMenuType.BLENDER_MENU.get(), BlenderScreen::new);
+            MenuScreens.register(BakeriesMenuType.FERMENTATION_BARREL_MENU.get(), FermentationBarrelScreen::new);
+            MenuScreens.register(BakeriesMenuType.FERMENTATION_BOX_MENU.get(), FermentationBoxScreen::new);
+        });
     }
 
     @SubscribeEvent

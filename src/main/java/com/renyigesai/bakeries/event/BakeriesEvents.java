@@ -3,8 +3,6 @@ package com.renyigesai.bakeries.event;
 import com.renyigesai.bakeries.api.block.IKnifeCutBlock;
 import com.renyigesai.bakeries.api.event.AnvilLandingEvent;
 import com.renyigesai.bakeries.api.event.CakeEffectRulesRegistrationEvent;
-import com.renyigesai.bakeries.api.event.PlayerLookBlockEvent;
-import com.renyigesai.bakeries.client.LookBlockEntityRegistries;
 import com.renyigesai.bakeries.compat.CompatMod;
 import com.renyigesai.bakeries.compat.create.CreateCompat;
 import com.renyigesai.bakeries.config.BakeriesConfig;
@@ -37,7 +35,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraftforge.common.MinecraftForge;
@@ -113,19 +110,6 @@ public class BakeriesEvents {
                 }
                 level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.TURTLE_EGG_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F, false);
             }
-    }
-
-    @SubscribeEvent
-    public static void onLookBlock(PlayerLookBlockEvent event){
-        Level level = event.getPlayer().level();
-        Player player = event.getPlayer();
-        BlockPos blockPos = event.getBlockPos();
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        if (blockEntity != null){
-            LookBlockEntityRegistries.setBlocks(player,blockPos);
-        }else {
-            LookBlockEntityRegistries.removeBlocks(player);
-        }
     }
 
     @SubscribeEvent

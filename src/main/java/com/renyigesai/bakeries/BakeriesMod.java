@@ -1,15 +1,14 @@
 package com.renyigesai.bakeries;
 
 import com.renyigesai.bakeries.capabilities.PlayerKeyAuxiliary;
+import com.renyigesai.bakeries.client.ClientOnlyHandler;
 import com.renyigesai.bakeries.compat.init.BakeriesCompatItems;
 import com.renyigesai.bakeries.conditions.ConfigCondition;
 import com.renyigesai.bakeries.config.BakeriesConfig;
 import com.renyigesai.bakeries.fluid.BakeriesFluidTypes;
 import com.renyigesai.bakeries.fluid.BakeriesFluids;
 import com.renyigesai.bakeries.init.*;
-import com.renyigesai.bakeries.key.BakeriesKeyMapping;
 import com.renyigesai.bakeries.network.Messages;
-import com.renyigesai.bakeries.util.measurer.ClientUtilsMeasurer;
 import com.renyigesai.bakeries.util.measurer.CakeEffectRules;
 import com.renyigesai.bakeries.util.measurer.IUtilsMeasurer;
 import com.renyigesai.bakeries.util.measurer.ServerUtilsMeasurer;
@@ -19,16 +18,17 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -82,11 +82,11 @@ public class BakeriesMod {
     }
 
     public void initUtilsMeasurer(){
-        if (FMLEnvironment.dist.isClient()) {
-            utilsMeasurer = new ClientUtilsMeasurer();
-        }else {
-            utilsMeasurer = new ServerUtilsMeasurer();
-        }
+        // 通过 DistExecutor 隔离客户端与专服侧测量器实例化，避免专服加载客户端类
+        utilsMeasurer = DistExecutor.unsafeRunForDist(
+                () -> () -> ClientOnlyHandler.createClientUtilsMeasurer(),
+                () -> () -> new ServerUtilsMeasurer()
+        );
     }
 
     public static void refreshFloatingTemperature(){
@@ -98,7 +98,9 @@ public class BakeriesMod {
     }
 
     public static String getAuxiliaryKeyName(){
-        return BakeriesKeyMapping.AUXILIARY.getKey().getDisplayName().getString();
+        // 仅在客户端侧查询按键映射名称，专服侧安全返回空字符串
+        String keyName = DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> ClientOnlyHandler.getAuxiliaryKeyName());
+        return keyName != null ? keyName : "";
     }
 
     private void clientSetup(FMLClientSetupEvent event) {
