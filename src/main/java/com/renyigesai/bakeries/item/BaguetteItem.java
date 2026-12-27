@@ -42,7 +42,7 @@ public class BaguetteItem extends RepeatEatItem {
 
     @Override
     public boolean hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
-        if (BakeriesMod.aprilFoolsDay){
+        if (BakeriesMod.isAprilFoolsDay()){
             if (sourceentity.level() instanceof ServerLevel serverLevel){
                 serverLevel.playSound(null,sourceentity.getX(),sourceentity.getY(),sourceentity.getZ(), BakeriesSounds.STEEL_PIPE.get(), SoundSource.PLAYERS,1,1);
             }
