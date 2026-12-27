@@ -99,7 +99,8 @@ public class OvenScreen extends AbstractContainerScreen<OvenMenu> {
     public boolean mouseScrolled(double pMouseX, double pMouseY, double pDelta) {
         int x = this.leftPos;
         int y = this.topPos;
-        if (pMouseX >= x + 125 && pMouseX <= x + 132 && pMouseY >= y + 20 && pMouseY <= y + 666){
+        // 滚轮调温热区与温度条渲染范围保持一致（y + 20 至 y + 66）
+        if (pMouseX >= x + 125 && pMouseX <= x + 132 && pMouseY >= y + 20 && pMouseY <= y + 66){
             boolean flag = pDelta == 1.0;
             Messages.sendToServer(new OvenButtonMessage(flag ? OvenButtonMessage.ADD : OvenButtonMessage.SUBTRACT, this.x, this.y, this.z, Screen.hasShiftDown() ? 1 : 10, textstate));
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT, 2.0F));
