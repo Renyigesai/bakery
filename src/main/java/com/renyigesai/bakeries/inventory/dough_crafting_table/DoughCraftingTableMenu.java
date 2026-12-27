@@ -122,7 +122,8 @@ public class DoughCraftingTableMenu extends AbstractContainerMenu {
 
    public void slotsChanged(@NotNull Container pInventory) {
       ItemStack itemstack = this.inputSlot.getItem();
-      if (!itemstack.is(this.input.getItem())) {
+      // 同时比对物品类型与 NBT 标签，确保发酵状态变化时立即刷新配方与结果槽
+      if (!ItemStack.isSameItemSameTags(itemstack, this.input)) {
          this.input = itemstack.copy();
          this.setupRecipeList(pInventory, itemstack);
       }

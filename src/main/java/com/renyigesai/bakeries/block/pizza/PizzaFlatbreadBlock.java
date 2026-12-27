@@ -94,7 +94,8 @@ public class PizzaFlatbreadBlock extends BaseEntityBlock {
         boolean isCheese = false;
             if (itemInHand.is(ItemTags.create(new ResourceLocation("forge", "cheese")))){
                 if (pizza.getCheeses().getStackInSlot(0).isEmpty()){
-                    pizza.getCheeses().setStackInSlot(0,itemInHand.copy());
+                    // 仅存入单件芝士，与主手单次扣除数量保持一致
+                    pizza.getCheeses().setStackInSlot(0, itemInHand.copyWithCount(1));
                     pizza.updateBlock();
                     flag = true;
                     isCheese = true;
