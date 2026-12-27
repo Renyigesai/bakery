@@ -4,6 +4,6 @@
   "textures": {
     "1": "bakeries:block/mould_two",
     "2": "bakeries:item/red_velvet_cake_paste",
-    "particle": "bakeries:block/red_velvet_cake_paste"
+    "particle": "bakeries:item/red_velvet_cake_paste"
   }
 }

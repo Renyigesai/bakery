@@ -3,7 +3,7 @@
 	"textures": {
 		"0": "bakeries:block/light_box",
 		"1": "bakeries:block/light_box_lit",
-		"particle": "light_box_lit"
+		"particle": "bakeries:block/light_box_lit"
 	},
 	"elements": [
 		{

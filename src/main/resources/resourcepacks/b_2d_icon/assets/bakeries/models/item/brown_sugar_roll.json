@@ -2,7 +2,7 @@
   "parent": "item/generated",
   "loader": "forge:separate_transforms",
   "textures": {
-    "particle": "bakeries:block/brown_sugar_roll"
+    "particle": "bakeries:block/cinnamon_roll"
   },
   "base": {
     "parent": "bakeries:block/brown_sugar_roll_1"

@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "1": "bakeries:block/mould_two",
-    "2": "bakeries:item/matcha_cake_paste",
-    "particle": "bakeries:block/matcha_cake_paste"
+    "2": "bakeries:block/matcha_cake",
+    "particle": "bakeries:block/matcha_cake"
   }
 }
