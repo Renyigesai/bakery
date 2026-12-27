@@ -1,7 +1,6 @@
 package com.renyigesai.bakeries.item;
 
 import com.mojang.datafixers.util.Pair;
-import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.api.item.PileItem;
 import com.renyigesai.bakeries.util.ItemUtils;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -22,11 +21,9 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Iterator;
 import java.util.List;
 
 public abstract class RepeatEatItem extends PileItem {
@@ -67,14 +64,8 @@ public abstract class RepeatEatItem extends PileItem {
     }
 
     public ItemStack onConsume(Level level,LivingEntity living,ItemStack stack){
+        // 药水效果已在 eat() 中统一施加，此处不再重复调用 addAllEffect
         eat(level, stack,living);
-        try {
-            if (stack.getFoodProperties(living) != null){
-                addAllEffect(stack.getFoodProperties(living),living,level);
-            }
-        }catch (NullPointerException exception){
-            BakeriesMod.LOGGER.error(String.valueOf(exception));
-        }
         return consume(stack,living);
     }
 
@@ -142,7 +133,7 @@ public abstract class RepeatEatItem extends PileItem {
         }
         FoodProperties foodProperties = pFood.getFoodProperties(living);
         if (foodProperties != null){
-            ForgeEventFactory.onItemUseFinish(living, pFood.copy(), 0, ItemStack.EMPTY);
+            // 物品使用完成事件由 Forge 进食流程统一派发，此处仅施加食物药水效果
             addAllEffect(foodProperties,living,pLevel);
         }
         repeatEat(pLevel,pFood,living);

@@ -4,6 +4,7 @@ import com.renyigesai.bakeries.init.BakeriesMobEffects;
 import com.renyigesai.bakeries.item.FlourSieveItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -33,13 +34,43 @@ public abstract class LivingEntityMixin {
 
     @ModifyVariable(method = "hurt", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private DamageSource modifyDamageSource(DamageSource source) {
+        if (source == null) {
+            return null;
+        }
         Entity entity = source.getEntity();
-        if (entity instanceof LivingEntity living && living.hasEffect(BakeriesMobEffects.BERRY_SOUR.get())){
+        if (entity instanceof LivingEntity living
+                && living.hasEffect(BakeriesMobEffects.BERRY_SOUR.get())
+                && shouldConvertToLightning(source, entity)) {
+            // 仅对符合莓酸近战条件的伤害转换类型，并保留原始直接伤害实体与来源坐标
             return new DamageSource(
-                    living.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.LIGHTNING_BOLT), entity, entity
+                    living.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.LIGHTNING_BOLT),
+                    source.getDirectEntity(),
+                    entity,
+                    source.sourcePositionRaw()
             );
         }
         return source;
+    }
+
+    /** 判断当前伤害源是否允许被莓酸效果转换为闪电伤害，避免破坏弹射物、环境及特殊伤害语义 */
+    private boolean shouldConvertToLightning(DamageSource source, Entity attacker) {
+        if (attacker == (Object) this || source.getDirectEntity() == null || source.isIndirect()) {
+            return false;
+        }
+        if (source.is(DamageTypeTags.IS_LIGHTNING)
+                || source.is(DamageTypeTags.IS_PROJECTILE)
+                || source.is(DamageTypeTags.IS_FIRE)
+                || source.is(DamageTypeTags.IS_EXPLOSION)
+                || source.is(DamageTypeTags.IS_FALL)
+                || source.is(DamageTypeTags.IS_DROWNING)
+                || source.is(DamageTypeTags.IS_FREEZING)
+                || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || source.is(DamageTypeTags.BYPASSES_SHIELD)
+                || source.is(DamageTypeTags.BYPASSES_ARMOR)
+                || source.is(DamageTypes.THORNS)) {
+            return false;
+        }
+        return true;
     }
 
     @Inject(method = "triggerItemUseEffects",at = @At(value = "INVOKE",target = "Lnet/minecraft/world/entity/LivingEntity;spawnItemParticles(Lnet/minecraft/world/item/ItemStack;I)V"),cancellable = true)

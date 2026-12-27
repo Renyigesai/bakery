@@ -9,6 +9,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -70,12 +72,33 @@ public class BerrySourMobEffect extends MobEffect {
             lightningBolt.setVisualOnly(true);
             lightningBolt.setPos(entity.getX(),entity.getY(),entity.getZ());
             serverLevel.addFreshEntity(lightningBolt);
-            List<Entity> list1 = attacker.level().getEntities(lightningBolt, new AABB(lightningBolt.getX() - 3.0, lightningBolt.getY() - 3.0, lightningBolt.getZ() - 3.0, lightningBolt.getX() + 3.0, lightningBolt.getY() + 6.0 + 3.0, lightningBolt.getZ() + 3.0), Entity::isAlive);
+            List<Entity> list1 = serverLevel.getEntities(
+                    lightningBolt,
+                    new AABB(lightningBolt.getX() - 3.0, lightningBolt.getY() - 3.0, lightningBolt.getZ() - 3.0, lightningBolt.getX() + 3.0, lightningBolt.getY() + 6.0 + 3.0, lightningBolt.getZ() + 3.0),
+                    target -> isValidLightningTarget(target, attacker)
+            );
             for (Entity entity1 : list1) {
                 if (!ForgeEventFactory.onEntityStruckByLightning(entity1, lightningBolt)) {
                     entity1.thunderHit(serverLevel, lightningBolt);
                 }
             }
+        }
+
+        /** 过滤莓酸闪电受击目标，排除攻击者自身、友方/驯服生物以及掉落物等非生物实体 */
+        private static boolean isValidLightningTarget(Entity target, Entity attacker) {
+            if (!target.isAlive() || target == attacker) {
+                return false;
+            }
+            if (!(target instanceof LivingEntity) || target instanceof ArmorStand) {
+                return false;
+            }
+            if (attacker.isAlliedTo(target) || target.isAlliedTo(attacker)) {
+                return false;
+            }
+            if (target instanceof OwnableEntity ownable && attacker.getUUID().equals(ownable.getOwnerUUID())) {
+                return false;
+            }
+            return true;
         }
     }
 
