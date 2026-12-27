@@ -106,10 +106,12 @@ public class GlassDrinkCupBlock extends BaseEntityBlock {
             glassDrinkCupBlockEntity.removeItems();
         }
         if (stack.getItem() instanceof BlockItem blockItem && !level.getBlockState(pos.below()).is(Blocks.HOPPER)) {
-            if (blockItem.getBlock() instanceof GlassDrinkCupBlock){
-                level.setBlock(pos, blockItem.getBlock().defaultBlockState().setValue(PileBlock.integerProperty,1), 3);
-            }else {
-                level.setBlock(pos, blockItem.getBlock().defaultBlockState(), 3);
+            BlockState defaultState = blockItem.getBlock().defaultBlockState();
+            // 仅对属于 PileBlock 且注册了堆叠属性的方块写入堆叠数量，避免非法属性异常
+            if (blockItem.getBlock() instanceof PileBlock && defaultState.hasProperty(PileBlock.integerProperty)) {
+                level.setBlock(pos, defaultState.setValue(PileBlock.integerProperty, 1), 3);
+            } else {
+                level.setBlock(pos, defaultState, 3);
             }
 
             return;

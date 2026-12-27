@@ -110,13 +110,17 @@ public class FermentationTankBlock extends TankBlock {
 
     @Override
     public void destroy(@NotNull LevelAccessor pLevel, @NotNull BlockPos pPos, BlockState pState) {
+        // 仅在服务端且为真实 Level 上下文中生成掉落物，避免客户端假掉落物及非 Level 强转崩溃
+        if (pLevel.isClientSide() || !(pLevel instanceof Level level)) {
+            return;
+        }
         int flour = pState.getValue(FLOUR);
         for (int i = 0; i < flour; i++) {
             double x = pPos.getX() + 0.5;
             double y = pPos.getY() + 0.15;
             double z = pPos.getZ() + 0.5;
-            ItemEntity entity = new ItemEntity((Level) pLevel, x, y, z, new ItemStack(BakeriesItems.WHOLE_WHEAT_FLOUR.get()));
-            pLevel.addFreshEntity(entity);
+            ItemEntity entity = new ItemEntity(level, x, y, z, new ItemStack(BakeriesItems.WHOLE_WHEAT_FLOUR.get()));
+            level.addFreshEntity(entity);
         }
     }
 }

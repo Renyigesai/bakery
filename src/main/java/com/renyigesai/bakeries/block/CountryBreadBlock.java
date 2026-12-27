@@ -111,10 +111,8 @@ public class CountryBreadBlock extends HorizontalDirectionalBlock implements IKn
 
     @Override
     public int getAnalogOutputSignal(BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos) {
-        if (pState.getValue(PILE) == 2){
-            return 8;
-        }
-        return pState.getValue(SLICE);
+        // 乡村面包未注册 SLICE 属性，仅依据已注册的 PILE 属性返回红石比较器信号值
+        return pState.getValue(PILE) == 2 ? 8 : 4;
     }
 
     @Override
