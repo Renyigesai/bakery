@@ -73,7 +73,15 @@ public class PizzaFlatbreadBlockEntity extends BlockEntity {
     }
 
     public ItemStack removeItemNoUpdate(int pSlot) {
-        return null;
+        if (pSlot < 0 || pSlot >= this.inventory.getSlots()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = this.inventory.getStackInSlot(pSlot);
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        this.inventory.setStackInSlot(pSlot, ItemStack.EMPTY);
+        return stack;
     }
 
     public void setItem(int pSlot, ItemStack pStack) {
@@ -198,6 +206,9 @@ public class PizzaFlatbreadBlockEntity extends BlockEntity {
         }
         if (tag.contains("Cheeses")) {
             cheeses.deserializeNBT(tag.getCompound("Cheeses"));
+        } else if (tag.contains("Cheese")) {
+            // 兼容旧存档中的单数键名 "Cheese"
+            cheeses.deserializeNBT(tag.getCompound("Cheese"));
         }
     }
 
@@ -205,7 +216,7 @@ public class PizzaFlatbreadBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.put("Inventory", inventory.serializeNBT());
-        tag.put("Cheese", cheeses.serializeNBT());
+        tag.put("Cheeses", cheeses.serializeNBT());
     }
 
     public Optional<PizzaRecipe> getCurrentRecipe() {

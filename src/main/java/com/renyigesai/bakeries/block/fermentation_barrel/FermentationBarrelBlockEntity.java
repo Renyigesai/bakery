@@ -243,14 +243,17 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
         return !blockEntity.inventory.getStackInSlot(STORAGE_SLOT).isEmpty() || !blockEntity.inventory.getStackInSlot(OUTPUT_SLOT).isEmpty();
     }
 
-    private boolean canCraft(ItemStack resultItem,ItemStack outputStack){
-        if (outputStack.isEmpty()){
+    private boolean canCraft(ItemStack resultItem, ItemStack outputStack) {
+        if (resultItem.isEmpty()) {
+            return false;
+        }
+        if (outputStack.isEmpty()) {
             return true;
         }
-        if (resultItem.is(outputStack.getItem()) && outputStack.getCount() != outputStack.getMaxStackSize()){
-            return true;
-        }
-        return false;
+        // 校验物品与 NBT 一致且叠加后不超过最大堆叠上限
+        int maxStackSize = Math.min(outputStack.getMaxStackSize(), resultItem.getMaxStackSize());
+        return ItemStack.isSameItemSameTags(outputStack, resultItem)
+                && outputStack.getCount() + resultItem.getCount() <= maxStackSize;
     }
     protected void ejectIngredientRemainder(ItemStack remainderStack) {
         BlockPos pos = this.getBlockPos();
@@ -291,7 +294,15 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     public ItemStack removeItemNoUpdate(int pSlot) {
-        return null;
+        if (pSlot < 0 || pSlot >= inventory.getSlots()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = inventory.getStackInSlot(pSlot);
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        inventory.setStackInSlot(pSlot, ItemStack.EMPTY);
+        return stack;
     }
 
     @Override
