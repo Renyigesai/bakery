@@ -62,12 +62,7 @@ public class OvenRecipe extends AbstractOvenRecipe{
 			int perfect_temperature = buf.readInt();
 			Ingredient ingredient = Ingredient.fromNetwork(buf);
 			ItemStack output = buf.readItem();
-			if (perfect_temperature != -1) {
-				return this.factory.create(pRecipeId, output, time, min_temperature, max_temperature, perfect_temperature, ingredient);
-			}else {
-				return this.factory.create(pRecipeId, output, time, min_temperature, max_temperature, -1, ingredient);
-
-			}
+			return this.factory.create(pRecipeId, output, time, min_temperature, max_temperature, perfect_temperature, ingredient);
 		}
 
 		@Override
@@ -75,11 +70,11 @@ public class OvenRecipe extends AbstractOvenRecipe{
 			buf.writeInt(recipe.time);
 			buf.writeInt(recipe.min_temperature);
 			buf.writeInt(recipe.max_temperature);
-			buf.writeInt(recipe.getIngredients().size());
-			for (Ingredient ing : recipe.getIngredients()) {
-				ing.toNetwork(buf);
-			}
-			buf.writeItemStack(recipe.getResultItem(null), false);
+			// 写入完美温度（未配置时为 -1），与 fromNetwork 的第 4 个整型字段严格对齐
+			buf.writeInt(recipe.perfect_temperature);
+			// 烤箱配方为单原料结构，直接写入单个原料并使用对称的 writeItem 写入产物
+			recipe.recipeItems.toNetwork(buf);
+			buf.writeItem(recipe.getResultItem(null));
 		}
 		interface CookieBaker<T extends AbstractOvenRecipe> {
 			T create(ResourceLocation id, ItemStack output, int time, int min_temperature, int max_temperature, int perfect_temperature, Ingredient recipeItems);

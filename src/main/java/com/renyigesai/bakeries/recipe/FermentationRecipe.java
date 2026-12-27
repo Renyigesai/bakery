@@ -119,29 +119,34 @@ public class FermentationRecipe implements Recipe<SimpleContainer> {
         public FermentationRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
             ItemStack output = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(pSerializedRecipe, "output"));
             JsonArray ingredients = GsonHelper.getAsJsonArray(pSerializedRecipe, "ingredients");
-            NonNullList<Ingredient> inputs = NonNullList.create();
-            if (inputs.size() > 6){
-                throw new JsonParseException("Too many ingredients for coffee recipe! The max is 4");
-            }else {
-                for (int i = 0; i < ingredients.size(); i++) {
-                    inputs.add(Ingredient.fromJson(ingredients.get(i)));
-                }
-                ItemStack container = GsonHelper.isValidNode(pSerializedRecipe, "container") ? CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(pSerializedRecipe, "container"), true) : ItemStack.EMPTY;
-                return new FermentationRecipe(inputs,output,container/*,time*/,pRecipeId);
+            // 校验原料数量上限，避免解析超出槽位限制的配方
+            if (ingredients.size() > 6) {
+                throw new JsonParseException("Too many ingredients for fermentation recipe! The max is 6");
             }
+            NonNullList<Ingredient> inputs = NonNullList.create();
+            for (int i = 0; i < ingredients.size(); i++) {
+                inputs.add(Ingredient.fromJson(ingredients.get(i)));
+            }
+            ItemStack container = GsonHelper.isValidNode(pSerializedRecipe, "container") ? CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(pSerializedRecipe, "container"), true) : ItemStack.EMPTY;
+            return new FermentationRecipe(inputs, output, container/*,time*/, pRecipeId);
         }
 
         @Override
         public @Nullable FermentationRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
             int ingredientCount = pBuffer.readInt();
+            // 防御性校验原料数量，避免负数或超限值导致列表创建异常
+            if (ingredientCount < 0 || ingredientCount > 6) {
+                throw new JsonParseException("Too many ingredients for fermentation recipe! The max is 6");
+            }
             NonNullList<Ingredient> inputs = NonNullList.withSize(ingredientCount, Ingredient.EMPTY);
 
             for (int i = 0; i < ingredientCount; i++) {
                 inputs.set(i, Ingredient.fromNetwork(pBuffer));
             }
-            ItemStack container = pBuffer.readItem();
+            // 与 toNetwork 保持一致：先读取产物，再读取容器
             ItemStack output = pBuffer.readItem();
-            return new FermentationRecipe(inputs, output,container/*,time*/,pRecipeId);
+            ItemStack container = pBuffer.readItem();
+            return new FermentationRecipe(inputs, output, container/*,time*/, pRecipeId);
         }
 
         @Override
@@ -151,7 +156,8 @@ public class FermentationRecipe implements Recipe<SimpleContainer> {
             for (Ingredient ingredient : pRecipe.getIngredients()) {
                 ingredient.toNetwork(pBuffer);
             }
-            pBuffer.writeItemStack(pRecipe.getResultItem(null), false);
+            // 使用对称的 writeItem，按先产物后容器的顺序写入，与 fromNetwork 严格对齐
+            pBuffer.writeItem(pRecipe.getResultItem(null));
             pBuffer.writeItem(pRecipe.container);
         }
     }
