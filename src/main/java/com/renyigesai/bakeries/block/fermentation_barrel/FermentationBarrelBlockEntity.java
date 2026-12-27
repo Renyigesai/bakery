@@ -260,8 +260,6 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
         double z = pos.getZ() + 0.5D;
         double newX = x + (facing.getStepX()*1.0D);
         double newZ = z + (facing.getStepZ()*1.0D);
-        System.out.println(newX);
-        System.out.println(newZ);
         ItemUtils.spawnItemEntity(this.level,remainderStack, newX, pos.getY(), newZ,new Vec3(0.0D,0.0D,0.0D));
     }
 
