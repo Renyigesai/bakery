@@ -79,15 +79,26 @@ public class BlenderScreen extends AbstractContainerScreen<BlenderMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (isFiltration && isMouseOverFiltrationPanel(mouseX, mouseY)) {
-            this.isDragged = true;
-            this.dragOffsetX = (int)(mouseX - filtrationX);
-            this.dragOffsetY = (int)(mouseY - filtrationY);
-        }
-        int x = filtrationX + 63 - 6;
-        int y = filtrationY;
-        if (mouseX >= x && mouseX <= filtrationX + 63 && mouseY >= y && mouseY <= y + 6){
-            this.isFiltration = false;
+        if (isFiltration) {
+            int closeX = filtrationX + FILTRATION_WIDTH - 6;
+            int closeY = filtrationY;
+            // 优先检测过滤面板关闭按钮，关闭时同步复位拖拽标记并拦截点击穿透
+            if (mouseX >= closeX && mouseX <= filtrationX + FILTRATION_WIDTH
+                    && mouseY >= closeY && mouseY <= closeY + 6) {
+                this.isFiltration = false;
+                this.isDragged = false;
+                return true;
+            }
+            if (isMouseOverFiltrationPanel(mouseX, mouseY)) {
+                // 点击过滤槽位时交由容器基类处理，其余面板区域启动拖拽并阻止点击穿透
+                if (isMouseOverFiltrationSlot(mouseX, mouseY)) {
+                    return super.mouseClicked(mouseX, mouseY, button);
+                }
+                this.isDragged = true;
+                this.dragOffsetX = (int) (mouseX - filtrationX);
+                this.dragOffsetY = (int) (mouseY - filtrationY);
+                return true;
+            }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
@@ -131,6 +142,20 @@ public class BlenderScreen extends AbstractContainerScreen<BlenderMenu> {
     private boolean isMouseOverFiltrationPanel(double mouseX, double mouseY) {
         return mouseX >= filtrationX && mouseX <= filtrationX + FILTRATION_WIDTH &&
                 mouseY >= filtrationY && mouseY <= filtrationY + FILTRATION_HEIGHT;
+    }
+
+    private boolean isMouseOverFiltrationSlot(double mouseX, double mouseY) {
+        for (int i = 0; i < 10; i++) {
+            int slotIndex = 11 + i;
+            if (slotIndex < this.menu.slots.size()) {
+                Slot slot = this.menu.slots.get(slotIndex);
+                if (slot instanceof BlenderMenu.FiltrationSlot && slot.isActive()
+                        && this.isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void updateDisplay(int mouseX, int mouseY) {

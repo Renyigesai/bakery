@@ -23,13 +23,11 @@ public class BakeriesKeyMapping {
             }
             super.setDown(isDown);
             if (Minecraft.getInstance().getConnection() != null) {
-                int type = 1;
-                if (isDownOld != isDown && isDown) {
-                    type = 0;
-                }
+                int type = isDown ? 0 : 1;
                 Messages.sendToServer(new KeyAuxiliaryMessage(type));
-                isDownOld = isDown;
             }
+            // 无论连接是否存在均同步本地按键状态，避免断线释放按键后重连首按失效
+            isDownOld = isDown;
         }
     };
     @SubscribeEvent

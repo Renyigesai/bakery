@@ -11,14 +11,14 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.CreativeModeTabRegistry;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.*;
@@ -30,6 +30,8 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
     @Shadow private EditBox searchBox;
     @Shadow protected abstract void refreshSearchResults();
     @Shadow public float scrollOffs;
+    @Shadow private List<Slot> originalSlots;
+    @Shadow private Slot destroyItemSlot;
 
     private static final Map<Integer, TabEntry> EMPTY_ROW_TO_TAB = new HashMap<>();
 
@@ -90,6 +92,16 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
             }
             this.menu.items.addAll(combinedItems);
 
+            // 从生存物品栏切入自定义堆叠标签页时，需先恢复原版槽位并清理销毁槽，避免槽位残留损坏
+            if (previousTab != null && previousTab.getType() == CreativeModeTab.Type.INVENTORY) {
+                if (this.originalSlots != null) {
+                    this.menu.slots.clear();
+                    this.menu.slots.addAll(this.originalSlots);
+                    this.originalSlots = null;
+                }
+                this.destroyItemSlot = null;
+            }
+
             if (selectedTab.hasSearchBar()) {
                 this.searchBox.setVisible(true);
                 this.searchBox.setCanLoseFocus(false);
@@ -111,18 +123,24 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
         }
     }
 
-    @Redirect(
+    // 使用非独占式 @ModifyVariable 过滤隐藏标签页，避免与整合包中其他创造栏模组产生 @Redirect 冲突
+    @ModifyVariable(
             method = "init",
             at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraftforge/common/CreativeModeTabRegistry;getSortedCreativeModeTabs()Ljava/util/List;",
-                    remap = false
-            )
+                    value = "INVOKE_ASSIGN",
+                    target = "Ljava/util/List;iterator()Ljava/util/Iterator;",
+                    ordinal = 0
+            ),
+            ordinal = 0
     )
-    private List<CreativeModeTab> onInit() {
-        return CreativeModeTabRegistry.getSortedCreativeModeTabs().stream()
-                .filter(tab -> !(tab instanceof StackingCreativeModeTab sct) || !sct.isHide())
-                .toList();
+    private Iterator<CreativeModeTab> filterHiddenTabs(Iterator<CreativeModeTab> iterator) {
+        List<CreativeModeTab> filtered = new ArrayList<>();
+        iterator.forEachRemaining(tab -> {
+            if (!(tab instanceof StackingCreativeModeTab sct) || !sct.isHide()) {
+                filtered.add(tab);
+            }
+        });
+        return filtered.iterator();
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;II)V"))
