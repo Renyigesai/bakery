@@ -33,8 +33,18 @@ public class PizzaRecipe implements Recipe<SimpleContainer> {
         if (pLevel.isClientSide) {
             return false;
         }
+        // 容器槽位数不足以容纳配方原料时直接返回不匹配
+        if (pContainer.getContainerSize() < inputItems.size()) {
+            return false;
+        }
         for (int i = 0; i < inputItems.size(); i++) {
             if (!inputItems.get(i).test(pContainer.getItem(i))) {
+                return false;
+            }
+        }
+        // 校验容器剩余槽位必须为空，防止短前缀配方抢占多原料组合
+        for (int i = inputItems.size(); i < pContainer.getContainerSize(); i++) {
+            if (!pContainer.getItem(i).isEmpty()) {
                 return false;
             }
         }
@@ -89,31 +99,34 @@ public class PizzaRecipe implements Recipe<SimpleContainer> {
         public PizzaRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
             ItemStack output = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(pSerializedRecipe, "output"));
 
-            // 动态获取原料数量
+            // 动态获取原料数量并校验上限
             JsonArray ingredients = GsonHelper.getAsJsonArray(pSerializedRecipe, "ingredients");
+            if (ingredients.size() > 4) {
+                throw new JsonParseException("Too many ingredients for pizza recipe! The max is 4");
+            }
             NonNullList<Ingredient> inputs = NonNullList.create();
 
             for (int i = 0; i < ingredients.size(); i++) {
                 inputs.add(Ingredient.fromJson(ingredients.get(i)));
             }
 
-            return new PizzaRecipe(inputs,output,pRecipeId);
+            return new PizzaRecipe(inputs, output, pRecipeId);
         }
 
         @Override
         public @Nullable PizzaRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
             int ingredientCount = pBuffer.readInt();
+            // 校验原料数量范围，避免负数或超限值导致列表创建异常
+            if (ingredientCount < 0 || ingredientCount > 4) {
+                throw new JsonParseException("Too many ingredients for pizza recipe! The max is 4");
+            }
             NonNullList<Ingredient> inputs = NonNullList.withSize(ingredientCount, Ingredient.EMPTY);
 
-            if (inputs.size() > 4){
-                throw new JsonParseException("Too many ingredients for coffee recipe! The max is 4");
-            }else {
-                for (int i = 0; i < ingredientCount; i++) {
-                    inputs.set(i, Ingredient.fromNetwork(pBuffer));
-                }
-                ItemStack output = pBuffer.readItem();
-                return new PizzaRecipe(inputs, output,pRecipeId);
+            for (int i = 0; i < ingredientCount; i++) {
+                inputs.set(i, Ingredient.fromNetwork(pBuffer));
             }
+            ItemStack output = pBuffer.readItem();
+            return new PizzaRecipe(inputs, output, pRecipeId);
         }
 
         @Override
@@ -123,7 +136,7 @@ public class PizzaRecipe implements Recipe<SimpleContainer> {
             for (Ingredient ingredient : pRecipe.getIngredients()) {
                 ingredient.toNetwork(pBuffer);
             }
-            pBuffer.writeItemStack(pRecipe.getResultItem(null), false);
+            pBuffer.writeItem(pRecipe.getResultItem(null));
         }
     }
 }
