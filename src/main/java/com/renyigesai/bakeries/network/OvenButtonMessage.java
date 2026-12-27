@@ -4,10 +4,9 @@ import com.renyigesai.bakeries.block.oven.OvenBlockEntity;
 import com.renyigesai.bakeries.inventory.oven.OvenMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.HashMap;
@@ -17,12 +16,19 @@ import java.util.function.Supplier;
 
 public class OvenButtonMessage {
 
-    private final int buttonID, x, y, z,zhen_y;
+    private final int buttonID, x, y, z, zhen_y;
     private final HashMap<String, String> textstate;
 
     public static final int ADD = 1;
     public static final int SUBTRACT = 2;
     public static final int SET = 3;
+
+    /** 允许的单次温度调节步进范围 */
+    private static final int MIN_TEMPERATURE_STEP = 1;
+    private static final int MAX_TEMPERATURE_STEP = 10;
+    /** 允许解码的文本状态最大条目数与单条字符串最大长度，防止恶意大包耗尽内存 */
+    private static final int MAX_TEXTSTATE_SIZE = 16;
+    private static final int MAX_TEXTSTATE_STRING_LENGTH = 256;
 
     public OvenButtonMessage(FriendlyByteBuf buffer) {
         this.buttonID = buffer.readInt();
@@ -39,8 +45,7 @@ public class OvenButtonMessage {
         this.y = y;
         this.z = z;
         this.zhen_y = zhen_y;
-        this.textstate = textstate;
-
+        this.textstate = textstate == null ? new HashMap<>() : textstate;
     }
 
     public static void toBytes(OvenButtonMessage message, FriendlyByteBuf buffer) {
@@ -55,60 +60,92 @@ public class OvenButtonMessage {
     public static void handle(OvenButtonMessage message, Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
         context.enqueueWork(() -> {
-            Player entity = context.getSender();
-            int buttonID = message.buttonID;
-            int x = message.x;
-            int y = message.y;
-            int z = message.z;
-            int zhen_y = message.zhen_y;
-            HashMap<String, String> textstate = message.textstate;
-
-            handleButtonAction(entity, buttonID, x, y, z, zhen_y, textstate);
+            // 校验发送者为有效的服务端玩家且处于服务端世界
+            ServerPlayer sender = context.getSender();
+            if (sender == null || !(sender.level() instanceof ServerLevel level)) {
+                return;
+            }
+            handleButtonAction(sender, level, message.buttonID, message.x, message.y, message.z, message.zhen_y);
         });
         context.setPacketHandled(true);
     }
 
-    public static void handleButtonAction(Player entity, int flag, int x, int y, int z, int zhen_y, HashMap<String, String> textstate) {
-        Level world = entity.level();
-        HashMap<String, Object> guistate = OvenMenu.guistate;
-        for (Map.Entry<String, String> entry : textstate.entrySet()) {
-            String key = entry.getKey();
-            String value = entry.getValue();
-            guistate.put(key, value);
+    public static void handleButtonAction(ServerPlayer sender, ServerLevel level, int flag, int x, int y, int z, int zhenY) {
+        // 校验玩家当前打开的菜单确实为烤炉菜单且仍然有效
+        if (!(sender.containerMenu instanceof OvenMenu ovenMenu) || !ovenMenu.stillValid(sender)) {
+            return;
+        }
+        if (!(ovenMenu.boundBlockEntity instanceof OvenBlockEntity menuOven)) {
+            return;
         }
 
-        // security measure to prevent arbitrary chunk generation
-        if (!world.hasChunkAt(new BlockPos(x, y, z)))
+        // 校验目标坐标与当前打开菜单绑定的烤炉坐标一致，且区块已加载，防止跨区块或越权操控他人烤炉
+        BlockPos targetPos = new BlockPos(x, y, z);
+        if (!menuOven.getBlockPos().equals(targetPos) || !level.isLoaded(targetPos)) {
             return;
-        BlockPos _bp = BlockPos.containing(x, y, z);
-        BlockEntity _blockEntity = world.getBlockEntity(_bp);
-        BlockState _bs = world.getBlockState(_bp);
-        if(_blockEntity instanceof OvenBlockEntity ovenBlockEntity){
-            switch (flag){
-                case 1:ovenBlockEntity.addTemperature(ovenBlockEntity,zhen_y);
-                break;
-                case 2:ovenBlockEntity.subTemperature(ovenBlockEntity,zhen_y);
-                break;
-                case 3:ovenBlockEntity.setTemperature(ovenBlockEntity,zhen_y);
+        }
+
+        BlockEntity blockEntity = level.getBlockEntity(targetPos);
+        if (!(blockEntity instanceof OvenBlockEntity ovenBlockEntity)
+                || ovenBlockEntity != menuOven
+                || !ovenBlockEntity.stillValid(sender)) {
+            return;
+        }
+
+        // 严格校验按钮动作类型白名单与温度参数范围，非法输入直接静默丢弃
+        switch (flag) {
+            case ADD -> {
+                if (zhenY < MIN_TEMPERATURE_STEP || zhenY > MAX_TEMPERATURE_STEP) {
+                    return;
+                }
+                ovenBlockEntity.addTemperature(ovenBlockEntity, zhenY);
+            }
+            case SUBTRACT -> {
+                if (zhenY < MIN_TEMPERATURE_STEP || zhenY > MAX_TEMPERATURE_STEP) {
+                    return;
+                }
+                ovenBlockEntity.subTemperature(ovenBlockEntity, zhenY);
+            }
+            case SET -> {
+                if (zhenY < OvenBlockEntity.MIN_TEMPERATURE || zhenY > OvenBlockEntity.MAX_TEMPERATURE) {
+                    return;
+                }
+                ovenBlockEntity.setTemperature(ovenBlockEntity, zhenY);
+            }
+            default -> {
+                // 非法按钮 ID，静默丢弃
             }
         }
     }
 
-
     public static void writeTextState(HashMap<String, String> map, FriendlyByteBuf buffer) {
-        buffer.writeInt(map.size());
+        if (map == null || map.isEmpty()) {
+            buffer.writeInt(0);
+            return;
+        }
+        int count = Math.min(map.size(), MAX_TEXTSTATE_SIZE);
+        buffer.writeInt(count);
+        int written = 0;
         for (Map.Entry<String, String> entry : map.entrySet()) {
-            buffer.writeUtf(entry.getKey());
-            buffer.writeUtf(entry.getValue());
+            if (written >= count) {
+                break;
+            }
+            buffer.writeUtf(entry.getKey(), MAX_TEXTSTATE_STRING_LENGTH);
+            buffer.writeUtf(entry.getValue(), MAX_TEXTSTATE_STRING_LENGTH);
+            written++;
         }
     }
 
     public static HashMap<String, String> readTextState(FriendlyByteBuf buffer) {
         int size = buffer.readInt();
-        HashMap<String, String> map = new HashMap<>();
+        // 校验文本状态条目数量，防止恶意客户端构造超大数量导致内存耗尽
+        if (size <= 0 || size > MAX_TEXTSTATE_SIZE) {
+            return new HashMap<>();
+        }
+        HashMap<String, String> map = new HashMap<>(size);
         for (int i = 0; i < size; i++) {
-            String key = buffer.readUtf();
-            String value = buffer.readUtf();
+            String key = buffer.readUtf(MAX_TEXTSTATE_STRING_LENGTH);
+            String value = buffer.readUtf(MAX_TEXTSTATE_STRING_LENGTH);
             map.put(key, value);
         }
         return map;

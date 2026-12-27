@@ -94,6 +94,10 @@ public class WorldUtil {
                         continue;
                     }
                     BlockPos checkPos = centerPos.offset(dx, dy, dz);
+                    // 跳过未加载区块中的坐标，防止搜索范围跨区块边界时触发同步区块加载
+                    if (!level.isLoaded(checkPos)) {
+                        continue;
+                    }
                     if (level.getBlockState(checkPos).is(targetBlock)) {
                         return checkPos;
                     }
