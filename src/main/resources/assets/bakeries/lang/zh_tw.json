@@ -237,7 +237,7 @@
   "block.generic.toaster_in": "吐司機：放入",
   "block.generic.toaster_out": "吐司機：彈出",
   "block.generic.pastry_place": "方塊：被放置",
-  "block.generic.steel_pipe": "",
+  "block.generic.steel_pipe": "鋼管落地",
   "item.bakeries.country_bread_slice": "鄉村麵包片",
   "container.dough_crafting_table": "麵胚製作檯",
   "guide.bakeries.categories.bread_making_process": "§6麵包製作過程",

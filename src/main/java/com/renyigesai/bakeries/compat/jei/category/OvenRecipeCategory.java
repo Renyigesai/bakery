@@ -56,8 +56,8 @@ public class OvenRecipeCategory implements IRecipeCategory<OvenRecipe> {
 	protected void renderTemperatureTooltip(Minecraft minecraft,GuiGraphics gui, double mouseX, double mouseY,OvenRecipe recipe) {
 		if (minecraft != null && minecraft.player != null) {
 			List<Component> tooltip = new ArrayList<>();
-			tooltip.add(Component.literal("Min " + recipe.getMinTemperature() + "\u00b0C").withStyle(ChatFormatting.BLUE));
-			tooltip.add(Component.literal("Max " + recipe.getMaxTemperature() + "\u00b0C").withStyle(ChatFormatting.BLUE));
+			tooltip.add(Component.translatable("gui.bakeries.oven.min_temperature", recipe.getMinTemperature()).withStyle(ChatFormatting.BLUE));
+			tooltip.add(Component.translatable("gui.bakeries.oven.max_temperature", recipe.getMaxTemperature()).withStyle(ChatFormatting.BLUE));
 			gui.renderComponentTooltip(minecraft.font, tooltip, (int) mouseX,(int)mouseY);
 		}
 	}
