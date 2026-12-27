@@ -14,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class MagneticPlateRenderer implements IBBlockEntityRenderer<MagneticPlateBlockEntity> {
@@ -87,13 +88,19 @@ public class MagneticPlateRenderer implements IBBlockEntityRenderer<MagneticPlat
             return;
         }
 
+        // 离世界渲染时跳过伪装方块模型渲染，避免 tesselateWithAO 抛出空指针异常
+        Level level = tile.getLevel();
+        if (level == null) {
+            return;
+        }
+
         BakedModel blockModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(tile.getBlock().defaultBlockState());
         BakedModel mpModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(tile.getBlockState());
 
         MagneticPlateModel magneticPlateModel = new MagneticPlateModel(mpModel, blockModel,tile.getBlock().defaultBlockState());
 
         poseStack.pushPose();
-        renderModel(tile.getLevel(),tile.getBlockState(),tile.getBlockPos(),magneticPlateModel, poseStack, buffer, packedLight, packedOverlay);
+        renderModel(level, tile.getBlockState(), tile.getBlockPos(), magneticPlateModel, poseStack, buffer, packedLight, packedOverlay);
         poseStack.popPose();
     }
 }

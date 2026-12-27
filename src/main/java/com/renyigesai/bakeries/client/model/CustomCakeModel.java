@@ -1,7 +1,7 @@
 package com.renyigesai.bakeries.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.renyigesai.bakeries.item.CustomCakeItem;
+import com.renyigesai.bakeries.BakeriesMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
@@ -24,26 +24,52 @@ import javax.annotation.Nullable;
 import java.util.*;
 
 public class CustomCakeModel implements BakedModel {
+    /** 自定义蛋糕组合模型的最大缓存数量，避免恶意 NBT 组合导致内存无限增长 */
+    private static final int MAX_MODEL_CACHE_SIZE = 256;
+
     private final Map<Direction, List<BakedQuad>> faceQuads = new EnumMap<>(Direction.class);
     private final List<BakedQuad> genQuads = new ArrayList<>();
     private final BakedModel originalModel;
+    /** 绑定在当前模型实例上的有界 LRU 缓存，资源包重载时会随旧实例自然释放 */
+    private final Map<List<String>, BakedModel> compositeModelCache = new LinkedHashMap<>(64, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<List<String>, BakedModel> eldest) {
+            return size() > MAX_MODEL_CACHE_SIZE;
+        }
+    };
     private final ItemOverrides itemOverrides = new ItemOverrides() {
         @Nonnull
         @Override
         public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
-            CompoundTag nbt = stack.getOrCreateTag();
-            if (nbt.contains("PartId")) {
-                List<String> contents = CustomCakeItem.getPartIds(stack);
-                if (!contents.isEmpty()) {
-                    return new CompositeCakeModel(originalModel,contents);
-                }
+            // 使用只读 getTag() 判空，避免渲染期向无标签物品写入空 NBT
+            CompoundTag nbt = stack.getTag();
+            if (nbt == null || !nbt.contains("PartId")) {
+                return originalModel;
             }
-            return originalModel;
+            List<String> contents = Arrays.stream(nbt.getString("PartId").split("&"))
+                    .filter(s -> !s.isEmpty())
+                    .toList();
+            if (contents.isEmpty()) {
+                return originalModel;
+            }
+            return getOrCreateCompositeModel(contents);
         }
     };
 
     public CustomCakeModel(BakedModel originalModel) {
         this.originalModel = originalModel;
+    }
+
+    private BakedModel getOrCreateCompositeModel(List<String> partIds) {
+        synchronized (compositeModelCache) {
+            BakedModel cached = compositeModelCache.get(partIds);
+            if (cached != null) {
+                return cached;
+            }
+            BakedModel built = new CompositeCakeModel(originalModel, partIds);
+            compositeModelCache.put(partIds, built);
+            return built;
+        }
     }
 
     public static class CompositeCakeModel implements BakedModel{
@@ -57,11 +83,28 @@ public class CustomCakeModel implements BakedModel {
             this.faceQuads = new EnumMap<>(Direction.class);
 
             for (Direction dir : Direction.values()) faceQuads.put(dir, new ArrayList<>());
+            if (partIds == null) {
+                return;
+            }
+            var modelManager = Minecraft.getInstance().getModelManager();
+            BakedModel missingModel = modelManager.getMissingModel();
             for (String partId : partIds) {
-                ResourceLocation resourceLocation = new ResourceLocation(partId);
-                ResourceLocation modelId = new ResourceLocation(resourceLocation.getNamespace(), "cake_part/" + resourceLocation.getPath());// bakeries:cake_part/cake_base
-                BakedModel partModel = Minecraft.getInstance().getModelManager().getModel(modelId);
-                if (partModel == Minecraft.getInstance().getModelManager().getMissingModel()) continue;
+                if (partId == null || partId.isEmpty()) {
+                    continue;
+                }
+                // 使用 ResourceLocation.tryParse 校验部件 ID，防止非法 NBT 字符引发客户端崩溃
+                ResourceLocation resourceLocation = ResourceLocation.tryParse(partId);
+                if (resourceLocation == null) {
+                    BakeriesMod.LOGGER.warn("忽略非法自定义蛋糕部件 ID: {}", partId);
+                    continue;
+                }
+                ResourceLocation modelId = ResourceLocation.tryBuild(resourceLocation.getNamespace(), "cake_part/" + resourceLocation.getPath());
+                if (modelId == null) {
+                    BakeriesMod.LOGGER.warn("忽略无法构建模型路径的自定义蛋糕部件 ID: {}", partId);
+                    continue;
+                }
+                BakedModel partModel = modelManager.getModel(modelId);
+                if (partModel == null || partModel == missingModel) continue;
                 PoseStack pose = new PoseStack();
                 List<BakedQuad> quads = new ArrayList<>();
                 quads.addAll(partModel.getQuads(null, null, RandomSource.create(), ModelData.EMPTY, null));

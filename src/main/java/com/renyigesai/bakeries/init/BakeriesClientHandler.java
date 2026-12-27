@@ -115,8 +115,11 @@ public class BakeriesClientHandler {
         for (BlockState state : possibleStates) {
             ModelResourceLocation modelResourceLocation = BlockModelShaper.stateToModelLocation(state);
             BakedModel bakedModel = event.getModels().get(modelResourceLocation);
-            FullbrightBakedModel fullbrightBakedModel = new FullbrightBakedModel(bakedModel);
-            event.getModels().put(modelResourceLocation,fullbrightBakedModel);
+            // 仅在方块模型存在时包装为全亮模型，防止资源包缺失模型导致渲染期空指针
+            if (bakedModel != null) {
+                FullbrightBakedModel fullbrightBakedModel = new FullbrightBakedModel(bakedModel);
+                event.getModels().put(modelResourceLocation, fullbrightBakedModel);
+            }
         }
     }
 }
