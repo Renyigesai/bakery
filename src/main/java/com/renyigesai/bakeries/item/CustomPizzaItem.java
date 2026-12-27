@@ -44,24 +44,31 @@ public class CustomPizzaItem extends BlockItem {
         if (!pContext.getItemInHand().is(BakeriesItems.CUSTOM_PIZZA.get())){
             return InteractionResult.FAIL;
         }
-        super.place(pContext);
+        InteractionResult result = super.place(pContext);
+        if (!result.consumesAction()) {
+            return result;
+        }
         List<ItemStack> inventoryList = getInventoryList(pContext.getItemInHand());
         if (!inventoryList.isEmpty()) {
             Level level = pContext.getLevel();
             BlockPos pos = pContext.getClickedPos();
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof CustomPizzaBlockEntity entity) {
-                for (int i = 0; i < entity.getInventory().getSlots(); i++) {
+                // 按方块实体槽位数与物品 NBT 列表长度的较小值遍历，防止截断 NBT 越界
+                int slotCount = Math.min(entity.getInventory().getSlots(), inventoryList.size());
+                for (int i = 0; i < slotCount; i++) {
                     ItemStack itemStack = inventoryList.get(i);
                     if (!itemStack.isEmpty()) {
                         entity.getInventory().setStackInSlot(i, itemStack);
                     }
                 }
                 List<Object> nutritionAndSaturationMod = getNutritionAndSaturationMod(inventoryList);
-                entity.setFoodProperties((int)nutritionAndSaturationMod.get(0),(float)nutritionAndSaturationMod.get(1));
+                if (nutritionAndSaturationMod.size() >= 2) {
+                    entity.setFoodProperties((int)nutritionAndSaturationMod.get(0),(float)nutritionAndSaturationMod.get(1));
+                }
             }
         }
-        return InteractionResult.SUCCESS;
+        return result;
     }
 
     public List<Object> getNutritionAndSaturationMod(List<ItemStack> stacks){
