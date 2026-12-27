@@ -64,7 +64,8 @@ public class CakeRollProcessingBlockEntity extends BlockEntity {
     public boolean addItem(ItemStack stack){
         for (int i = 0; i < inventory.getSlots(); i++) {
             if (inventory.getStackInSlot(i).isEmpty()) {
-                inventory.setStackInSlot(i, stack.copy());
+                // 仅存入单件食材，与调用方单次扣除保持一致
+                inventory.setStackInSlot(i, stack.copyWithCount(1));
                 setChanged();
                 return true;
             }
