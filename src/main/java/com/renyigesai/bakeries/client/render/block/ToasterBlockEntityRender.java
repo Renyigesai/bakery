@@ -30,28 +30,6 @@ public class ToasterBlockEntityRender implements IBBlockEntityRenderer<ToasterBl
     public ToasterBlockEntityRender(BlockEntityRendererProvider.Context context) {
     }
 
-//    @Override
-//    public void render(ToasterBlockEntity toaster, float pPartialTick, PoseStack poseStack, MultiBufferSource pBuffer, int pPackedOverlay, int  pPackedOverla) {
-//        Direction direction = toaster.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
-//        for (int slot = 0; slot < 2; slot++) {
-//            ItemStackHandler items = toaster.getItems();
-//            ItemStack stackInSlot = items.getStackInSlot(slot);
-//            if (!stackInSlot.isEmpty()){
-//                int posLong = (int) toaster.getBlockPos().asLong();
-//                float f1 = -direction.toYRot() - 180f;
-//                Vec2[] vec2 = transformPositionByDirection(direction);
-//                poseStack.pushPose();
-//                poseStack.translate(vec2[slot].x,0.5 + (toaster.getProgress(pPartialTick) * 0.25),vec2[slot].y);
-//                poseStack.mulPose(Axis.YP.rotationDegrees(f1));
-//                poseStack.scale(0.5f, 0.5f, 0.5f);
-//                if (toaster.getLevel() != null) {
-//                    Minecraft.getInstance().getItemRenderer().renderStatic(stackInSlot, ItemDisplayContext.FIXED, LevelRenderer.getLightColor(toaster.getLevel(), toaster.getBlockPos()), pPackedOverlay, poseStack, pBuffer, toaster.getLevel(), (int) (posLong + 1));
-//                }
-//                poseStack.popPose();
-//            }
-//        }
-//    }
-
     @Override
     public void startRender(@NotNull ToasterBlockEntity be, float v, @NotNull PoseStack poseStack, @NotNull MultiBufferSource multiBufferSource, int pPackedLight, int pPackedOverlay) {
         for (int slot = 0; slot < 2; slot++) {
