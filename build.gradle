@@ -188,22 +188,43 @@ dependencies {
 //     compileOnly fg.deobf("mezz.jei:jei-${mc_version}-common-api:${jei_version}")
 //     compileOnly fg.deobf("mezz.jei:jei-${mc_version}-forge-api:${jei_version}")
 //     runtimeOnly fg.deobf("mezz.jei:jei-${mc_version}-forge:${jei_version}")
+    // 编译期必需联动模组依赖（src/main/java 中存在直接类导入）
+    // JEI：配方类别与插件展示联动
     implementation fg.deobf("curse.maven:jei-238222:7361881")
+    // Jade：方块实体悬浮信息展示联动
     implementation fg.deobf("curse.maven:jade-324717:6291330")
+    // Farmer's Delight（农夫乐事）：配方与食物效果联动
     implementation fg.deobf("curse.maven:farmers-delight-398521:8007609")
-//    implementation fg.deobf("curse.maven:farmersdelight-398521:6154802")
-//    implementation fg.deobf("curse.maven:embeddium-908741:5681725")
-//    implementation fg.deobf("curse.maven:mekalus-oculus-fork-with-fixed-mekanism-mekasuit-1130957:6994299")
-    implementation fg.deobf("curse.maven:patchouli-306770:7731017")
+    // Create（机械动力）：烈焰人燃烧室热源联动
     implementation fg.deobf("curse.maven:create-328085:6323270")
-    runtimeOnly fg.deobf("curse.maven:architectury-api-419699:5137936")
+    // Kaleidoscope Cookery（森罗物语·厨艺）：饱食与效果联动
     implementation fg.deobf("curse.maven:kaleidoscope-cookery-1309203:8266769")
-    implementation fg.deobf("curse.maven:appleskin-248787:4770828")
-    implementation fg.deobf("curse.maven:touhou-little-maid-355044:8061847")
-    implementation fg.deobf("curse.maven:delighto-flight-1347014:9553916")
+
+    // 可选开发运行时联动模组开关：默认关闭以减少 CI 与常规构建的外部依赖拉取耗时。
+    // 本地执行 runClient / runServer 进行多模组联动调试时，可传入 -PenableOptionalRuntimeMods=true 按需启用。
+    def enableOptionalRuntimeMods = findProperty('enableOptionalRuntimeMods')?.toString()?.toBoolean() ?: false
+    if (enableOptionalRuntimeMods) {
+        // 帕秋莉手册：仅运行时通过 ModList.get().isLoaded("patchouli") 软联动
+        runtimeOnly fg.deobf("curse.maven:patchouli-306770:7731017")
+        // Architectury API：部分可选运行时联动模组的前置库
+        runtimeOnly fg.deobf("curse.maven:architectury-api-419699:5137936")
+        // AppleSkin（苹果皮）：本地调试饱食度可视化辅助模组
+        runtimeOnly fg.deobf("curse.maven:appleskin-248787:4770828")
+        // 车万女仆：仅运行时通过 ModList.get().isLoaded("touhou_little_maid") 软联动
+        runtimeOnly fg.deobf("curse.maven:touhou-little-maid-355044:8061847")
+        // Delighto Flight：可选运行时联动模组
+        runtimeOnly fg.deobf("curse.maven:delighto-flight-1347014:9553916")
+    }
+
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
     implementation 'com.google.guava:guava:32.1.2-jre'
+
+    // JUnit 5 单元测试框架与 ASM 字节码扫描依赖（用于纯逻辑单测与双端隔离静态检查）
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.ow2.asm:asm:9.7'
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -264,6 +285,19 @@ tasks.named('jar', Jar).configure {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+// 启用 JUnit 5 测试平台，并将主源码编译输出目录传入字节码双端隔离静态检查测试
+tasks.named('test', Test).configure {
+    dependsOn tasks.named('compileJava')
+    useJUnitPlatform()
+    systemProperty 'file.encoding', 'UTF-8'
+    systemProperty 'bakeries.mainClassesDir', sourceSets.main.java.destinationDirectory.get().asFile.absolutePath
+    systemProperty 'bakeries.mainResourcesDir', file('src/main/resources').absolutePath
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
 }
 
 //apply from: 'plugs.gradle'
