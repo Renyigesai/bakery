@@ -128,6 +128,10 @@ public class MixBlock extends BaseEntityBlock {
         ItemStackHandler inventory = mix.getInventory();
         ItemStack outStack;
         int inventoryCount = mix.getInventoryCount();
+        // 拦截空容器或异常计数导致的槽位越界（如槽位 -1）
+        if (inventoryCount <= 0 || inventoryCount > inventory.getSlots()) {
+            return InteractionResult.PASS;
+        }
         ItemStack stackInSlot = inventory.getStackInSlot(inventoryCount - 1);
         outStack = stackInSlot.copy();
         inventory.setStackInSlot(inventoryCount - 1,ItemStack.EMPTY);
