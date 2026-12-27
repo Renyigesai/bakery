@@ -1,7 +1,7 @@
 package com.renyigesai.bakeries.block;
 
-import com.github.ysbbbbbb.kaleidoscopecookery.init.ModEffects;
 import com.renyigesai.bakeries.compat.CompatMod;
+import com.renyigesai.bakeries.compat.kaleidoscopecookery.KaleidoscopeCookeryCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -10,7 +10,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -56,7 +55,7 @@ public class CreamMushroomSoupWithBaguetteBlock extends HorizontalDirectionalBlo
             pPlayer.getFoodData().eat(9,0.5F);
             pLevel.setBlock(pPos,pState.setValue(BITES,bites + 1),3);
             if (CompatMod.KALEIDOSCOPE_COOKERY){
-                pPlayer.addEffect(new MobEffectInstance(ModEffects.WARMTH.get(),6000));
+                KaleidoscopeCookeryCompat.applyWarmthEffect(pPlayer, 6000);
             }
             pLevel.playSound(null,pPos, SoundEvents.GENERIC_EAT, SoundSource.BLOCKS);
         }

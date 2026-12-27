@@ -16,19 +16,11 @@ import com.renyigesai.bakeries.recipe.flour_sieve.FlourSieveRecipe;
 import com.renyigesai.bakeries.recipe.oven.OvenRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
-import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.recipe.category.extensions.IExtendableRecipeCategory;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
-import mezz.jei.api.recipe.category.extensions.vanilla.smithing.IExtendableSmithingRecipeCategory;
 import mezz.jei.api.registration.*;
-import mezz.jei.common.platform.IPlatformRecipeHelper;
-import mezz.jei.common.platform.Services;
-import mezz.jei.library.plugins.vanilla.anvil.SmithingTransformCategoryExtension;
-import mezz.jei.library.plugins.vanilla.anvil.SmithingTrimCategoryExtension;
-import mezz.jei.library.plugins.vanilla.crafting.CraftingCategoryExtension;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -112,7 +104,7 @@ public class BakeryJeiPlugin implements IModPlugin {
 	@Override
 	public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration) {
 		IExtendableRecipeCategory<CraftingRecipe, ICraftingCategoryExtension> craftingCategory = registration.getCraftingCategory();
-		craftingCategory.addCategoryExtension(MooncakeRecipe.class, CraftingCategoryExtension::new);
+		craftingCategory.addCategoryExtension(MooncakeRecipe.class, MooncakeCraftingExtension::new);
 	}
 
 	@SuppressWarnings("unchecked")

@@ -7,6 +7,7 @@ import com.renyigesai.bakeries.api.event.PlayerLookBlockEvent;
 import com.renyigesai.bakeries.client.LookBlockEntityRegistries;
 import com.renyigesai.bakeries.compat.CompatMod;
 import com.renyigesai.bakeries.compat.create.CreateCompat;
+import com.renyigesai.bakeries.compat.patchouli.PatchouliCompat;
 import com.renyigesai.bakeries.config.BakeriesConfig;
 import com.renyigesai.bakeries.init.BakeriesItems;
 import com.renyigesai.bakeries.item.*;
@@ -39,7 +40,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -47,7 +47,6 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.*;
@@ -135,19 +134,15 @@ public class BakeriesEvents {
         }
 
         Player entity = event.getEntity();
-        if (!ModList.get().isLoaded("patchouli")){
-            if (!entity.level().isClientSide){
+        if (!CompatMod.PATCHOULI) {
+            if (!entity.level().isClientSide) {
                 entity.displayClientMessage(Component.translatable("tip.bakeries.player_logged_in"), false);
-                return;
             }
+            return;
         }
-        boolean root = WorldUtil.isDoneAdvancement(entity,entity.level(),new ResourceLocation("bakeries","root"));
-        if (!root){
-            LootTable lootTables = WorldUtil.getLootTables("grant_patchi_book", entity.level(),"bakeries");
-            List<ItemStack> fromLootTableItemStack = WorldUtil.getFromLootTableItemStack(lootTables, entity.level(), entity.getOnPos());
-            for (ItemStack itemStack : fromLootTableItemStack) {
-                ItemUtils.givePlayerItem(entity, itemStack);
-            }
+        boolean root = WorldUtil.isDoneAdvancement(entity, entity.level(), new ResourceLocation("bakeries", "root"));
+        if (!root) {
+            PatchouliCompat.giveBakingGuide(entity);
         }
     }
 
