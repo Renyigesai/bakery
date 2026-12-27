@@ -1,5 +1,6 @@
 package com.renyigesai.bakeries.event;
 
+import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.api.block.IKnifeCutBlock;
 import com.renyigesai.bakeries.api.event.AnvilLandingEvent;
 import com.renyigesai.bakeries.api.event.CakeEffectRulesRegistrationEvent;
@@ -42,6 +43,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.OnDatapackSyncEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -200,8 +202,20 @@ public class BakeriesEvents {
 
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
+        BakeriesMod.resetFloatingTemperatureDay();
         CakePartMeasurer.cakePartMeasurerBuilder();
         initCakeEffectRules();
+    }
+
+    @SubscribeEvent
+    public static void onLevelTick(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.START || event.level.isClientSide()) {
+            return;
+        }
+        // 在主世界服务端按 24000 刻日周期统一刷新一次全局浮动温度
+        if (event.level.dimension() == Level.OVERWORLD && event.level.getDayTime() % 24000L == 23999L) {
+            BakeriesMod.refreshFloatingTemperatureForDay(event.level.getDayTime() / 24000L);
+        }
     }
 
     private static void initCakeEffectRules(){

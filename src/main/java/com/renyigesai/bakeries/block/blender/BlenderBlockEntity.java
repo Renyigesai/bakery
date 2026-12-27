@@ -355,9 +355,17 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
         Optional<? extends Recipe<?>> recipeOptional = Optional.empty();
         boolean save = false;
         if (theSameRecipe()){
-            Optional<? extends Recipe<?>> recipe = this.level.getRecipeManager().byKey(new ResourceLocation(BakeriesMod.MODID, cacheRecipeId));
-            if (recipe.isPresent()){
-                recipeOptional = recipe;
+            ResourceLocation cachedId = parseCachedRecipeId(cacheRecipeId);
+            if (cachedId != null) {
+                Optional<? extends Recipe<?>> recipe = this.level.getRecipeManager().byKey(cachedId);
+                if (recipe.isPresent()){
+                    recipeOptional = recipe;
+                }
+            }
+            // 缓存配方解析失败或已被移除时，回退重新匹配并刷新缓存
+            if (recipeOptional.isEmpty()) {
+                recipeOptional = getCurrentRecipe();
+                save = true;
             }
         }else {
             recipeOptional = getCurrentRecipe();
@@ -444,7 +452,8 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
     }
 
     private boolean theSameRecipe(){
-        if (cacheRecipeId == null){
+        // 避免空值或空字符串缓存键触发无效查询
+        if (cacheRecipeId == null || cacheRecipeId.isEmpty()){
             return false;
         }
         for (int i = 0; i < cacheInventory.getSlots(); i++) {
@@ -455,8 +464,23 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
         return true;
     }
 
+    /**
+     * 解析缓存的配方 ID；当旧存档不含命名空间分隔符时回退到本模组命名空间。
+     */
+    @Nullable
+    static ResourceLocation parseCachedRecipeId(@Nullable String cachedId) {
+        if (cachedId == null || cachedId.isEmpty()) {
+            return null;
+        }
+        if (cachedId.contains(":")) {
+            return ResourceLocation.tryParse(cachedId);
+        }
+        return ResourceLocation.tryBuild(BakeriesMod.MODID, cachedId);
+    }
+
     private void saveRecipe(BlenderRecipe blenderRecipe){
-        cacheRecipeId = blenderRecipe.getId().getPath();
+        // 保存包含完整命名空间的配方 ID，兼容第三方数据包配方
+        cacheRecipeId = blenderRecipe.getId().toString();
         for (int i = 0; i < 9; i++) {
             cacheInventory.setStackInSlot(i,inventory.getStackInSlot(i).copy());
         }
