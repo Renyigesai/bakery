@@ -22,7 +22,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
@@ -64,8 +63,10 @@ public class WorldUtil {
     /*从战利品表中获取物品列表*/
     public static List<ItemStack> getFromLootTableItemStack(LootTable lootTable, Level world, BlockPos pos){
         List<ItemStack> stacks = new ArrayList<>();
-        if (!world.isClientSide() && world.getServer() != null){
-            stacks.addAll(lootTable.getRandomItems(new LootParams.Builder((ServerLevel) world).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withParameter(LootContextParams.BLOCK_STATE, world.getBlockState(pos)).withOptionalParameter(LootContextParams.BLOCK_ENTITY, world.getBlockEntity(pos)).create(LootContextParamSets.EMPTY)));
+        if (world instanceof ServerLevel serverLevel){
+            // LootContextParamSets.EMPTY 不允许附加额外上下文参数，直接使用空参数集构建
+            LootParams lootParams = new LootParams.Builder(serverLevel).create(LootContextParamSets.EMPTY);
+            stacks.addAll(lootTable.getRandomItems(lootParams));
         }
         return stacks;
     }
