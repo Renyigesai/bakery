@@ -199,6 +199,12 @@ public class StoneKilnBlockEntity extends BlockEntity {
 
         isTurnOver = tag.getBoolean("IsTurnOver");
         size = tag.getFloat("Size");
+        if (tag.contains("NextStage")) {
+            nextStage = tag.getInt("NextStage");
+        } else {
+            // 兼容旧存档缺失 NextStage 键的情况，按翻面状态推导恢复
+            nextStage = isTurnOver ? turnOver + 1 : turnOver;
+        }
     }
 
     @Override
@@ -210,6 +216,7 @@ public class StoneKilnBlockEntity extends BlockEntity {
         tag.putIntArray("TurnOver",new int[]{turnOver,maxTurnOver});
         tag.putBoolean("IsTurnOver", isTurnOver);
         tag.putFloat("Size", size);
+        tag.putInt("NextStage", nextStage);
     }
 
     public void initialize(){

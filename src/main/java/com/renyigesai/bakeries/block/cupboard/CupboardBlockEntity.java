@@ -70,14 +70,14 @@ public class CupboardBlockEntity extends RandomizableContainerBlockEntity {
 
     @Override
     public void startOpen(@NotNull Player player){
-        if (this.remove && !player.isSpectator()){
+        if (!this.remove && !player.isSpectator()){
             this.openersCounter.incrementOpeners(player,this.getLevel(),this.getBlockPos(),this.getBlockState());
         }
     }
 
     @Override
     public void stopOpen(@NotNull Player player){
-        if (this.remove && !player.isSpectator()){
+        if (!this.remove && !player.isSpectator()){
             this.openersCounter.decrementOpeners(player,this.getLevel(),this.getBlockPos(),this.getBlockState());
         }
     }
@@ -94,7 +94,7 @@ public class CupboardBlockEntity extends RandomizableContainerBlockEntity {
     public void load(@NotNull CompoundTag pTag) {
         super.load(pTag);
         this.items = NonNullList.withSize(this.getContainerSize(),ItemStack.EMPTY);
-        if (!this.trySaveLootTable(pTag)) {
+        if (!this.tryLoadLootTable(pTag)) {
             ContainerHelper.loadAllItems(pTag,this.items);
         }
     }
