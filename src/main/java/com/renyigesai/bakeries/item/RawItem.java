@@ -22,6 +22,6 @@ public class RawItem extends Item {
 
     @Override
     public void appendHoverText(@NotNull ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, @NotNull TooltipFlag pIsAdvanced) {
-        pTooltipComponents.add(Component.literal("Min" + tips + "°C").withStyle(ChatFormatting.BLUE));
+        pTooltipComponents.add(Component.translatable("tooltip.bakeries.min_temperature", tips).withStyle(ChatFormatting.BLUE));
     }
 }

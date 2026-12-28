@@ -187,7 +187,7 @@ public class MooncakeItem extends ItemNameBlockItem {
     public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
         if (pStack.is(BakeriesItems.RAW_MOONCAKE.get())){
             pTooltip.add(Component.translatable("tip.bakeries.raw_mooncake").withStyle(ChatFormatting.DARK_GRAY).withStyle(ChatFormatting.ITALIC));
-            pTooltip.add(Component.literal("Min170°C").withStyle(ChatFormatting.BLUE));
+            pTooltip.add(Component.translatable("tooltip.bakeries.min_temperature", "170").withStyle(ChatFormatting.BLUE));
         }else {
             if (pStack.getOrCreateTag().getBoolean("perfect")) {
                 pTooltip.add(Component.translatable("item.bakeries.tips.perfect_temperature").withStyle(ChatFormatting.GOLD));

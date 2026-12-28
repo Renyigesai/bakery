@@ -64,8 +64,7 @@ public class FermentationBarrelScreen extends AbstractContainerScreen<Fermentati
                 IItemHandler inventory = this.menu.blockEntity.getInventory();
                 ItemStack stackInSlot = inventory.getStackInSlot(6);
                 String container = !stackInSlot.isEmpty() ? stackInSlot.getItem().getDescription().getString() : "";
-                String string = Component.translatable("container.fermentation_barre.served_on").getString();
-                tooltip.add(Component.translatable(string + container).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("container.fermentation_barrel.served_on", container).withStyle(ChatFormatting.GRAY));
                 gui.renderComponentTooltip(font, tooltip, mouseX, mouseY);
             }else {
                 gui.renderTooltip(font, this.hoveredSlot.getItem(), mouseX, mouseY);
