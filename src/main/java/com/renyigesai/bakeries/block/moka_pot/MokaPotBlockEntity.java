@@ -1,6 +1,7 @@
 package com.renyigesai.bakeries.block.moka_pot;
 
 import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.init.BakeriesItemTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -37,7 +38,10 @@ public class MokaPotBlockEntity extends BlockEntity {
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     @Override
@@ -71,7 +75,12 @@ public class MokaPotBlockEntity extends BlockEntity {
     }
 
     public void addGroundCoffee(ItemStack stack){
-        inventory.setStackInSlot(0,stack);
+        inventory.setStackInSlot(0, stack);
+        this.setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            BlockState state = this.getBlockState();
+            this.level.sendBlockUpdated(this.worldPosition, state, state, 3);
+        }
     }
 
     public boolean isCraft(Level level,BlockPos pos){
@@ -102,7 +111,7 @@ public class MokaPotBlockEntity extends BlockEntity {
     }
 
     public void tick(){
-        if (inventory.getStackInSlot(0).is(ItemTags.create(new ResourceLocation("forge","coffee_grounds")))){
+        if (inventory.getStackInSlot(0).is(BakeriesItemTag.FORGE_COFFEE_GROUNDS)){
             if (cookingTotalTime < 200){
                 ++ cookingTotalTime;
                 if (cookingTotalTime % 10 == 0){

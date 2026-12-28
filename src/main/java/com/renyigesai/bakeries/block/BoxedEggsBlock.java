@@ -15,7 +15,7 @@ public class BoxedEggsBlock extends PileBlock {
 
     @Override
     public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context) {
-        return box(3,0,3,13,state.getValue(integerProperty) > 1 ? 6 : 3,13);
+        return state.getValue(integerProperty) > 1 ? BOX_2 : BOX_1;
     }
 
     @Override

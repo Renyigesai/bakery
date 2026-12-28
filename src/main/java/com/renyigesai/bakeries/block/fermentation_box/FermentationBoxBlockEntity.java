@@ -23,6 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -44,6 +45,14 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
         @Override
         protected int getStackLimit(int slot, @NotNull ItemStack stack) {
             return 1;
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            // 仅在服务端槽位变动时同步客户端渲染与进度
+            if (level != null && !level.isClientSide) {
+                updateBlock();
+            }
         }
     };
 
@@ -71,9 +80,17 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
     public float progressOld;
     public FermentationBoxBlockEntity.State state = FermentationBoxBlockEntity.State.CLOSE;
 
+    // 为每个发酵箱槽位维护独立的配方缓存查询器并复用单槽容器
+    @SuppressWarnings("unchecked")
+    private final RecipeManager.CachedCheck<SimpleContainer, FermentationBoxRecipe>[] quickChecks = new RecipeManager.CachedCheck[6];
+    private final SimpleContainer recipeCheckContainer = new SimpleContainer(1);
+
     public FermentationBoxBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BakeriesBlocks.FERMENTATION_BOX_ENTITY.get(), pPos, pBlockState);
         this.fermentationTime = new int[6];
+        for (int i = 0; i < this.quickChecks.length; i++) {
+            this.quickChecks[i] = RecipeManager.createCheck(BakeriesRecipeTypes.FERMENTATION_BOX.get());
+        }
     }
 
     @Override
@@ -116,9 +133,9 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     public void setItem(int pSlot, ItemStack pStack) {
-        this.items.setStackInSlot(pSlot,pStack);
+        this.items.setStackInSlot(pSlot, pStack);
         this.fermentationTime[pSlot] = 0;
-        setChanged();
+        updateBlock();
     }
 
     public int getTemperature() {
@@ -129,19 +146,24 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
         this.temperature = temperature;
     }
 
+    /** 发酵箱允许设置的最小与最大发酵时长（tick） */
+    public static final int MIN_FERMENTATION_MAX_TIME = 0;
+    public static final int MAX_FERMENTATION_MAX_TIME = 1200;
+
     public void addFermentationMaxTime(FermentationBoxBlockEntity box, int amount) {
-        updateBlock();
-        box.fermentationMaxTime = Math.min(Math.max(fermentationMaxTime + amount, 0), 1200);
+        // 先更新目标发酵时长再标记脏数据并同步区块，避免客户端收到旧状态
+        box.fermentationMaxTime = Math.min(Math.max(box.fermentationMaxTime + amount, MIN_FERMENTATION_MAX_TIME), MAX_FERMENTATION_MAX_TIME);
+        box.updateBlock();
     }
 
-    public void subFermentationMaxTime(FermentationBoxBlockEntity box,int amount) {
-        updateBlock();
-        box.fermentationMaxTime = Math.min(Math.max(fermentationMaxTime - amount, 0),1200);
+    public void subFermentationMaxTime(FermentationBoxBlockEntity box, int amount) {
+        box.fermentationMaxTime = Math.min(Math.max(box.fermentationMaxTime - amount, MIN_FERMENTATION_MAX_TIME), MAX_FERMENTATION_MAX_TIME);
+        box.updateBlock();
     }
 
-    public void setFermentationMaxTime(FermentationBoxBlockEntity box,int fermentationMaxTime) {
-        updateBlock();
-        box.fermentationMaxTime = fermentationMaxTime;
+    public void setFermentationMaxTime(FermentationBoxBlockEntity box, int fermentationMaxTime) {
+        box.fermentationMaxTime = Math.min(Math.max(fermentationMaxTime, MIN_FERMENTATION_MAX_TIME), MAX_FERMENTATION_MAX_TIME);
+        box.updateBlock();
     }
 
     public int getPerfectTime() {
@@ -183,7 +205,9 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
         }
         BlockState state = level.getBlockState(worldPosition);
         setChanged(level, worldPosition, state);
-        level.sendBlockUpdated(worldPosition, state, state, 3);
+        if (!level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, state, state, 3);
+        }
     }
 
     public boolean stillValid(Player player) {
@@ -212,7 +236,10 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     @Override
@@ -334,13 +361,14 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
             if (stackInSlot.isEmpty()) {
                 continue;
             }
-            Optional<FermentationBoxRecipe> currentRecipe = fermentation.getCurrentRecipe(stackInSlot);
+            Optional<FermentationBoxRecipe> currentRecipe = fermentation.getCurrentRecipe(i, stackInSlot);
             if (currentRecipe.isPresent()){
                 int time = fermentation.fermentationTime[i];
                 if (time < fermentation.fermentationMaxTime){
                     fermentation.fermentationTime[i] ++;
                 }else {
-                    ItemStack resultItem = currentRecipe.get().getResultItem(null);
+                    // 拷贝配方产物实例再写入 NBT，防止污染全局配方单例
+                    ItemStack resultItem = currentRecipe.get().getResultItem(pLevel.registryAccess()).copy();
                     boolean isPerfect = fermentation.isPerfectFermentation(fermentation);
                     boolean isFermentationItem = resultItem.getItem() instanceof IFermentationItem;
                     if (isPerfect && isFermentationItem){
@@ -358,27 +386,31 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
     }
 
     private void refreshTemperature(Level pLevel, BlockPos pPos,FermentationBoxBlockEntity fermentation){
-        if (level != null && level.getDayTime() == 23999) {
-            BakeriesMod.refreshFloatingTemperature();
+        if (pLevel != null && !pLevel.isClientSide && pLevel.getDayTime() % 24000L == 23999L) {
+            // 按世界日周期同步全局浮动温度，避免多台发酵箱在同一刻互相覆写
+            BakeriesMod.refreshFloatingTemperatureForDay(pLevel.getDayTime() / 24000L);
             fermentation.setNowPerfectTime(pLevel, pPos, fermentation);
             updateBlock();
         }
     }
 
-    public void setNowPerfectTime(Level pLevel, BlockPos pPos,FermentationBoxBlockEntity fermentation){
-        fermentation.setTemperature(getNowTemperature(pLevel,pPos));
+    public void setNowPerfectTime(Level pLevel, BlockPos pPos, FermentationBoxBlockEntity fermentation) {
+        fermentation.setTemperature(getNowTemperature(pLevel, pPos));
         fermentation.setPerfectTime(getNowPerfectTime(fermentation.getTemperature()));
+        if (!pLevel.isClientSide) {
+            fermentation.updateBlock();
+        }
     }
 
     public int getNowTemperature(Level pLevel, BlockPos pPos){
         Holder<Biome> biome = pLevel.getBiome(pPos);
         float biomeTemperature = biome.value().getTemperature(pPos);
-        //小于等于0.2寒冷，等于2炎热，其余正常气温
+        //小于等于0.2寒冷，大于等于1.5炎热，其余正常气温
         //浮动温度
         int temperature;
-        if (biomeTemperature <= 0.2){
+        if (biomeTemperature <= 0.2f){
             temperature = BakeriesMod.floatingTemperature;
-        }else if (biomeTemperature == 2){
+        }else if (biomeTemperature >= 1.5f){
             temperature = 30 + BakeriesMod.floatingTemperature;
         }else {
             temperature = 23 + BakeriesMod.floatingTemperature;
@@ -407,8 +439,14 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
         return deviation <= 100;
     }
 
-    private Optional<FermentationBoxRecipe> getCurrentRecipe(ItemStack stack) {
-        return level.getRecipeManager().getRecipeFor(BakeriesRecipeTypes.FERMENTATION_BOX.get(), new SimpleContainer(stack), level);
+    private Optional<FermentationBoxRecipe> getCurrentRecipe(int slot, ItemStack stack) {
+        if (this.level == null || stack.isEmpty() || slot < 0 || slot >= this.quickChecks.length) {
+            return Optional.empty();
+        }
+        this.recipeCheckContainer.setItem(0, stack);
+        Optional<FermentationBoxRecipe> recipe = this.quickChecks[slot].getRecipeFor(this.recipeCheckContainer, this.level);
+        this.recipeCheckContainer.setItem(0, ItemStack.EMPTY);
+        return recipe;
     }
 
     @Override

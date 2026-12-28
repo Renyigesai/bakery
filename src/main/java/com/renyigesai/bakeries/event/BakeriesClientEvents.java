@@ -63,12 +63,11 @@ public class BakeriesClientEvents {
 
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event){
-        CakePartMeasurer.getClientPartsType().forEach((key, value) -> {
-            Item item = BuiltInRegistries.ITEM.get(key);
-            if (event.getItemStack().is(item)){
-                event.getToolTip().add(Component.translatable("tooltip.bakeries.cake_part",CakePartMeasurer.getPartTypeName(value)).withStyle(ChatFormatting.BLUE));
-            }
-        });
+        // 直接按物品执行 O(1) 哈希查表，避免悬停时遍历全表并重复查询注册表
+        Component tooltip = CakePartMeasurer.getClientPartTooltip(event.getItemStack().getItem());
+        if (tooltip != null) {
+            event.getToolTip().add(tooltip);
+        }
     }
 
 }

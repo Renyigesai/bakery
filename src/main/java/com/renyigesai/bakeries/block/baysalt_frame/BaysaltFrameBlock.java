@@ -32,6 +32,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class BaysaltFrameBlock extends BaseEntityBlock {
+    private static final VoxelShape SHAPE = box(0, 0, 0, 16, 5, 16);
     //方块状态
     public static final IntegerProperty LIT = IntegerProperty.create("lit", 0, 2);
     public BaysaltFrameBlock() {
@@ -44,7 +45,7 @@ public class BaysaltFrameBlock extends BaseEntityBlock {
     }
     @Override
     public @NotNull VoxelShape getShape(@NotNull BlockState pState, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos, @NotNull CollisionContext pContext) {
-        return box(0, 0, 0, 16, 5, 16);
+        return SHAPE;
     }
 
     @Override
@@ -80,6 +81,7 @@ public class BaysaltFrameBlock extends BaseEntityBlock {
                 }else if(pPlayer.getItemInHand(pHand).is(BakeriesItems.SALT_SCRAPER_RAKE.get())){
                     if(baysaltFrameBlockEntity.salts >= 10){
                         baysaltFrameBlockEntity.salts -= 10;
+                        BaysaltFrameBlockEntity.updateBlock(baysaltFrameBlockEntity);
                         pPlayer.getInventory().placeItemBackInInventory(BakeriesItems.SALT.get().getDefaultInstance());
                         if (!pPlayer.getAbilities().instabuild) {
                             pPlayer.getItemInHand(pHand).hurt(1, RandomSource.create(), null);

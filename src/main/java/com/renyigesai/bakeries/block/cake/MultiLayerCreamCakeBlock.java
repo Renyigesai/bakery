@@ -29,6 +29,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class MultiLayerCreamCakeBlock extends HorizontalDirectionalBlock implements IKnifeCutBlock {
+    private static final VoxelShape SHAPE = box(3.0, 0.0, 3.0, 13.0, 13.0, 13.0);
     public MultiLayerCreamCakeBlock() {
         super(BCakeBlock.CAKE.lightLevel((l) -> 1));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
@@ -36,7 +37,7 @@ public class MultiLayerCreamCakeBlock extends HorizontalDirectionalBlock impleme
 
     @Override
     public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        return box(3.0, 0.0, 3.0, 13.0, 13.0, 13.0);
+        return SHAPE;
     }
 
     @Override

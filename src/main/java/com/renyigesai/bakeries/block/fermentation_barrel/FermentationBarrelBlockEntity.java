@@ -20,6 +20,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -52,11 +53,25 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
         public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
             return super.extractItem(slot, amount, simulate);
         }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            if (level != null && !level.isClientSide) {
+                setChanged();
+                BlockState state = getBlockState();
+                level.sendBlockUpdated(worldPosition, state, state, 3);
+            }
+        }
     };
     private int cookingTotalTime;
     private static final int STORAGE_CONTAINER_SLOT = 6;
     private static final int STORAGE_SLOT = 7;
     private static final int OUTPUT_SLOT = 8;
+
+    // 发酵桶配方缓存查询器与复用输入容器，避免每刻分配容器与临时列表
+    private final RecipeManager.CachedCheck<SimpleContainer, FermentationRecipe> quickCheck = RecipeManager.createCheck(FermentationRecipe.Type.INSTANCE);
+    private final SimpleContainer recipeCheckContainer = new SimpleContainer(6);
+
     public FermentationBarrelBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BakeriesBlocks.FERMENTATION_BARREL_ENTITY.get(), pPos, pBlockState);
     }
@@ -99,7 +114,10 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     public int getCookingTotalTime() {
@@ -127,32 +145,43 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
     }
 
     private Optional<FermentationRecipe> getCurrentRecipe() {
-        SimpleContainer inventory = new SimpleContainer(6);
-        List<ItemStack> inputs = new ArrayList<>();
-
+        if (this.level == null) {
+            return Optional.empty();
+        }
+        int count = 0;
         for (int i = 0; i < 6; i++) {
             ItemStack stack = this.inventory.getStackInSlot(i);
             if (!stack.isEmpty()) {
-                inputs.add(stack);
+                this.recipeCheckContainer.setItem(count++, stack);
             }
         }
-
-        for (int i = 0; i < inputs.size(); i++) {
-            inventory.setItem(i, inputs.get(i));
+        if (count == 0) {
+            return Optional.empty();
         }
-
-        return level.getRecipeManager()
-                .getRecipeFor(FermentationRecipe.Type.INSTANCE, inventory, level);
+        for (int i = count; i < 6; i++) {
+            this.recipeCheckContainer.setItem(i, ItemStack.EMPTY);
+        }
+        Optional<FermentationRecipe> recipe = this.quickCheck.getRecipeFor(this.recipeCheckContainer, this.level);
+        for (int i = 0; i < count; i++) {
+            this.recipeCheckContainer.setItem(i, ItemStack.EMPTY);
+        }
+        return recipe;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, FermentationBarrelBlockEntity blockEntity) {
+        int prevCookingTime = blockEntity.cookingTotalTime;
         if (blockEntity.hasInput()){
             blockEntity.craftItem();
+        } else if (blockEntity.cookingTotalTime != 0) {
+            blockEntity.cookingTotalTime = 0;
         }
-        blockEntity.takeTick();
-        setChanged(level, pos, state);
-        if (!level.isClientSide) {
-            level.sendBlockUpdated(pos, state, state, 3);
+        boolean tookOutput = blockEntity.takeTick();
+        // 仅在进度或输出状态发生变化时标记脏数据并通知客户端，避免空转每 tick 刷包
+        if (blockEntity.cookingTotalTime != prevCookingTime || tookOutput) {
+            setChanged(level, pos, state);
+            if (!level.isClientSide) {
+                level.sendBlockUpdated(pos, state, state, 3);
+            }
         }
     }
 
@@ -226,7 +255,7 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
         }
     }
 
-    private void takeTick(){
+    private boolean takeTick(){
         if (!inventory.getStackInSlot(STORAGE_SLOT).isEmpty()){
             ItemStack stackInSlot = inventory.getStackInSlot(STORAGE_CONTAINER_SLOT);
             ItemStack stackInOutputSlot = inventory.getStackInSlot(OUTPUT_SLOT);
@@ -235,22 +264,27 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
                 copy.setCount(1);
                 inventory.setStackInSlot(OUTPUT_SLOT, copy);
                 inventory.extractItem(STORAGE_SLOT,1,false);
+                return true;
             }
         }
+        return false;
     }
 
     public static boolean isFill(FermentationBarrelBlockEntity blockEntity){
         return !blockEntity.inventory.getStackInSlot(STORAGE_SLOT).isEmpty() || !blockEntity.inventory.getStackInSlot(OUTPUT_SLOT).isEmpty();
     }
 
-    private boolean canCraft(ItemStack resultItem,ItemStack outputStack){
-        if (outputStack.isEmpty()){
+    private boolean canCraft(ItemStack resultItem, ItemStack outputStack) {
+        if (resultItem.isEmpty()) {
+            return false;
+        }
+        if (outputStack.isEmpty()) {
             return true;
         }
-        if (resultItem.is(outputStack.getItem()) && outputStack.getCount() != outputStack.getMaxStackSize()){
-            return true;
-        }
-        return false;
+        // 校验物品与 NBT 一致且叠加后不超过最大堆叠上限
+        int maxStackSize = Math.min(outputStack.getMaxStackSize(), resultItem.getMaxStackSize());
+        return ItemStack.isSameItemSameTags(outputStack, resultItem)
+                && outputStack.getCount() + resultItem.getCount() <= maxStackSize;
     }
     protected void ejectIngredientRemainder(ItemStack remainderStack) {
         BlockPos pos = this.getBlockPos();
@@ -291,7 +325,15 @@ public class FermentationBarrelBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     public ItemStack removeItemNoUpdate(int pSlot) {
-        return null;
+        if (pSlot < 0 || pSlot >= inventory.getSlots()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = inventory.getStackInSlot(pSlot);
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        inventory.setStackInSlot(pSlot, ItemStack.EMPTY);
+        return stack;
     }
 
     @Override

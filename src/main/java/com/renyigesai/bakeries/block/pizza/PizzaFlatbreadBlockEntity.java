@@ -1,6 +1,7 @@
 package com.renyigesai.bakeries.block.pizza;
 
 import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.init.BakeriesItemTag;
 import com.renyigesai.bakeries.init.BakeriesItems;
 import com.renyigesai.bakeries.recipe.PizzaRecipe;
 import com.renyigesai.bakeries.util.ItemUtils;
@@ -73,7 +74,15 @@ public class PizzaFlatbreadBlockEntity extends BlockEntity {
     }
 
     public ItemStack removeItemNoUpdate(int pSlot) {
-        return null;
+        if (pSlot < 0 || pSlot >= this.inventory.getSlots()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = this.inventory.getStackInSlot(pSlot);
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        this.inventory.setStackInSlot(pSlot, ItemStack.EMPTY);
+        return stack;
     }
 
     public void setItem(int pSlot, ItemStack pStack) {
@@ -113,7 +122,7 @@ public class PizzaFlatbreadBlockEntity extends BlockEntity {
         for (int i = 0; i < inventory.getSlots(); i++) {
             ItemStack stackInSlot = inventory.getStackInSlot(i);
             if (stackInSlot.isEmpty()){
-                if (stack.getItem().isEdible() && !stack.is(ItemTags.create(new ResourceLocation("bakeries","not_pizza_ingredients")))){
+                if (stack.getItem().isEdible() && !stack.is(BakeriesItemTag.NOT_PIZZA_INGREDIENTS)){
                     if (stack.hasCraftingRemainingItem()) {
                         ItemUtils.givePlayerItem(player, stack.getCraftingRemainingItem());
                     }
@@ -196,8 +205,11 @@ public class PizzaFlatbreadBlockEntity extends BlockEntity {
         if (tag.contains("Inventory")) {
             inventory.deserializeNBT(tag.getCompound("Inventory"));
         }
+        // 统一使用 Cheeses 键名，同时兼容旧存档中的 Cheese 键名
         if (tag.contains("Cheeses")) {
             cheeses.deserializeNBT(tag.getCompound("Cheeses"));
+        } else if (tag.contains("Cheese")) {
+            cheeses.deserializeNBT(tag.getCompound("Cheese"));
         }
     }
 
@@ -205,7 +217,7 @@ public class PizzaFlatbreadBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.put("Inventory", inventory.serializeNBT());
-        tag.put("Cheese", cheeses.serializeNBT());
+        tag.put("Cheeses", cheeses.serializeNBT());
     }
 
     public Optional<PizzaRecipe> getCurrentRecipe() {

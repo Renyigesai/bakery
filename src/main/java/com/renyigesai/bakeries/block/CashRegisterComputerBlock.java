@@ -19,6 +19,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CashRegisterComputerBlock extends HorizontalDirectionalBlock {
+    private static final VoxelShape SHAPE_SOUTH = box(1, 0, 6, 15, 14, 16);
+    private static final VoxelShape SHAPE_NORTH = box(1, 0, 0, 15, 14, 10);
+    private static final VoxelShape SHAPE_EAST = box(6, 0, 1, 16, 14, 15);
+    private static final VoxelShape SHAPE_WEST = box(0, 0, 1, 10, 14, 15);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public CashRegisterComputerBlock(Properties pProperties) {
         super(pProperties);
@@ -28,10 +32,10 @@ public class CashRegisterComputerBlock extends HorizontalDirectionalBlock {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return switch (state.getValue(FACING)) {
-            default -> box(1, 0, 6, 15, 14, 16);
-            case NORTH -> box(1, 0, 0, 15, 14, 10);
-            case EAST -> box(6, 0, 1, 16, 14, 15);
-            case WEST -> box(0, 0, 1, 10, 14, 15);
+            default -> SHAPE_SOUTH;
+            case NORTH -> SHAPE_NORTH;
+            case EAST -> SHAPE_EAST;
+            case WEST -> SHAPE_WEST;
         };
     }
 

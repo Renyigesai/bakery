@@ -34,6 +34,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MagneticPlateBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    private static final VoxelShape SHAPE_SOUTH = box(0, 0, 15, 16, 16, 16);
+    private static final VoxelShape SHAPE_NORTH = box(0, 0, 0, 16, 16, 1);
+    private static final VoxelShape SHAPE_EAST = box(15, 0, 0, 16, 16, 16);
+    private static final VoxelShape SHAPE_WEST = box(0, 0, 0, 1, 16, 16);
 
     public static BooleanProperty CONTENT;
 
@@ -47,10 +51,10 @@ public class MagneticPlateBlock extends HorizontalDirectionalBlock implements En
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return switch (state.getValue(FACING)) {
-            default -> box(0, 0, 15, 16, 16, 16);
-            case NORTH -> box(0, 0, 0, 16, 16, 1);
-            case EAST -> box(15, 0, 0, 16, 16, 16);
-            case WEST -> box(0, 0, 0, 1, 16, 16);
+            default -> SHAPE_SOUTH;
+            case NORTH -> SHAPE_NORTH;
+            case EAST -> SHAPE_EAST;
+            case WEST -> SHAPE_WEST;
         };
     }
 
@@ -128,9 +132,10 @@ public class MagneticPlateBlock extends HorizontalDirectionalBlock implements En
             BlockState blockState = blockItem.getBlock().defaultBlockState();
             if (blockState.isCollisionShapeFullBlock(pLevel,pPos)){
                 mp.setBlockId(BuiltInRegistries.BLOCK.getKey(blockItem.getBlock()).toString());
-                pLevel.setBlock(pPos,pState.setValue(CONTENT,true),3);
+                BlockState newState = pState.setValue(CONTENT, true);
+                pLevel.setBlock(pPos, newState, 3);
                 mp.setChanged();
-                pLevel.sendBlockUpdated(pPos, pState, pState, Block.UPDATE_ALL);
+                pLevel.sendBlockUpdated(pPos, pState, newState, Block.UPDATE_ALL);
                 pLevel.playSound(null,pPos,blockItem.getBlock().getSoundType(blockState).getPlaceSound(),SoundSource.BLOCKS);
             }
         }

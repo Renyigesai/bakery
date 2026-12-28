@@ -26,6 +26,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class MenuBlock extends BaseEntityBlock {
+    private static final VoxelShape SHAPE_SOUTH = box(0, -8, 15, 16, 16, 16);
+    private static final VoxelShape SHAPE_NORTH = box(0, -8, 0, 16, 16, 1);
+    private static final VoxelShape SHAPE_EAST = box(15, -8, 0, 16, 16, 16);
+    private static final VoxelShape SHAPE_WEST = box(0, -8, 0, 1, 16, 16);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public MenuBlock(Properties pProperties) {
         super(pProperties);
@@ -35,10 +39,10 @@ public class MenuBlock extends BaseEntityBlock {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
         return switch (state.getValue(FACING)) {
-            default -> box(0, -8, 15, 16, 16, 16);//0, -8, 0, 16, 16, 1
-            case NORTH -> box(0, -8, 0, 16, 16, 1);
-            case EAST -> box(15, -8, 0, 16, 16, 16);//0, -8, 0, 1, 16, 16
-            case WEST -> box(0, -8, 0, 1, 16, 16);
+            default -> SHAPE_SOUTH;
+            case NORTH -> SHAPE_NORTH;
+            case EAST -> SHAPE_EAST;
+            case WEST -> SHAPE_WEST;
         };
     }
 

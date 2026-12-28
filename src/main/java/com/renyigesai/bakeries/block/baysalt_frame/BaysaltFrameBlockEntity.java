@@ -28,8 +28,9 @@ public class BaysaltFrameBlockEntity extends BlockEntity {
         protected void onContentsChanged() {
             super.onContentsChanged();
             setChanged();
-            if(!level.isClientSide()) {
+            if (level != null && !level.isClientSide()) {
                 Messages.sendToClients(new FluidSyncS2CPacket(this.fluid, worldPosition));
+                updateBlock(BaysaltFrameBlockEntity.this);
             }
         }
     };
@@ -70,52 +71,70 @@ public class BaysaltFrameBlockEntity extends BlockEntity {
         FluidUtil.getFluid(player, pos, tank, sound, useItem, outItem, fluid);
     }
     @Override
+    public @NotNull CompoundTag getUpdateTag() {
+        // 同步盐量、蒸发进度与盐水储罐，确保新进入视野玩家与区块重载状态一致
+        return this.saveWithoutMetadata();
+    }
+
+    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
+
     public static void serverTick(Level pLevel, BlockPos pPos, BlockState pState, BaysaltFrameBlockEntity pBaysaltFrameBlockEntity) {
-        boolean flag = false;
-        updateBlock(pBaysaltFrameBlockEntity);
-        if(pBaysaltFrameBlockEntity.getFluidTank().getFluidAmount() >0){
-            pLevel.setBlock(pPos, pState.setValue(BaysaltFrameBlock.LIT, 1), 3);
-        } else if (pBaysaltFrameBlockEntity.salts>=10){
-            pLevel.setBlock(pPos, pState.setValue(BaysaltFrameBlock.LIT, 2), 3);
-        }else {
-            pLevel.setBlock(pPos, pState.setValue(BaysaltFrameBlock.LIT, 0), 3);
+        boolean dirty = false;
+        int targetLit;
+        if (pBaysaltFrameBlockEntity.getFluidTank().getFluidAmount() > 0) {
+            targetLit = 1;
+        } else if (pBaysaltFrameBlockEntity.salts >= 10) {
+            targetLit = 2;
+        } else {
+            targetLit = 0;
         }
-        if(pBaysaltFrameBlockEntity.getFluidTank().isFluidValid(new FluidStack(BakeriesFluids.FLOWING_SALT_WATER.get(), 1000)) &&
-                !pLevel.getLevelData().isRaining() && !pLevel.getLevelData().isThundering() && pLevel.canSeeSkyFromBelowWater(pPos) && pLevel.isDay()){
+        if (pState.getValue(BaysaltFrameBlock.LIT) != targetLit) {
+            pState = pState.setValue(BaysaltFrameBlock.LIT, targetLit);
+            pLevel.setBlock(pPos, pState, 3);
+        }
+        if (pBaysaltFrameBlockEntity.getFluidTank().isFluidValid(new FluidStack(BakeriesFluids.FLOWING_SALT_WATER.get(), 1000)) &&
+                !pLevel.getLevelData().isRaining() && !pLevel.getLevelData().isThundering() && pLevel.canSeeSkyFromBelowWater(pPos) && pLevel.isDay()) {
             if (!pLevel.isClientSide()) {
-                if( pBaysaltFrameBlockEntity.salts < pBaysaltFrameBlockEntity.max_salts &&
+                if (pBaysaltFrameBlockEntity.salts < pBaysaltFrameBlockEntity.max_salts &&
                         pBaysaltFrameBlockEntity.getFluidTank().drain(new FluidStack(BakeriesFluids.FLOWING_SALT_WATER.get(), 10), IFluidHandler.FluidAction.SIMULATE).getAmount() >= 10) {
                     pBaysaltFrameBlockEntity.progress++;
+                    dirty = true;
                 }
-                if (pBaysaltFrameBlockEntity.progress >= pBaysaltFrameBlockEntity.maxProgress ){
-                                           pBaysaltFrameBlockEntity.salts ++;
-                    pBaysaltFrameBlockEntity.getFluidTank().drain(new FluidStack(BakeriesFluids.FLOWING_SALT_WATER.get(), 10), IFluidHandler.FluidAction.EXECUTE);
-
-                    pLevel.sendBlockUpdated(pPos, pState, pState, 3);
+                if (pBaysaltFrameBlockEntity.progress >= pBaysaltFrameBlockEntity.maxProgress) {
+                    pBaysaltFrameBlockEntity.salts++;
                     pBaysaltFrameBlockEntity.progress = 0;
+                    pBaysaltFrameBlockEntity.getFluidTank().drain(new FluidStack(BakeriesFluids.FLOWING_SALT_WATER.get(), 10), IFluidHandler.FluidAction.EXECUTE);
+                    updateBlock(pBaysaltFrameBlockEntity);
+                    dirty = true;
                 }
             }
-            flag = true;
-        }else {
-            if (!pLevel.isClientSide()) {
-                pLevel.sendBlockUpdated(pPos, pState, pState, 3);
+        } else {
+            if (!pLevel.isClientSide() && pBaysaltFrameBlockEntity.progress != 0) {
+                // 先清零进度再通知客户端同步，避免发送旧进度或空转刷包
                 pBaysaltFrameBlockEntity.progress = 0;
+                updateBlock(pBaysaltFrameBlockEntity);
+                dirty = true;
             }
         }
-        if (flag) {
+        if (dirty) {
             setChanged(pLevel, pPos, pState);
         }
     }
 
     public static void updateBlock(BaysaltFrameBlockEntity pBaysaltFrameBlockEntity) {
         Level world = pBaysaltFrameBlockEntity.getLevel();
+        if (world == null) {
+            return;
+        }
         BlockPos pos = pBaysaltFrameBlockEntity.getBlockPos();
         BlockState state = world.getBlockState(pos);
         setChanged(world, pos, state);
-        world.sendBlockUpdated(pos, state, state, 3);
+        if (!world.isClientSide) {
+            world.sendBlockUpdated(pos, state, state, 3);
+        }
     }
 
     public FluidTank getFluidTank() {

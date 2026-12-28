@@ -100,6 +100,13 @@ public class BakeriesClientHandler {
 
     }
 
+    @SubscribeEvent
+    public static void onBakingCompleted(ModelEvent.BakingCompleted event) {
+        // 资源包重载或模型重新烘焙完成后清空客户端模型与路径缓存，防止残留陈旧贴图
+        MagneticPlateRenderer.clearModelCache();
+        CustomCakeRenderer.clearCache();
+    }
+
     private static void registerItemModel(ResourceLocation itemId, ModelEvent.ModifyBakingResult event){
         ModelResourceLocation itemModelKey = new ModelResourceLocation(itemId, "inventory");
         BakedModel originalModel = event.getModels().get(itemModelKey);
@@ -115,8 +122,11 @@ public class BakeriesClientHandler {
         for (BlockState state : possibleStates) {
             ModelResourceLocation modelResourceLocation = BlockModelShaper.stateToModelLocation(state);
             BakedModel bakedModel = event.getModels().get(modelResourceLocation);
-            FullbrightBakedModel fullbrightBakedModel = new FullbrightBakedModel(bakedModel);
-            event.getModels().put(modelResourceLocation,fullbrightBakedModel);
+            // 仅在方块模型存在时包装为全亮模型，防止资源包缺失模型导致渲染期空指针
+            if (bakedModel != null) {
+                FullbrightBakedModel fullbrightBakedModel = new FullbrightBakedModel(bakedModel);
+                event.getModels().put(modelResourceLocation, fullbrightBakedModel);
+            }
         }
     }
 }

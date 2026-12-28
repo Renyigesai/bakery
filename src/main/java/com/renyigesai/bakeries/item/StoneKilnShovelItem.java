@@ -52,6 +52,10 @@ public class StoneKilnShovelItem extends ShovelItem {
                 addItem(player.getItemInHand(pContext.getHand()),kiln.getInventory().getStackInSlot(0).copy());
                 kiln.getInventory().setStackInSlot(0,ItemStack.EMPTY);
                 kiln.initialize();
+                kiln.setChanged();
+                if (!level.isClientSide) {
+                    level.sendBlockUpdated(pos, kiln.getBlockState(), kiln.getBlockState(), 3);
+                }
                 level.playSound(null, pos, SoundEvents.WOOL_STEP, SoundSource.BLOCKS, 0.8F, 0.8F);
                 return InteractionResult.SUCCESS;
             }

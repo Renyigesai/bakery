@@ -7,9 +7,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmokingRecipe;
 import net.minecraft.world.level.Level;
@@ -50,6 +52,11 @@ public class StoneKilnBlockEntity extends BlockEntity {
     public float progress;
     public float progressOld;
     private StoneKilnBlockEntity.AnimationStatus animationStatus = AnimationStatus.STOP;
+
+    // 石窑与烟熏配方缓存查询器及复用单槽容器，避免每刻重复分配容器与全表遍历
+    private final RecipeManager.CachedCheck<SimpleContainer, StoneKilnRecipe> stoneKilnQuickCheck = RecipeManager.createCheck(StoneKilnRecipe.Type.INSTANCE);
+    private final RecipeManager.CachedCheck<Container, SmokingRecipe> smokingQuickCheck = RecipeManager.createCheck(RecipeType.SMOKING);
+    private final SimpleContainer recipeCheckContainer = new SimpleContainer(1);
 
     public StoneKilnBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BakeriesBlocks.STONE_KILN_ENTITY.get(), pPos, pBlockState);
@@ -130,7 +137,9 @@ public class StoneKilnBlockEntity extends BlockEntity {
             this.size = 0f;
             initialize();
             this.setChanged();
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            if (level != null && !level.isClientSide) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            }
             return true;
         }else {
             return false;
@@ -151,6 +160,7 @@ public class StoneKilnBlockEntity extends BlockEntity {
         tag.putIntArray("TurnOver", new int[]{turnOver,maxTurnOver});
         tag.putBoolean("IsTurnOver", isTurnOver);
         tag.putFloat("Size", size);
+        tag.putInt("NextStage", nextStage);
 
         return tag;
     }
@@ -162,20 +172,42 @@ public class StoneKilnBlockEntity extends BlockEntity {
             inventory.deserializeNBT(tag.getCompound("Inventory"));
         }
 
+        // 读取数组前校验长度至少为 2，缺键或截断 NBT 时回退为默认值 0
         int[] cookingTimes = tag.getIntArray("CookingTime");
-        cookingTime = cookingTimes[0];
-        maxCookingTime = cookingTimes[1];
+        if (cookingTimes.length >= 2) {
+            cookingTime = cookingTimes[0];
+            maxCookingTime = cookingTimes[1];
+        } else {
+            cookingTime = 0;
+            maxCookingTime = 0;
+        }
 
         int[] stageCookingTimes = tag.getIntArray("StageCookingTime");
-        stageCookingTime = stageCookingTimes[0];
-        maxStageCookingTime = stageCookingTimes[1];
+        if (stageCookingTimes.length >= 2) {
+            stageCookingTime = stageCookingTimes[0];
+            maxStageCookingTime = stageCookingTimes[1];
+        } else {
+            stageCookingTime = 0;
+            maxStageCookingTime = 0;
+        }
 
         int[] turnOvers = tag.getIntArray("TurnOver");
-        turnOver = turnOvers[0];
-        maxTurnOver = turnOvers[1];
+        if (turnOvers.length >= 2) {
+            turnOver = turnOvers[0];
+            maxTurnOver = turnOvers[1];
+        } else {
+            turnOver = 0;
+            maxTurnOver = 0;
+        }
 
         isTurnOver = tag.getBoolean("IsTurnOver");
         size = tag.getFloat("Size");
+        if (tag.contains("NextStage")) {
+            nextStage = tag.getInt("NextStage");
+        } else {
+            // 兼容旧存档缺失 NextStage 键的情况，按翻面状态推导恢复
+            nextStage = isTurnOver ? turnOver + 1 : turnOver;
+        }
     }
 
     @Override
@@ -187,6 +219,7 @@ public class StoneKilnBlockEntity extends BlockEntity {
         tag.putIntArray("TurnOver",new int[]{turnOver,maxTurnOver});
         tag.putBoolean("IsTurnOver", isTurnOver);
         tag.putFloat("Size", size);
+        tag.putInt("NextStage", nextStage);
     }
 
     public void initialize(){
@@ -242,30 +275,45 @@ public class StoneKilnBlockEntity extends BlockEntity {
     }
 
     public Optional<StoneKilnRecipe> getCurrentRecipe() {
-        SimpleContainer inventory = new SimpleContainer(1);
-        inventory.setItem(0, this.inventory.getStackInSlot(0));
-        if (level == null) {
+        if (this.level == null) {
             return Optional.empty();
         }
-        return level.getRecipeManager()
-                .getRecipeFor(StoneKilnRecipe.Type.INSTANCE, inventory, level);
+        ItemStack stack = this.inventory.getStackInSlot(0);
+        if (stack.isEmpty()) {
+            return Optional.empty();
+        }
+        this.recipeCheckContainer.setItem(0, stack);
+        Optional<StoneKilnRecipe> recipe = this.stoneKilnQuickCheck.getRecipeFor(this.recipeCheckContainer, this.level);
+        this.recipeCheckContainer.setItem(0, ItemStack.EMPTY);
+        return recipe;
     }
 
     public void startTurnOver(){
         this.turnOver ++;
         this.progress = 0.0f;
         this.isTurnOver = false;
-        this.level.blockEvent(worldPosition,this.getBlockState().getBlock(), 1,0);
+        this.setChanged();
+        if (this.level != null) {
+            if (!this.level.isClientSide) {
+                BlockState state = this.getBlockState();
+                this.level.sendBlockUpdated(this.worldPosition, state, state, 3);
+            }
+            this.level.blockEvent(worldPosition, this.getBlockState().getBlock(), 1, 0);
+        }
     }
 
     public Optional<SmokingRecipe> getSmokerRecipe() {
-        SimpleContainer inventory = new SimpleContainer(1);
-        inventory.setItem(0, this.inventory.getStackInSlot(0));
-        if (level == null) {
+        if (this.level == null) {
             return Optional.empty();
         }
-        return level.getRecipeManager()
-                .getRecipeFor(RecipeType.SMOKING, inventory, level);
+        ItemStack stack = this.inventory.getStackInSlot(0);
+        if (stack.isEmpty()) {
+            return Optional.empty();
+        }
+        this.recipeCheckContainer.setItem(0, stack);
+        Optional<SmokingRecipe> recipe = this.smokingQuickCheck.getRecipeFor(this.recipeCheckContainer, this.level);
+        this.recipeCheckContainer.setItem(0, ItemStack.EMPTY);
+        return recipe;
     }
 
     private void cookingTick(){

@@ -13,6 +13,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +24,9 @@ import java.util.Optional;
 public class GlassDrinkCupBlockEntity extends BlockEntity {
     protected final ItemStackHandler inventory = new ItemStackHandler(5);
     public int stage;
+    // 饮品配方缓存查询器与复用输入容器，避免每刻重复分配 SimpleContainer
+    private final RecipeManager.CachedCheck<SimpleContainer, CoffeeRecipe> quickCheck = RecipeManager.createCheck(CoffeeRecipe.Type.INSTANCE);
+    private final SimpleContainer recipeCheckContainer = new SimpleContainer(4);
 
 
 
@@ -60,7 +64,10 @@ public class GlassDrinkCupBlockEntity extends BlockEntity {
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        load(pkt.getTag());
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     public ItemStackHandler getInventory() {
@@ -90,7 +97,9 @@ public class GlassDrinkCupBlockEntity extends BlockEntity {
         }
         forcedRefresh();
         setChanged();
-        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     public void forcedRefresh(){
@@ -105,6 +114,10 @@ public class GlassDrinkCupBlockEntity extends BlockEntity {
     public void removeItems(){
         for (int i = 0; i < inventory.getSlots(); i++) {
             inventory.setStackInSlot(i,ItemStack.EMPTY);
+        }
+        setChanged();
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
     }
 
@@ -122,15 +135,25 @@ public class GlassDrinkCupBlockEntity extends BlockEntity {
     }
 
     public Optional<CoffeeRecipe> getCurrentRecipe() {
-        SimpleContainer inventory = new SimpleContainer(4);
-        for (int i = 0; i < 4; i++) {
-            inventory.setItem(i, this.inventory.getStackInSlot(i));
-        }
-        if (level == null) {
+        if (this.level == null) {
             return Optional.empty();
         }
-        return level.getRecipeManager()
-                .getRecipeFor(CoffeeRecipe.Type.INSTANCE, inventory, level);
+        boolean hasAny = false;
+        for (int i = 0; i < 4; i++) {
+            ItemStack stack = this.inventory.getStackInSlot(i);
+            this.recipeCheckContainer.setItem(i, stack);
+            if (!stack.isEmpty()) {
+                hasAny = true;
+            }
+        }
+        if (!hasAny) {
+            return Optional.empty();
+        }
+        Optional<CoffeeRecipe> recipe = this.quickCheck.getRecipeFor(this.recipeCheckContainer, this.level);
+        for (int i = 0; i < 4; i++) {
+            this.recipeCheckContainer.setItem(i, ItemStack.EMPTY);
+        }
+        return recipe;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, GlassDrinkCupBlockEntity blockEntity) {

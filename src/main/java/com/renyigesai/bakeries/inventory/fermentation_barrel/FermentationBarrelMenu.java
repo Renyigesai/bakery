@@ -95,7 +95,7 @@ public class FermentationBarrelMenu extends AbstractContainerMenu {
             ItemStack stackInSlot = slot.getItem();
             originalStack = stackInSlot.copy();
             if (slotIndex < 6 || slotIndex == 7) {
-                if (!this.moveItemStackTo(stackInSlot, 8, 43, false)) { // 尝试移到玩家背包（36槽）
+                if (!this.moveItemStackTo(stackInSlot, 8, 44, false)) { // 尝试移到玩家背包（36槽：8~43）
                     return ItemStack.EMPTY;
                 }
             }
