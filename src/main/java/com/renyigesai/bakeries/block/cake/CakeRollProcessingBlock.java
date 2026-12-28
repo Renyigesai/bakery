@@ -59,6 +59,10 @@ public class CakeRollProcessingBlock extends BaseEntityBlock {
             pLevel.setBlock(pPos,pState.setValue(ROLL,true),3);
             return InteractionResult.SUCCESS;
         }
+        // 已卷起后不再允许继续放入或消耗食材
+        if (pState.getValue(ROLL)) {
+            return super.use(pState, pLevel, pPos, pPlayer, pHand, pHit);
+        }
         boolean flag;
         BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
         if (blockEntity instanceof CakeRollProcessingBlockEntity cake){

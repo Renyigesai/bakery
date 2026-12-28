@@ -63,6 +63,10 @@ public class PizzaFlatbreadBlock extends BaseEntityBlock {
         PizzaFlatbreadBlockEntity pizza = (PizzaFlatbreadBlockEntity) blockEntity;
         if (pizza.isSynthesis()){
             if (itemInHand.getItem() instanceof StoneKilnShovelItem shovelItem){
+                // 铲子已有物品时拒绝铲起，避免直接清空并吞毁披萨
+                if (!shovelItem.isEmpty(itemInHand)) {
+                    return InteractionResult.PASS;
+                }
                 shovelItem.addItem(itemInHand,pizza.getSynthesisItem());
                 pizza.removeItems();
                 pLevel.removeBlock(pPos,false);

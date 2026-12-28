@@ -31,11 +31,12 @@ public class CreateCompat {
             Item cake = BuiltInRegistries.ITEM.get(new ResourceLocation("create", "blaze_cake"));
             boolean doNotConsume = player.isCreative();
             boolean forceOverflow = !(player instanceof FakePlayer);
-            InteractionResultHolder<ItemStack> res = BlazeBurnerBlock.tryInsert(blockState, level, pos, new ItemStack(cake), doNotConsume, forceOverflow, false);
-            if (res.getResult() != InteractionResult.FAIL){
+            // 客户端仅模拟校验，避免在客户端误改燃烧室状态或重复消耗蛋糕
+            InteractionResultHolder<ItemStack> res = BlazeBurnerBlock.tryInsert(blockState, level, pos, new ItemStack(cake), doNotConsume, forceOverflow, level.isClientSide);
+            if (!level.isClientSide && res.getResult().consumesAction()){
                 ((CustomCakeItem)itemInHand.getItem()).consume(itemInHand,player);
             }
-            event.setCancellationResult(res.getResult() == InteractionResult.SUCCESS ? InteractionResult.SUCCESS : InteractionResult.PASS);
+            event.setCancellationResult(res.getResult().consumesAction() ? InteractionResult.SUCCESS : InteractionResult.PASS);
         }
     }
 

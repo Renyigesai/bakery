@@ -40,10 +40,11 @@ public class BreadRackBlockEntity extends BlockEntity {
 
     public void drops(BreadRackBlockEntity blockEntity) {
         SimpleContainer inventory = new SimpleContainer(blockEntity.items.getSlots());
-        for (int i = 0; i < blockEntity.items.getSlots()-1; i++) {
+        // 遍历全部 4 个槽位（索引 0-3），避免漏掉第 4 格物品
+        for (int i = 0; i < blockEntity.items.getSlots(); i++) {
             ItemStack stackInSlot = blockEntity.items.getStackInSlot(i);
             if (!stackInSlot.isEmpty()){
-                inventory.setItem(i, blockEntity.items.getStackInSlot(i));
+                inventory.setItem(i, stackInSlot);
             }
         }
         if (this.level != null) {
