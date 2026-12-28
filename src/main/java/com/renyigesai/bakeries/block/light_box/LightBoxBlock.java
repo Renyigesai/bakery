@@ -3,7 +3,6 @@ package com.renyigesai.bakeries.block.light_box;
 import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.block.luminous_light_sign.LuminousLightSignBlockEntity;
 import com.renyigesai.bakeries.util.ItemUtils;
-import com.renyigesai.bakeries.util.measurer.ClientUtilsMeasurer;
 import com.renyigesai.bakeries.util.measurer.IUtilsMeasurer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -59,8 +58,8 @@ public class LightBoxBlock extends HorizontalDirectionalBlock implements EntityB
             if (blockEntity instanceof LightBoxBlockEntity box){
                 Component hoverName = itemInHand.getHoverName();
                 IUtilsMeasurer utilsMeasurer = BakeriesMod.utilsMeasurer;
-                if (utilsMeasurer instanceof ClientUtilsMeasurer clientUtilsMeasurer){
-                    int length = clientUtilsMeasurer.getLength(hoverName.getString(), 40);
+                if (utilsMeasurer != null){
+                    int length = utilsMeasurer.getLength(hoverName.getString(), 40);
                     String string = hoverName.getString(length);
                     box.setText(string);
                     box.update();
