@@ -14,6 +14,7 @@ import net.minecraftforge.client.model.SeparateTransformsModel;
 import java.util.function.Function;
 
 public class ClientUtilsMeasurer implements IUtilsMeasurer {
+    @Override
     public int getLength(String string,int maxLength){
         if (string == null || maxLength == 0){
             throw new IllegalArgumentException("Text cannot be null or Max width must be positive");
@@ -32,6 +33,7 @@ public class ClientUtilsMeasurer implements IUtilsMeasurer {
         return maxLength;
     }
 
+    @Override
     public int getLength(String string){
         if (string == null){
             throw new IllegalArgumentException("Text cannot be null or Max width must be positive");

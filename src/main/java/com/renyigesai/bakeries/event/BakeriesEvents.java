@@ -1,10 +1,9 @@
 package com.renyigesai.bakeries.event;
 
+import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.api.block.IKnifeCutBlock;
 import com.renyigesai.bakeries.api.event.AnvilLandingEvent;
 import com.renyigesai.bakeries.api.event.CakeEffectRulesRegistrationEvent;
-import com.renyigesai.bakeries.api.event.PlayerLookBlockEvent;
-import com.renyigesai.bakeries.client.LookBlockEntityRegistries;
 import com.renyigesai.bakeries.compat.CompatMod;
 import com.renyigesai.bakeries.compat.create.CreateCompat;
 import com.renyigesai.bakeries.config.BakeriesConfig;
@@ -37,11 +36,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.OnDatapackSyncEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -123,19 +122,6 @@ public class BakeriesEvents {
     }
 
     @SubscribeEvent
-    public static void onLookBlock(PlayerLookBlockEvent event){
-        Level level = event.getPlayer().level();
-        Player player = event.getPlayer();
-        BlockPos blockPos = event.getBlockPos();
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        if (blockEntity != null){
-            LookBlockEntityRegistries.setBlocks(player,blockPos);
-        }else {
-            LookBlockEntityRegistries.removeBlocks(player);
-        }
-    }
-
-    @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!BakeriesConfig.provideTutorialBooks){
             return;
@@ -207,8 +193,20 @@ public class BakeriesEvents {
 
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
+        BakeriesMod.resetFloatingTemperatureDay();
         CakePartMeasurer.cakePartMeasurerBuilder();
         initCakeEffectRules();
+    }
+
+    @SubscribeEvent
+    public static void onLevelTick(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.START || event.level.isClientSide()) {
+            return;
+        }
+        // 在主世界服务端按 24000 刻日周期统一刷新一次全局浮动温度
+        if (event.level.dimension() == Level.OVERWORLD && event.level.getDayTime() % 24000L == 23999L) {
+            BakeriesMod.refreshFloatingTemperatureForDay(event.level.getDayTime() / 24000L);
+        }
     }
 
     private static void initCakeEffectRules(){

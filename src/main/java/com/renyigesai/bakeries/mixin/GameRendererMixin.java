@@ -1,5 +1,6 @@
 package com.renyigesai.bakeries.mixin;
 
+import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.api.event.PlayerLookBlockEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
@@ -30,8 +31,8 @@ public abstract class GameRendererMixin {
                     }
                 }
             }
-        }catch (Exception e){
-
+        } catch (Exception e) {
+            BakeriesMod.LOGGER.debug("处理玩家注视方块事件时发生异常", e);
         }
 
     }

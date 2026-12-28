@@ -89,7 +89,8 @@ public class ColdDrinkItem extends RepeatEatItem{
                 int nbtThirst = compoundTag.getCompound("ForgeCaps").getCompound("thirst:thirst").getInt("thirst");
                 int thirst = getThirst() + nbtThirst > 20 ? 20 - nbtThirst : getThirst();
                 int nbtQuenched = compoundTag.getCompound("ForgeCaps").getCompound("thirst:thirst").getInt("quenched");
-                int quenched = getQuenched() + nbtQuenched > 20 ? 20 - nbtThirst : getQuenched();
+                // 按当前解渴值计算距上限 20 的可补充量
+                int quenched = getQuenched() + nbtQuenched > 20 ? 20 - nbtQuenched : getQuenched();
                 compoundTag.getCompound("ForgeCaps").getCompound("thirst:thirst").putInt("thirst", nbtThirst + thirst);
                 compoundTag.getCompound("ForgeCaps").getCompound("thirst:thirst").putInt("quenched", nbtQuenched + quenched);
                 living.deserializeNBT(compoundTag);

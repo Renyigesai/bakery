@@ -31,7 +31,7 @@ public class BlenderRenderer implements IBBlockEntityRenderer<BlenderBlockEntity
         pPoseStack.scale(0.9995F, 0.9995F, 0.9995F);
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         this.model.getUp().xRot = (float) Math.toRadians(blender.getProgress(pPartialTick) * -25);
-        if (!BakeriesMod.aprilFoolsDay){
+        if (!BakeriesMod.isAprilFoolsDay()){
             this.model.getHead().yRot = (float) Math.toRadians(blender.getRprogress(pPartialTick) * 360);
         }else {
             this.model.getAll().yRot = (float) Math.toRadians(blender.getRprogress(pPartialTick) * 360);
