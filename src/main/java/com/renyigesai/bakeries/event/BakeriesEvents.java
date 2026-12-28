@@ -86,10 +86,17 @@ public class BakeriesEvents {
             if (event.isCancelable()) {
                 event.setCanceled(true);
             }
-            villager.restock();
-            villager.numberOfRestocksToday = 0;
-            ItemUtils.givePlayerItem(entity,drinkItem.consume(hand,null));
-            villager.level().playSound(null, BlockPos.containing(villager.getX(),villager.getY(),villager.getZ()), SoundEvents.GENERIC_DRINK, SoundSource.BLOCKS);
+            // 仅在服务端执行补货与消耗，避免客户端状态不同步
+            if (!villager.level().isClientSide()) {
+                villager.restock();
+                villager.numberOfRestocksToday = 0;
+                ItemStack remaining = drinkItem.consume(hand, entity);
+                // 仅当返回新的非空容器物品时返还给玩家，避免将原主手引用重复加入背包
+                if (!remaining.isEmpty() && remaining != hand) {
+                    ItemUtils.givePlayerItem(entity, remaining);
+                }
+                villager.level().playSound(null, BlockPos.containing(villager.getX(),villager.getY(),villager.getZ()), SoundEvents.GENERIC_DRINK, SoundSource.BLOCKS);
+            }
         }
     }
 
