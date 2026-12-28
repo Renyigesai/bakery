@@ -66,13 +66,18 @@ public class CustomCakeBlockEntity extends BlockEntity {
         super.load(pTag);
         this.partId = pTag.getString("PartId");
 
+        // 始终维护 yRot 与 partUse 为定长 4 数组，按安全长度上限拷贝 NBT 数据
         int[] intArray0 = pTag.getIntArray("YRot");
-        this.yRot = new float[intArray0.length];
-        for (int i = 0; i < intArray0.length; i++) {
-            this.yRot[i] = Float.intBitsToFloat(intArray0[i]);
+        float[] loadedYRot = new float[4];
+        int yRotLength = Math.min(intArray0.length, 4);
+        for (int i = 0; i < yRotLength; i++) {
+            loadedYRot[i] = Float.intBitsToFloat(intArray0[i]);
         }
+        this.yRot = loadedYRot;
 
-        this.partUse = pTag.getByteArray("PartUse");
+        byte[] loadedPartUse = pTag.getByteArray("PartUse");
+        this.partUse = new byte[4];
+        System.arraycopy(loadedPartUse, 0, this.partUse, 0, Math.min(loadedPartUse.length, 4));
 
         this.hunger = pTag.getInt("Hunger");
         this.saturation = pTag.getInt("Saturation");
@@ -169,7 +174,12 @@ public class CustomCakeBlockEntity extends BlockEntity {
     }
 
     public void setPartUse(byte[] partUse) {
-        this.partUse = partUse;
+        // 统一归一化为定长 4 数组，防止外部传入异常长度数组破坏不变量
+        byte[] normalized = new byte[4];
+        if (partUse != null) {
+            System.arraycopy(partUse, 0, normalized, 0, Math.min(partUse.length, 4));
+        }
+        this.partUse = normalized;
     }
 
     public void addPartId(CakePartData cakePartData) {
@@ -192,8 +202,11 @@ public class CustomCakeBlockEntity extends BlockEntity {
     public boolean test(CakePartData cakePartData){
         String type = cakePartData.getType();
         boolean[] use = new boolean[] {false,false,false,false};
-        for (int i = 0; i < partUse.length; i++) {
-            use[i] = partUse[i] == 0;
+        if (partUse != null) {
+            int limit = Math.min(partUse.length, use.length);
+            for (int i = 0; i < limit; i++) {
+                use[i] = partUse[i] == 0;
+            }
         }
         switch (type) {
             case CakePartMeasurer.CAKE_BASE -> {

@@ -24,7 +24,7 @@ public interface IKnifeCutBlock {
     IntegerProperty SLICE = IntegerProperty.create("slice",1,4);
     /*获取传入的物品是否为可用的刀*/
     default boolean isKnifeItem(ItemStack itemStack) {
-        return itemStack.is(BakeriesItemTag.BREAD_KNIFE) || itemStack.is(ItemTags.create(new ResourceLocation("forge","tools/knives")));
+        return itemStack.is(BakeriesItemTag.BREAD_KNIFE) || itemStack.is(BakeriesItemTag.FORGE_TOOLS_KNIVES);
     }
 
     /*返回切片方块状态,对于只切一刀的方块请返回null*/

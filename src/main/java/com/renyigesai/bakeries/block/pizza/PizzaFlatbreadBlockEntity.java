@@ -1,6 +1,7 @@
 package com.renyigesai.bakeries.block.pizza;
 
 import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.init.BakeriesItemTag;
 import com.renyigesai.bakeries.init.BakeriesItems;
 import com.renyigesai.bakeries.recipe.PizzaRecipe;
 import com.renyigesai.bakeries.util.ItemUtils;
@@ -113,7 +114,7 @@ public class PizzaFlatbreadBlockEntity extends BlockEntity {
         for (int i = 0; i < inventory.getSlots(); i++) {
             ItemStack stackInSlot = inventory.getStackInSlot(i);
             if (stackInSlot.isEmpty()){
-                if (stack.getItem().isEdible() && !stack.is(ItemTags.create(new ResourceLocation("bakeries","not_pizza_ingredients")))){
+                if (stack.getItem().isEdible() && !stack.is(BakeriesItemTag.NOT_PIZZA_INGREDIENTS)){
                     if (stack.hasCraftingRemainingItem()) {
                         ItemUtils.givePlayerItem(player, stack.getCraftingRemainingItem());
                     }

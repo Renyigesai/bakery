@@ -1,6 +1,7 @@
 package com.renyigesai.bakeries.block.moka_pot;
 
 import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.init.BakeriesItemTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -102,7 +103,7 @@ public class MokaPotBlockEntity extends BlockEntity {
     }
 
     public void tick(){
-        if (inventory.getStackInSlot(0).is(ItemTags.create(new ResourceLocation("forge","coffee_grounds")))){
+        if (inventory.getStackInSlot(0).is(BakeriesItemTag.FORGE_COFFEE_GROUNDS)){
             if (cookingTotalTime < 200){
                 ++ cookingTotalTime;
                 if (cookingTotalTime % 10 == 0){

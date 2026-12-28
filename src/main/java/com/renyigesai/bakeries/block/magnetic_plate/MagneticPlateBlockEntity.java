@@ -51,11 +51,14 @@ public class MagneticPlateBlockEntity extends BlockEntity {
             items.deserializeNBT(pTag.getCompound("Items"));
         }
 
+        // 始终维护 xyo 为定长 4 数组，按安全长度上限拷贝 NBT 数据
         int[] intArray0 = pTag.getIntArray("Xyo");
-        xyo = new float[intArray0.length];
-        for (int i = 0; i < intArray0.length; i++) {
-            xyo[i] = Float.intBitsToFloat(intArray0[i]);
+        float[] loadedXyo = new float[4];
+        int copyLength = Math.min(intArray0.length, 4);
+        for (int i = 0; i < copyLength; i++) {
+            loadedXyo[i] = Float.intBitsToFloat(intArray0[i]);
         }
+        this.xyo = loadedXyo;
 
         this.rotationFlag = pTag.getInt("RotationFlag");
     }
@@ -102,14 +105,14 @@ public class MagneticPlateBlockEntity extends BlockEntity {
     }
 
     public void setXyo0(float[] xyo) {
-        if (xyo.length >= 2){
+        if (xyo != null && xyo.length >= 2 && this.xyo != null && this.xyo.length >= 4) {
             this.xyo[0] = xyo[0];
             this.xyo[1] = xyo[1];
         }
     }
 
     public void setXyo1(float[] xyo) {
-        if (xyo.length >= 2){
+        if (xyo != null && xyo.length >= 2 && this.xyo != null && this.xyo.length >= 4) {
             this.xyo[2] = xyo[0];
             this.xyo[3] = xyo[1];
         }

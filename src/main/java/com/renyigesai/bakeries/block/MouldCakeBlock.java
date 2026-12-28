@@ -30,6 +30,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.function.Supplier;
 
 public class MouldCakeBlock extends Block implements IMouldBlock {
+    private static final VoxelShape SHAPE = box(2.0D, 0.0D, 2.0D, 14.0D, 7.0D, 14.0D);
     public final Supplier<Item> demouldItem;
     public MouldCakeBlock(Supplier<Item> demouldItem) {
         super(BlockBehaviour.Properties.of().sound(SoundType.METAL).strength(0.5F,0.5F));
@@ -38,7 +39,7 @@ public class MouldCakeBlock extends Block implements IMouldBlock {
     }
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        return box(2.0D, 0.0D, 2.0D, 14.0D, 7.0D, 14.0D);
+        return SHAPE;
     }
     @Override
     public @NotNull InteractionResult use(@NotNull BlockState pState, Level pLevel, @NotNull BlockPos pPos, Player pPlayer, @NotNull InteractionHand pHand, @NotNull BlockHitResult pHit) {

@@ -25,6 +25,9 @@ public class GlassDrinkCupOverlay implements ILookOverlay<GlassDrinkCupBlockEnti
         if (localPlayer == null) {
             return;
         }
+        // 绘制透明 HUD 纹理前按需开启混合
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         guiGraphics.blit(new ResourceLocation("bakeries","textures/gui/glass_drink_cup_overlay.png"), w, h, 0, 0, 142, 22, 142, 22);
         int x = w + 3;
         int y = h + 3;
@@ -33,11 +36,8 @@ public class GlassDrinkCupOverlay implements ILookOverlay<GlassDrinkCupBlockEnti
         }
         guiGraphics.renderItem(entity.getInventory().getStackInSlot(4),x + (5 * 24),y, -1);
 
-        RenderSystem.depthMask(true);
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+        // 仅重置着色器颜色，避免在 RenderGuiEvent.Pre 末尾强改深度测试与混合状态污染后续 HUD
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override

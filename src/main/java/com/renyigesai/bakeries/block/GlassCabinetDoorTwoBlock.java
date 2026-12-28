@@ -21,6 +21,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class GlassCabinetDoorTwoBlock extends HorizontalDirectionalBlock {
+    private static final VoxelShape CLOSED_SOUTH = box(0, 0, 13, 16, 16, 16);
+    private static final VoxelShape CLOSED_NORTH = box(0, 0, 0, 16, 16, 3);
+    private static final VoxelShape CLOSED_EAST = box(13, 0, 0, 16, 16, 16);
+    private static final VoxelShape CLOSED_WEST = box(0, 0, 0, 3, 16, 16);
+    private static final VoxelShape OPEN_SOUTH = box(14, 0, 13, 16, 16, 16);
+    private static final VoxelShape OPEN_NORTH = box(0, 0, 0, 2, 16, 3);
+    private static final VoxelShape OPEN_EAST = box(13, 0, 0, 16, 16, 2);
+    private static final VoxelShape OPEN_WEST = box(0, 0, 14, 3, 16, 16);
 
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
@@ -33,17 +41,17 @@ public class GlassCabinetDoorTwoBlock extends HorizontalDirectionalBlock {
     public VoxelShape getShape(BlockState state, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
         if (!state.getValue(OPEN)){
             return switch (state.getValue(FACING)) {
-                default -> box(0, 0, 13, 16, 16, 16);
-                case NORTH -> box(0, 0, 0, 16, 16, 3);
-                case EAST -> box(13, 0, 0, 16, 16, 16);
-                case WEST -> box(0, 0, 0, 3, 16, 16);
+                default -> CLOSED_SOUTH;
+                case NORTH -> CLOSED_NORTH;
+                case EAST -> CLOSED_EAST;
+                case WEST -> CLOSED_WEST;
             };
         }
         return switch (state.getValue(FACING)) {
-            default -> box(14, 0, 13, 16, 16, 16);
-            case NORTH -> box(0, 0, 0, 2, 16, 3);
-            case EAST -> box(13, 0, 0, 16, 16, 2);
-            case WEST -> box(0, 0, 14, 3, 16, 16);
+            default -> OPEN_SOUTH;
+            case NORTH -> OPEN_NORTH;
+            case EAST -> OPEN_EAST;
+            case WEST -> OPEN_WEST;
         };
 
     }

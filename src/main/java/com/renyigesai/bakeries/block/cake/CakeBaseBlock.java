@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CakeBaseBlock extends InstanceCakeBlock implements IKnifeCutBlock {
-
+    private static final VoxelShape SHAPE = box(3.0, 0.0, 3.0, 13.0, 8.0, 13.0);
 
     public CakeBaseBlock() {
         super(5,0.4F);
@@ -27,7 +27,7 @@ public class CakeBaseBlock extends InstanceCakeBlock implements IKnifeCutBlock {
 
     @Override
     public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        return box(3.0, 0.0, 3.0, 13.0, 8.0, 13.0);
+        return SHAPE;
     }
 
     @Override

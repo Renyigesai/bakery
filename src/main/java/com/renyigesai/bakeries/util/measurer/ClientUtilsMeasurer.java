@@ -15,7 +15,8 @@ import java.util.function.Function;
 
 public class ClientUtilsMeasurer implements IUtilsMeasurer {
     public int getLength(String string,int maxLength){
-        if (string == null || maxLength == 0){
+        // 拦截空字符串与非正最大像素宽度，未超宽时返回合法字符长度而非像素上限
+        if (string == null || maxLength <= 0){
             throw new IllegalArgumentException("Text cannot be null or Max width must be positive");
         }
         int width = 0;
@@ -29,7 +30,7 @@ public class ClientUtilsMeasurer implements IUtilsMeasurer {
                 return length - 1;
             }
         }
-        return maxLength;
+        return string.length();
     }
 
     public int getLength(String string){

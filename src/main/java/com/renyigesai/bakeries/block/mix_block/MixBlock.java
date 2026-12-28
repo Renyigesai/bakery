@@ -51,6 +51,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class MixBlock extends BaseEntityBlock {
+    private static final VoxelShape SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 4.0D, 15.0D);
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty TRAY = BooleanProperty.create("tray");
@@ -94,7 +95,7 @@ public class MixBlock extends BaseEntityBlock {
 
     @Override
     public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context) {
-        return Block.box(1.0D, 0.0D, 1.0D, 15.0D, 4.0D, 15.0D);
+        return SHAPE;
     }
 
     @Override
@@ -128,6 +129,10 @@ public class MixBlock extends BaseEntityBlock {
         ItemStackHandler inventory = mix.getInventory();
         ItemStack outStack;
         int inventoryCount = mix.getInventoryCount();
+        // 拦截空容器或异常计数导致的槽位越界（如槽位 -1）
+        if (inventoryCount <= 0 || inventoryCount > inventory.getSlots()) {
+            return InteractionResult.PASS;
+        }
         ItemStack stackInSlot = inventory.getStackInSlot(inventoryCount - 1);
         outStack = stackInSlot.copy();
         inventory.setStackInSlot(inventoryCount - 1,ItemStack.EMPTY);

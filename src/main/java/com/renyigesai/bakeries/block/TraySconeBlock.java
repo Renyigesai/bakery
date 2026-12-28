@@ -12,6 +12,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TraySconeBlock extends HorizontalDirectionalBlock {
+    private static final VoxelShape SHAPE = box(2.0D, 0.0D, 2.0D, 14.0D, 2.0D, 14.0D);
     public TraySconeBlock(Properties pProperties) {
         super(pProperties);
         this.registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
@@ -19,7 +20,7 @@ public class TraySconeBlock extends HorizontalDirectionalBlock {
 
     @Override
     public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        return box(2.0d,0.0,2.0d,14.0d,2.0d,14.0d);
+        return SHAPE;
     }
 
     @Override

@@ -33,6 +33,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 public class LuminousLightSignBlock extends HorizontalConnectBlock implements EntityBlock {
+    private static final VoxelShape SHAPE_NORTH_SOUTH = box(0, 10, 6, 16, 14, 10);
+    private static final VoxelShape SHAPE_EAST_WEST = box(6, 10, 0, 10, 14, 16);
+
     public LuminousLightSignBlock() {
         super(BlockBehaviour.Properties.copy(Blocks.GLASS));
     }
@@ -40,10 +43,8 @@ public class LuminousLightSignBlock extends HorizontalConnectBlock implements En
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return switch (state.getValue(FACING)) {
-            default -> box(0, 10, 6, 16, 14, 10);
-            case NORTH -> box(0, 10, 6, 16, 14, 10);
-            case EAST -> box(6, 10, 0, 10, 14, 16);
-            case WEST -> box(6, 10, 0, 10, 14, 16);
+            case EAST, WEST -> SHAPE_EAST_WEST;
+            default -> SHAPE_NORTH_SOUTH;
         };
     }
 

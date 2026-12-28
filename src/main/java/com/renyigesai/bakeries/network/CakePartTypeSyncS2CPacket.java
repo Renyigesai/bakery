@@ -36,8 +36,7 @@ public class CakePartTypeSyncS2CPacket {
     public void handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
-            CakePartMeasurer.getClientPartsType().clear();
-            CakePartMeasurer.getClientPartsType().putAll(map);
+            CakePartMeasurer.updateClientPartsType(map);
         });
         context.setPacketHandled(true);
     }

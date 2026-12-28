@@ -5,9 +5,11 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,13 +18,21 @@ import net.minecraftforge.client.model.data.ModelData;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MagneticPlateModel implements BakedModel {
 
     private final BakedModel shapeModel;
     private final BakedModel textureModel;
     private final BlockState textureState;
+    // 按方向与渲染层缓存重映射后的面片列表，避免每帧重复克隆顶点数组和重算 UV
+    private final Map<QuadCacheKey, List<BakedQuad>> quadCache = new ConcurrentHashMap<>();
+
+    private record QuadCacheKey(@Nullable Direction side, @Nullable RenderType renderType, boolean withModelData) {
+    }
 
     public MagneticPlateModel(BakedModel shapeModel, BakedModel textureModel,
                                    BlockState textureState) {
@@ -34,28 +44,40 @@ public class MagneticPlateModel implements BakedModel {
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                                     RandomSource rand, ModelData data, @Nullable RenderType renderType) {
+        QuadCacheKey key = new QuadCacheKey(side, renderType, true);
+        List<BakedQuad> cached = this.quadCache.get(key);
+        if (cached != null) {
+            return cached;
+        }
         List<BakedQuad> shapeQuads = shapeModel.getQuads(state, side, rand, data, renderType);
+        List<BakedQuad> result;
         if (shapeQuads.isEmpty()) {
-            return shapeQuads;
+            result = List.of();
+        } else {
+            TextureAtlasSprite sprite = pickTextureSprite(side, rand);
+            result = sprite == null ? List.copyOf(shapeQuads) : Collections.unmodifiableList(remapQuads(shapeQuads, sprite));
         }
-        TextureAtlasSprite sprite = pickTextureSprite(side, rand);
-        if (sprite == null) {
-            return shapeQuads;
-        }
-        return remapQuads(shapeQuads, sprite);
+        this.quadCache.put(key, result);
+        return result;
     }
 
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
+        QuadCacheKey key = new QuadCacheKey(side, null, false);
+        List<BakedQuad> cached = this.quadCache.get(key);
+        if (cached != null) {
+            return cached;
+        }
         List<BakedQuad> shapeQuads = shapeModel.getQuads(state, side, rand);
+        List<BakedQuad> result;
         if (shapeQuads.isEmpty()) {
-            return shapeQuads;
+            result = List.of();
+        } else {
+            TextureAtlasSprite sprite = pickTextureSprite(side, rand);
+            result = sprite == null ? List.copyOf(shapeQuads) : Collections.unmodifiableList(remapQuads(shapeQuads, sprite));
         }
-        TextureAtlasSprite sprite = pickTextureSprite(side, rand);
-        if (sprite == null) {
-            return shapeQuads;
-        }
-        return remapQuads(shapeQuads, sprite);
+        this.quadCache.put(key, result);
+        return result;
     }
 
     /** 用 textureState 查询 B 模型，而不是用 A 的 state */
@@ -79,10 +101,15 @@ public class MagneticPlateModel implements BakedModel {
             return quads.get(0).getSprite();
         }
 
-        // 4. 最后回退：粒子图标
+        // 4. 最后回退：粒子图标（校验精灵自身资源标识而非图集路径，过滤缺失贴图）
         TextureAtlasSprite particle = textureModel.getParticleIcon();
-        if (particle != null && !particle.atlasLocation().getPath().contains("missingno")) {
-            return particle;
+        if (particle != null && particle.contents() != null) {
+            ResourceLocation spriteName = particle.contents().name();
+            if (spriteName != null
+                    && !MissingTextureAtlasSprite.getLocation().equals(spriteName)
+                    && !spriteName.getPath().contains("missingno")) {
+                return particle;
+            }
         }
         return null;
     }

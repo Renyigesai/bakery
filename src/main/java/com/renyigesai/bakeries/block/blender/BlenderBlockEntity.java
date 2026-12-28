@@ -29,6 +29,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -81,6 +82,10 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
     public float progressOld;
     public float rProgress;
     public float rProgressOld;
+
+    // 搅拌机配方缓存查询器与复用输入容器，避免每刻分配容器并兼容数据包重载
+    private final RecipeManager.CachedCheck<SimpleContainer, BlenderRecipe> quickCheck = RecipeManager.createCheck(BlenderRecipe.Type.INSTANCE);
+    private final SimpleContainer recipeCheckContainer = new SimpleContainer(9);
 
     public BlenderBlockEntity(BlockPos pos, BlockState state) {
         super(BakeriesBlocks.BLENDER_ENTITY.get(), pos, state);
@@ -275,22 +280,27 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
     }
 
     private Optional<BlenderRecipe> getCurrentRecipe() {
-        SimpleContainer inventory = new SimpleContainer(9);
-        List<ItemStack> inputs = new ArrayList<>();
-
+        if (this.level == null) {
+            return Optional.empty();
+        }
+        int count = 0;
         for (int i = 0; i < 9; i++) {
             ItemStack stack = this.inventory.getStackInSlot(i);
             if (!stack.isEmpty()) {
-                inputs.add(stack);
+                this.recipeCheckContainer.setItem(count++, stack);
             }
         }
-
-        for (int i = 0; i < inputs.size(); i++) {
-            inventory.setItem(i, inputs.get(i));
+        if (count == 0) {
+            return Optional.empty();
         }
-
-        return level.getRecipeManager()
-                .getRecipeFor(BlenderRecipe.Type.INSTANCE, inventory, level);
+        for (int i = count; i < 9; i++) {
+            this.recipeCheckContainer.setItem(i, ItemStack.EMPTY);
+        }
+        Optional<BlenderRecipe> recipe = this.quickCheck.getRecipeFor(this.recipeCheckContainer, this.level);
+        for (int i = 0; i < count; i++) {
+            this.recipeCheckContainer.setItem(i, ItemStack.EMPTY);
+        }
+        return recipe;
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, BlenderBlockEntity blockEntity){
@@ -352,30 +362,12 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
     }
 
     private boolean craftItem() {
-        Optional<? extends Recipe<?>> recipeOptional = Optional.empty();
-        boolean save = false;
-        if (theSameRecipe()){
-            Optional<? extends Recipe<?>> recipe = this.level.getRecipeManager().byKey(new ResourceLocation(BakeriesMod.MODID, cacheRecipeId));
-            if (recipe.isPresent()){
-                recipeOptional = recipe;
-            }
-        }else {
-            recipeOptional = getCurrentRecipe();
-            save = true;
-        }
+        Optional<BlenderRecipe> recipeOptional = getCurrentRecipe();
         if (recipeOptional.isEmpty()) {
             cookingTotalTime = 0;
             return false;
         }
-        if (recipeOptional.get() instanceof BlenderRecipe blenderRecipe){
-
-        }else {
-            cookingTotalTime = 0;
-            return false;
-        }
-        if (save){
-            saveRecipe(blenderRecipe);
-        }
+        BlenderRecipe blenderRecipe = recipeOptional.get();
         ItemStack resultItem = blenderRecipe.getResultItem(null);
         ItemStack outputStack = inventory.getStackInSlot(OUTPUT_SLOT);
         if (!canCraft(resultItem, outputStack) || !isContainer(blenderRecipe)) {
@@ -444,7 +436,8 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
     }
 
     private boolean theSameRecipe(){
-        if (cacheRecipeId == null){
+        // 避免空值或空字符串缓存键触发无效查询
+        if (cacheRecipeId == null || cacheRecipeId.isEmpty()){
             return false;
         }
         for (int i = 0; i < cacheInventory.getSlots(); i++) {
@@ -455,8 +448,23 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
         return true;
     }
 
+    /**
+     * 解析缓存的配方 ID；当旧存档不含命名空间分隔符时回退到本模组命名空间。
+     */
+    @Nullable
+    static ResourceLocation parseCachedRecipeId(@Nullable String cachedId) {
+        if (cachedId == null || cachedId.isEmpty()) {
+            return null;
+        }
+        if (cachedId.contains(":")) {
+            return ResourceLocation.tryParse(cachedId);
+        }
+        return ResourceLocation.tryBuild(BakeriesMod.MODID, cachedId);
+    }
+
     private void saveRecipe(BlenderRecipe blenderRecipe){
-        cacheRecipeId = blenderRecipe.getId().getPath();
+        // 保存包含完整命名空间的配方 ID，兼容第三方数据包配方
+        cacheRecipeId = blenderRecipe.getId().toString();
         for (int i = 0; i < 9; i++) {
             cacheInventory.setStackInSlot(i,inventory.getStackInSlot(i).copy());
         }
