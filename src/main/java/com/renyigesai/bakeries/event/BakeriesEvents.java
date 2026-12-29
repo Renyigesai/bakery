@@ -6,6 +6,7 @@ import com.renyigesai.bakeries.api.event.AnvilLandingEvent;
 import com.renyigesai.bakeries.api.event.CakeEffectRulesRegistrationEvent;
 import com.renyigesai.bakeries.compat.CompatMod;
 import com.renyigesai.bakeries.compat.create.CreateCompat;
+import com.renyigesai.bakeries.block.powder_tank.PowderTankBlock;
 import com.renyigesai.bakeries.config.BakeriesConfig;
 import com.renyigesai.bakeries.init.BakeriesItems;
 import com.renyigesai.bakeries.item.*;
@@ -45,6 +46,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
@@ -193,20 +195,8 @@ public class BakeriesEvents {
 
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
-        BakeriesMod.resetFloatingTemperatureDay();
         CakePartMeasurer.cakePartMeasurerBuilder();
         initCakeEffectRules();
-    }
-
-    @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.START || event.level.isClientSide()) {
-            return;
-        }
-        // 在主世界服务端按 24000 刻日周期统一刷新一次全局浮动温度
-        if (event.level.dimension() == Level.OVERWORLD && event.level.getDayTime() % 24000L == 23999L) {
-            BakeriesMod.refreshFloatingTemperatureForDay(event.level.getDayTime() / 24000L);
-        }
     }
 
     private static void initCakeEffectRules(){
@@ -247,6 +237,19 @@ public class BakeriesEvents {
     public static void onUseBlazeBurner(PlayerInteractEvent.RightClickBlock event){
         if (CompatMod.CREATE){
             CreateCompat.onUseBlazeBurner(event);
+        }
+    }
+
+    /**
+     * 蹲下拿物品右键方块时，原版会跳过方块 use 去判定物品（例如放方块），
+     * 这里对粉罐强制允许方块交互、禁用物品使用，确保蹲下时仍能执行粉罐自身的 use 逻辑。
+     */
+    @SubscribeEvent
+    public static void onShiftRightClickPowderTank(PlayerInteractEvent.RightClickBlock event){
+        if (event.getEntity().isShiftKeyDown()
+                && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof PowderTankBlock){
+            event.setUseBlock(Event.Result.ALLOW);
+            event.setUseItem(Event.Result.DENY);
         }
     }
 }

@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "bakeries:long_egg_tart"
+    },
+    "title": {
+      "translate": "advancements.bakeries.get_long_egg_tart.title"
+    },
+    "description": {
+      "translate": "advancements.bakeries.get_long_egg_tart.descr"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sieving": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bakeries:long_egg_tart"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "bakeries:root"
+}

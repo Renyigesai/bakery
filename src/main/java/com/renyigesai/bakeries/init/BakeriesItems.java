@@ -381,7 +381,7 @@ public class BakeriesItems {
         OVEN = block(BakeriesBlocks.OVEN);
         STONE_KILN = block(BakeriesBlocks.STONE_KILN);
         BLENDER = block(BakeriesBlocks.BLENDER);
-        FERMENTATION_TANK = block(BakeriesBlocks.FERMENTATION_TANK);
+        FERMENTATION_TANK = block(BakeriesBlocks.POWDER_TANK);
         YEAST_TANK = block(BakeriesBlocks.YEAST_TANK);
         CHEESE_TANK = block(BakeriesBlocks.CHEESE_TANK);
         FERMENTATION_BARREL = block(BakeriesBlocks.FERMENTATION_BARREL);
@@ -502,7 +502,7 @@ public class BakeriesItems {
         TRAY_SCONE = REGISTER.register("tray_scone",()->new BlockItem(BakeriesBlocks.TRAY_SCONE.get(),new Item.Properties().craftRemainder(BakeriesItems.WOOD_TRAY.get()).stacksTo(1)));
         CREAM_PUMPKIN_PIE = block(BakeriesBlocks.CREAM_PUMPKIN_PIE);
         EGG_TART = foodBlockItem(BakeriesBlocks.EGG_TART,BakeriesFoodProperties.EGG_TART,true,false);
-        LONG_EGG_TART = REGISTER.register("long_egg_tart",()-> new RepeatEatItem(BakeriesBlocks.LONG_EGG_TART.get(), PileBlock.integerProperty,new Item.Properties().food(BakeriesFoodProperties.EGG_TART).stacksTo(1),4,true,false) {
+        LONG_EGG_TART = REGISTER.register("long_egg_tart",()-> new LongEggTartItem(BakeriesBlocks.LONG_EGG_TART.get(), PileBlock.integerProperty,new Item.Properties().food(BakeriesFoodProperties.EGG_TART).stacksTo(1),4,true,false) {
 
         });
         CUSTOM_PIZZA = REGISTER.register("custom_pizza", ()-> new CustomPizzaItem(BakeriesBlocks.CUSTOM_PIZZA.get()));

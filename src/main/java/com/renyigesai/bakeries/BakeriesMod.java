@@ -1,14 +1,18 @@
 package com.renyigesai.bakeries;
 
 import com.renyigesai.bakeries.capabilities.PlayerKeyAuxiliary;
-import com.renyigesai.bakeries.client.ClientOnlyHandler;
+import com.renyigesai.bakeries.client.decorate.BakeriesDecorates;
+import com.renyigesai.bakeries.client.decorate.OvenDecorate;
+import com.renyigesai.bakeries.client.model.decorate.FoxOvenModel;
 import com.renyigesai.bakeries.compat.init.BakeriesCompatItems;
 import com.renyigesai.bakeries.conditions.ConfigCondition;
 import com.renyigesai.bakeries.config.BakeriesConfig;
 import com.renyigesai.bakeries.fluid.BakeriesFluidTypes;
 import com.renyigesai.bakeries.fluid.BakeriesFluids;
 import com.renyigesai.bakeries.init.*;
+import com.renyigesai.bakeries.key.BakeriesKeyMapping;
 import com.renyigesai.bakeries.network.Messages;
+import com.renyigesai.bakeries.util.measurer.ClientUtilsMeasurer;
 import com.renyigesai.bakeries.util.measurer.CakeEffectRules;
 import com.renyigesai.bakeries.util.measurer.IUtilsMeasurer;
 import com.renyigesai.bakeries.util.measurer.ServerUtilsMeasurer;
@@ -18,22 +22,21 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javax.annotation.Nullable;
-import java.time.LocalDate;
 import java.util.*;
 
 @Mod(BakeriesMod.MODID)
@@ -43,7 +46,6 @@ public class BakeriesMod {
     public static final Logger LOGGER = LogManager.getLogger(MODID);
     public static boolean aprilFoolsDay;
     public static int floatingTemperature;
-    private static long lastFloatingTemperatureDay = Long.MIN_VALUE;
 
     @Nullable
     public static IUtilsMeasurer utilsMeasurer;
@@ -75,56 +77,41 @@ public class BakeriesMod {
     private void commonSetup(FMLCommonSetupEvent event) {
         Messages.register();
         BakeriesConfig.ConfigMapping.init();
+        registerDecorates();
         CraftingHelper.register(ConfigCondition.Serializer.INSTANCE);
-        updateAprilFoolsDay();
+        if (BakeriesConfig.aprilFoolsDayEffect){
+            Calendar calendar = Calendar.getInstance();
+            aprilFoolsDay = (calendar.get(Calendar.MONTH) + 1 == 4 && calendar.get(Calendar.DATE) == 1);
+        }
         refreshFloatingTemperature();
     }
 
-    /**
-     * 结合当前配置开关与系统日期动态判定当日是否为愚人节。
-     */
-    public static boolean isAprilFoolsDay() {
-        if (!BakeriesConfig.aprilFoolsDayEffect) {
-            return false;
-        }
-        LocalDate today = LocalDate.now();
-        return today.getMonthValue() == 4 && today.getDayOfMonth() == 1;
-    }
-
-    /**
-     * 同步愚人节状态缓存，供配置加载与热重载时即时刷新。
-     */
-    public static void updateAprilFoolsDay() {
-        aprilFoolsDay = isAprilFoolsDay();
-    }
-
     public void initUtilsMeasurer(){
-        // 通过 DistExecutor 隔离客户端与专服侧测量器实例化，避免专服加载客户端类
-        utilsMeasurer = DistExecutor.unsafeRunForDist(
-                () -> () -> ClientOnlyHandler.createClientUtilsMeasurer(),
-                () -> () -> new ServerUtilsMeasurer()
-        );
+        if (FMLEnvironment.dist.isClient()) {
+            utilsMeasurer = new ClientUtilsMeasurer();
+        }else {
+            utilsMeasurer = new ServerUtilsMeasurer();
+        }
+    }
+
+    private void registerDecorates(){
+        BakeriesDecorates.register(Items.PINK_DYE,new OvenDecorate(
+                BakeriesDecorates.Type.OVEN,
+                new ResourceLocation(MODID,"pink"),
+                new ResourceLocation(MODID,"textures/entity/oven/pink_oven/pink_oven.png")
+                ));
+
+        BakeriesDecorates.register(Items.PINK_WOOL,new OvenDecorate(
+                BakeriesDecorates.Type.OVEN,
+                new ResourceLocation(MODID,"fox"),
+                new ResourceLocation(MODID,"textures/entity/oven/fox_oven/fox_oven.png"),
+                context -> new FoxOvenModel<>(context.bakeLayer(FoxOvenModel.LAYER_LOCATION))
+        ));
+
     }
 
     public static void refreshFloatingTemperature(){
         floatingTemperature = new Random().nextInt(-5,10);
-    }
-
-    /**
-     * 按世界天数统一刷新每日浮动温度，确保同一游戏日内仅刷新一次。
-     */
-    public static void refreshFloatingTemperatureForDay(long worldDay) {
-        if (lastFloatingTemperatureDay != worldDay) {
-            lastFloatingTemperatureDay = worldDay;
-            refreshFloatingTemperature();
-        }
-    }
-
-    /**
-     * 重置每日浮动温度的日期缓存，防止切换存档时沿用旧世界天数。
-     */
-    public static void resetFloatingTemperatureDay() {
-        lastFloatingTemperatureDay = Long.MIN_VALUE;
     }
 
     public static boolean onAuxiliaryKey(Player player){
@@ -132,9 +119,7 @@ public class BakeriesMod {
     }
 
     public static String getAuxiliaryKeyName(){
-        // 仅在客户端侧查询按键映射名称，专服侧安全返回空字符串
-        String keyName = DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> ClientOnlyHandler.getAuxiliaryKeyName());
-        return keyName != null ? keyName : "";
+        return BakeriesKeyMapping.AUXILIARY.getKey().getDisplayName().getString();
     }
 
     private void clientSetup(FMLClientSetupEvent event) {

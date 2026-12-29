@@ -1,6 +1,7 @@
 package com.renyigesai.bakeries.client;
 
 import com.renyigesai.bakeries.block.baysalt_frame.BaysaltFrameBlockEntity;
+import com.renyigesai.bakeries.client.screen.PowderNoteScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraftforge.fluids.FluidStack;
@@ -21,5 +22,10 @@ public final class ClientPacketHandlers {
         if (mc.level != null && mc.level.getBlockEntity(pos) instanceof BaysaltFrameBlockEntity blockEntity) {
             blockEntity.setFluid(fluidStack);
         }
+    }
+
+    /** 打开粉罐琴键界面 */
+    public static void openPowderNoteScreen() {
+        Minecraft.getInstance().setScreen(new PowderNoteScreen());
     }
 }

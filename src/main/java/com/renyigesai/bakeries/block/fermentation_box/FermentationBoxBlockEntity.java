@@ -340,8 +340,7 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
                 if (time < fermentation.fermentationMaxTime){
                     fermentation.fermentationTime[i] ++;
                 }else {
-                    // 拷贝配方产物实例再写入 NBT，防止污染全局配方单例
-                    ItemStack resultItem = currentRecipe.get().getResultItem(pLevel.registryAccess()).copy();
+                    ItemStack resultItem = currentRecipe.get().getResultItem(null);
                     boolean isPerfect = fermentation.isPerfectFermentation(fermentation);
                     boolean isFermentationItem = resultItem.getItem() instanceof IFermentationItem;
                     if (isPerfect && isFermentationItem){
@@ -359,9 +358,8 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
     }
 
     private void refreshTemperature(Level pLevel, BlockPos pPos,FermentationBoxBlockEntity fermentation){
-        if (pLevel != null && !pLevel.isClientSide && pLevel.getDayTime() % 24000L == 23999L) {
-            // 按世界日周期同步全局浮动温度，避免多台发酵箱在同一刻互相覆写
-            BakeriesMod.refreshFloatingTemperatureForDay(pLevel.getDayTime() / 24000L);
+        if (level != null && level.getDayTime() == 23999) {
+            BakeriesMod.refreshFloatingTemperature();
             fermentation.setNowPerfectTime(pLevel, pPos, fermentation);
             updateBlock();
         }
@@ -375,12 +373,12 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
     public int getNowTemperature(Level pLevel, BlockPos pPos){
         Holder<Biome> biome = pLevel.getBiome(pPos);
         float biomeTemperature = biome.value().getTemperature(pPos);
-        //小于等于0.2寒冷，大于等于1.5炎热，其余正常气温
+        //小于等于0.2寒冷，等于2炎热，其余正常气温
         //浮动温度
         int temperature;
-        if (biomeTemperature <= 0.2f){
+        if (biomeTemperature <= 0.2){
             temperature = BakeriesMod.floatingTemperature;
-        }else if (biomeTemperature >= 1.5f){
+        }else if (biomeTemperature == 2){
             temperature = 30 + BakeriesMod.floatingTemperature;
         }else {
             temperature = 23 + BakeriesMod.floatingTemperature;

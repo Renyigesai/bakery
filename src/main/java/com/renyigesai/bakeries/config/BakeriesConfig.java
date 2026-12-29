@@ -18,7 +18,7 @@ public class BakeriesConfig {
 	private static final ForgeConfigSpec.DoubleValue TOASTER_DOUBLE_SPEED = BUILDER.comment("The baking speed of Toaster compared to Campfire").defineInRange("toasterDoubleSpeed", 3d, 1d, 30d);
 	private static final ForgeConfigSpec.BooleanValue APRIL_FOOLS_DAY_EFFECT = BUILDER.comment("After disabling this option, there will be no April Fool's Day effect.").define("aprilFoolsDayEffect", true);
 	private static final ForgeConfigSpec.DoubleValue ETERNAL_BAGUETTE_DAMAGE_UP = BUILDER.comment("Enjoy effect increases the damage dealt by Eternal Baguette").defineInRange("eternalBaguetteDamageUp", 2d, 0d, Double.MAX_VALUE);
-	private static final ForgeConfigSpec.BooleanValue FERMENTATION_GAMEPLAY = BUILDER.comment("Whether to enable the fermentation gameplay, including the fermentation box and dough fermentation recipes").define("fermentationGameplay", true);
+	private static final ForgeConfigSpec.BooleanValue FERMENTATION_GAMEPLAY = BUILDER.comment("After being turned off, the Cocoa Manin effect will not remove the invincibility frame of the creatures").define("fermentationGameplay", true);
 	public static final ForgeConfigSpec SPEC = BUILDER.build();
 
 	public static boolean provideTutorialBooks;
@@ -30,20 +30,12 @@ public class BakeriesConfig {
 
 	@SubscribeEvent
 	static void onLoad(final ModConfigEvent event) {
-		// 仅响应当前模组配置的加载与热重载事件，忽略卸载事件及其他模组配置
-		if (!(event instanceof ModConfigEvent.Loading || event instanceof ModConfigEvent.Reloading)) {
-			return;
-		}
-		if (event.getConfig() == null || event.getConfig().getSpec() != SPEC) {
-			return;
-		}
 		provideTutorialBooks = PROVIDE_TUTORIAL_BOOKS.get();
 		cocoaManinDamageEffect = COCOA_MANIN_DAMAGE_EFFECT.get();
 		toasterDoubleSpeed = TOASTER_DOUBLE_SPEED.get();
 		aprilFoolsDayEffect = APRIL_FOOLS_DAY_EFFECT.get();
 		eternalBaguetteDamageUp = ETERNAL_BAGUETTE_DAMAGE_UP.get();
 		fermentationGameplay = FERMENTATION_GAMEPLAY.get();
-		BakeriesMod.updateAprilFoolsDay();
 	}
 
 	public static class ConfigMapping {

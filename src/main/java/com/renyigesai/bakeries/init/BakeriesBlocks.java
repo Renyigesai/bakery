@@ -17,6 +17,8 @@ import com.renyigesai.bakeries.block.magnetic_plate.MagneticPlateBlock;
 import com.renyigesai.bakeries.block.magnetic_plate.MagneticPlateBlockEntity;
 import com.renyigesai.bakeries.block.mix_block.MixBlock;
 import com.renyigesai.bakeries.block.mix_block.MixBlockEntity;
+import com.renyigesai.bakeries.block.powder_tank.PowderTankBlock;
+import com.renyigesai.bakeries.block.powder_tank.PowderTankBlockEntity;
 import com.renyigesai.bakeries.block.CreamPumpkinPieBlock;
 import com.renyigesai.bakeries.api.block.PileBlock;
 import com.renyigesai.bakeries.block.*;
@@ -137,7 +139,7 @@ public class BakeriesBlocks {
     //common
     public static final RegistryObject<Block> OVEN;
     public static final RegistryObject<BlockEntityType<OvenBlockEntity>> OVEN_BLOCK_ENTITY;
-    public static final RegistryObject<Block> FERMENTATION_TANK;
+//    public static final RegistryObject<Block> FERMENTATION_TANK;
     public static final RegistryObject<Block> YEAST_TANK;
     public static final RegistryObject<Block> CHEESE_TANK;
     public static final RegistryObject<Block> Milk_TANK;
@@ -241,6 +243,9 @@ public class BakeriesBlocks {
     public static final RegistryObject<Block> MAGNETIC_PLATE;
     public static final RegistryObject<BlockEntityType<MagneticPlateBlockEntity>> MAGNETIC_PLATE_ENTITY;
 
+    public static final RegistryObject<Block> POWDER_TANK;
+    public static final RegistryObject<BlockEntityType<PowderTankBlockEntity>> POWDER_TANK_ENTITY;
+
     public static final RegistryObject<Block> CUSTOM_CAKE;
     public static final RegistryObject<BlockEntityType<CustomCakeBlockEntity>> CUSTOM_CAKE_ENTITY;
 
@@ -332,8 +337,6 @@ public class BakeriesBlocks {
 
         RED_VELVET_CAKE = BLOCK_REGISTRY.register("red_velvet_cake", ()-> new InstanceCakeBlock(5,0.25f));
 
-//        TARO_CAKE = BLOCK_REGISTRY.register("taro_cake",()-> new InstanceCakeBlock(5,0.25f));
-
         TARO_CAKE = BLOCK_REGISTRY.register("taro_cake",PileBlock::new);
 
         NIANGAO_CAKE = BLOCK_REGISTRY.register("niangao_cake",()-> new InstanceCakeBlock(ItemUtils.addEffects(
@@ -342,10 +345,10 @@ public class BakeriesBlocks {
         ),6,0.5f));
 
         /*普通方块*/
-        FERMENTATION_TANK = BLOCK_REGISTRY.register("fermentation_tank", () ->
-                new FermentationTankBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).randomTicks()));
+//        FERMENTATION_TANK = BLOCK_REGISTRY.register("fermentation_tank", () ->
+//                new FermentationTankBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).randomTicks()));
         YEAST_TANK = BLOCK_REGISTRY.register("yeast_tank", () ->
-                new YeastTankBlock(BlockBehaviour.Properties.copy(Blocks.GLASS)));
+                new YeastTankBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).randomTicks()));
         CHEESE_TANK = BLOCK_REGISTRY.register("cheese_tank", () ->
                 new CheeseTankBkock(BlockBehaviour.Properties.copy(Blocks.GLASS)));
         Milk_TANK = BLOCK_REGISTRY.register("milk_tank", () ->
@@ -376,9 +379,9 @@ public class BakeriesBlocks {
                 new Block(BlockBehaviour.Properties.copy(Blocks.WHITE_CONCRETE)));
         BREAD_HOLDERS = BLOCK_REGISTRY.register("bread_holders",()->new BreadHoldersBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS)));
         FLOUR_BAG = BLOCK_REGISTRY.register("flour_bag",()->
-                new Block(BlockBehaviour.Properties.copy(Blocks.WHITE_WOOL)));
+                new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.WHITE_WOOL)));
         WHOLE_WHEAT_FLOUR_BAG = BLOCK_REGISTRY.register("whole_wheat_flour_bag",()->
-                new Block(BlockBehaviour.Properties.copy(Blocks.WHITE_WOOL)));
+                new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.WHITE_WOOL)));
         ICED_LATTE = coldDrinkBlock("iced_latte");
         BROWN_SUGAR_LATTE = coldDrinkBlock("brown_sugar_latte");
         BUTTER_LATTE = coldDrinkBlock("butter_latte");
@@ -495,6 +498,9 @@ public class BakeriesBlocks {
 
         MAGNETIC_PLATE = BLOCK_REGISTRY.register("magnetic_plate", ()-> new MagneticPlateBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
         MAGNETIC_PLATE_ENTITY = BLOCK_ENTITY_REGISTRY.register("magnetic_plate",()-> BlockEntityType.Builder.of(MagneticPlateBlockEntity::new,MAGNETIC_PLATE.get()).build(null));
+
+        POWDER_TANK = BLOCK_REGISTRY.register("fermentation_tank", () -> new PowderTankBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).noOcclusion()));
+        POWDER_TANK_ENTITY = BLOCK_ENTITY_REGISTRY.register("fermentation_tank", () -> BlockEntityType.Builder.of(PowderTankBlockEntity::new, POWDER_TANK.get()).build(null));
 
         CUSTOM_CAKE = BLOCK_REGISTRY.register("custom_cake", ()-> new CustomCakeBlock(BlockBehaviour.Properties.copy(Blocks.CAKE)));
         CUSTOM_CAKE_ENTITY = BLOCK_ENTITY_REGISTRY.register("custom_cake",()-> BlockEntityType.Builder.of(CustomCakeBlockEntity::new,CUSTOM_CAKE.get()).build(null));

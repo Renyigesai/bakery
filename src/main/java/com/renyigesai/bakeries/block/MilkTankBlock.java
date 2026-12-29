@@ -57,7 +57,7 @@ public class MilkTankBlock extends TankBlock {
         if (milk > 1){
             level.setBlock(pos,state.setValue(MILK,milk -1),3);
         }else {
-            level.setBlock(pos, BakeriesBlocks.FERMENTATION_TANK.get().defaultBlockState(),0);
+            level.setBlock(pos, BakeriesBlocks.POWDER_TANK.get().defaultBlockState(),0);
         }
         ItemUtils.shrink(hand,1,playerIn);
         ItemUtils.givePlayerItem(playerIn,new ItemStack(BakeriesItems.BOTTLE_MILK.get()));

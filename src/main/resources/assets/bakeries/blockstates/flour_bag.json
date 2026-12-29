@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "axis=x": {
+      "model": "bakeries:block/flour_bag_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
       "model": "bakeries:block/flour_bag"
+    },
+    "axis=z": {
+      "model": "bakeries:block/flour_bag_horizontal",
+      "x": 90
     }
   }
 }

@@ -2,10 +2,12 @@ package com.renyigesai.bakeries.init;
 
 import com.google.common.collect.ImmutableList;
 import com.renyigesai.bakeries.BakeriesMod;
+import com.renyigesai.bakeries.client.model.decorate.FoxOvenModel;
 import com.renyigesai.bakeries.client.render.block.*;
-import com.renyigesai.bakeries.client.render.entity.SofaEntityRender;
 import com.renyigesai.bakeries.block.cake.CakeRollProcessingBlockEntityRender;
 import com.renyigesai.bakeries.client.model.*;
+import com.renyigesai.bakeries.block.powder_tank.PowderTankBlock;
+import com.renyigesai.bakeries.client.render.entity.SofaEntityRender;
 import com.renyigesai.bakeries.inventory.blender.BlenderScreen;
 import com.renyigesai.bakeries.inventory.dough_crafting_table.DoughCraftingTableScreen;
 import com.renyigesai.bakeries.inventory.fermentation_barrel.FermentationBarrelScreen;
@@ -33,6 +35,18 @@ import java.util.Map;
 @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class BakeriesClientHandler {
 
+    /** 在客户端初始化阶段统一注册全部容器界面，避免公共菜单注册类引用客户端 Screen */
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            MenuScreens.register(BakeriesMenuType.OVEN_MENU.get(), OvenScreen::new);
+            MenuScreens.register(BakeriesMenuType.DOUGH_CRAFTING_TABLE_MENU.get(), DoughCraftingTableScreen::new);
+            MenuScreens.register(BakeriesMenuType.BLENDER_MENU.get(), BlenderScreen::new);
+            MenuScreens.register(BakeriesMenuType.FERMENTATION_BARREL_MENU.get(), FermentationBarrelScreen::new);
+            MenuScreens.register(BakeriesMenuType.FERMENTATION_BOX_MENU.get(), FermentationBoxScreen::new);
+        });
+    }
+
     @SubscribeEvent
     public static void onRenders(EntityRenderersEvent.RegisterRenderers event){
         event.registerBlockEntityRenderer(BakeriesBlocks.MENU_ENTITY.get(), MenuBlockEntityRender::new);
@@ -52,22 +66,8 @@ public class BakeriesClientHandler {
         event.registerBlockEntityRenderer(BakeriesBlocks.MAGNETIC_PLATE_ENTITY.get(), MagneticPlateRenderer::new);
         event.registerBlockEntityRenderer(BakeriesBlocks.CUSTOM_CAKE_ENTITY.get(), CustomCakeRenderer::new);
         event.registerBlockEntityRenderer(BakeriesBlocks.LIGHT_BOX_ENTITY.get(), LightBoxRender::new);
-        // 在客户端专属事件中注册沙发实体渲染器
+        event.registerBlockEntityRenderer(BakeriesBlocks.POWDER_TANK_ENTITY.get(), PowderTankRenderer::new);
         event.registerEntityRenderer(BakeriesEntityTypes.SOFA.get(), SofaEntityRender::new);
-    }
-
-    /**
-     * 在客户端初始化阶段统一注册全部容器界面，避免公共菜单注册类引用客户端 Screen。
-     */
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-            MenuScreens.register(BakeriesMenuType.OVEN_MENU.get(), OvenScreen::new);
-            MenuScreens.register(BakeriesMenuType.DOUGH_CRAFTING_TABLE_MENU.get(), DoughCraftingTableScreen::new);
-            MenuScreens.register(BakeriesMenuType.BLENDER_MENU.get(), BlenderScreen::new);
-            MenuScreens.register(BakeriesMenuType.FERMENTATION_BARREL_MENU.get(), FermentationBarrelScreen::new);
-            MenuScreens.register(BakeriesMenuType.FERMENTATION_BOX_MENU.get(), FermentationBoxScreen::new);
-        });
     }
 
     @SubscribeEvent
@@ -77,6 +77,8 @@ public class BakeriesClientHandler {
         event.registerLayerDefinition(MokaPotModel.MOKA_POT, MokaPotModel::createBodyLayer);
         event.registerLayerDefinition(FermentationBoxModel.FERMENTATION_BOX, FermentationBoxModel::createBodyLayer);
         event.registerLayerDefinition(GlassBreadRackDoorModel.LAYER_LOCATION, GlassBreadRackDoorModel::createBodyLayer);
+
+        event.registerLayerDefinition(FoxOvenModel.LAYER_LOCATION, FoxOvenModel::createBodyLayer);
     }
 
     @SubscribeEvent
@@ -92,6 +94,17 @@ public class BakeriesClientHandler {
         BakedModel model = modelRegistry.get(baseLocation);
         if (model != null) {
             modelRegistry.put(baseLocation, new CustomCakeModel(model));
+        }
+
+        for (BlockState state : BakeriesBlocks.POWDER_TANK.get().getStateDefinition().getPossibleStates()) {
+            if (state.getValue(PowderTankBlock.STACKED) || state.getValue(PowderTankBlock.LEVEL) == 0) {
+                continue;
+            }
+            ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
+            BakedModel blockModel = modelRegistry.get(location);
+            if (blockModel != null) {
+                modelRegistry.put(location, new PowderTankBakedModel(blockModel));
+            }
         }
 
     }

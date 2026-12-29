@@ -84,6 +84,10 @@ public class ColdDrinkItem extends RepeatEatItem{
     @Override
     public void repeatEat(Level level, ItemStack food, LivingEntity living) {
         if (this.isThirst()) {
+            if (level.isClientSide()) {
+                return;
+            }
+
             CompoundTag compoundTag = living.serializeNBT();
             if (compoundTag.getCompound("ForgeCaps").getCompound("thirst:thirst").contains("thirst") && compoundTag.getCompound("ForgeCaps").getCompound("thirst:thirst").contains("quenched")) {
                 int nbtThirst = compoundTag.getCompound("ForgeCaps").getCompound("thirst:thirst").getInt("thirst");
@@ -94,6 +98,11 @@ public class ColdDrinkItem extends RepeatEatItem{
                 compoundTag.getCompound("ForgeCaps").getCompound("thirst:thirst").putInt("thirst", nbtThirst + thirst);
                 compoundTag.getCompound("ForgeCaps").getCompound("thirst:thirst").putInt("quenched", nbtQuenched + quenched);
                 living.deserializeNBT(compoundTag);
+                // deserializeNBT 会重建背包里的 ItemStack，把正在使用的 food 替换成新对象；
+                // 之后 RepeatEatItem.consume 修改的是脱钩的 food，原版因引用相同不会写回背包，导致 EatCount 不减
+                if (living instanceof Player player) {
+                    player.setItemInHand(player.getUsedItemHand(), food);
+                }
             }
         }
     }

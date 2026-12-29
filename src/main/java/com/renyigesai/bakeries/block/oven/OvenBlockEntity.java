@@ -54,6 +54,7 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
     public final int[] max_cooking_times = new int[6];
     private final int[] min_temperatures = new int[6];
     private final int[] max_temperatures = new int[6];
+    private String decorateName = "";
     public int temperature;
     public int loadVersion = 23;
 
@@ -126,6 +127,7 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
         pTag.putIntArray("max_temperatures", this.max_temperatures);
         pTag.putInt("temperature", this.temperature);
         pTag.putInt("LoadVersion", 23);
+        pTag.putString("DecorateName",this.decorateName);
         super.saveAdditional(pTag);
     }
 
@@ -165,6 +167,7 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
         }
         this.temperature = pTag.getInt("temperature");
         loadVersion = pTag.getInt("LoadVersion");
+        this.decorateName = pTag.getString("DecorateName");
     }
 
     @Override
@@ -177,6 +180,7 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
         pTag.putIntArray("max_temperatures", this.max_temperatures);
         pTag.putInt("temperature", this.temperature);
         pTag.putInt("LoadVersion", 23);
+        pTag.putString("DecorateName", this.decorateName);
         return pTag;
     }
 
@@ -320,6 +324,14 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
     public void subTemperature(OvenBlockEntity ovenBlockEntity, int temperature) {
         updateBlock(ovenBlockEntity);
         ovenBlockEntity.temperature = Math.min(Math.max(this.getTemperature(ovenBlockEntity) - temperature, 0), 500);
+    }
+
+    public String getDecorateName() {
+        return decorateName;
+    }
+
+    public void setDecorateName(String decorateName) {
+        this.decorateName = decorateName;
     }
 
     public static void updateBlock(OvenBlockEntity ovenBlockEntity) {

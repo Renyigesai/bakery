@@ -53,19 +53,19 @@ public class StackingCreativeModeTab extends CreativeModeTab {
 
         public Builder(Row row, int column, TabEntry... tabs) {
             super(row, column);
-            this.tabFactory = builder -> new StackingCreativeModeTab((Builder) builder).add(tabs);
+            this.withTabFactory(builder -> new StackingCreativeModeTab((Builder) builder).add(tabs));
             this.displayItems(DEFAULT_FILLING);
         }
 
         public Builder(Row row, int column) {
             super(row, column);
-            this.tabFactory = builder -> new StackingCreativeModeTab((Builder) builder);
+            this.withTabFactory(builder -> new StackingCreativeModeTab((Builder) builder));
             this.displayItems(DEFAULT_FILLING);
         }
 
         public Builder() {
             super(Row.TOP, 0);
-            this.tabFactory = builder -> new StackingCreativeModeTab((Builder) builder);
+            this.withTabFactory(builder -> new StackingCreativeModeTab((Builder) builder));
         }
 
         public Builder hide(){

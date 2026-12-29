@@ -4,8 +4,12 @@ import com.renyigesai.bakeries.util.ItemUtils;
 import com.renyigesai.bakeries.init.BakeriesBlocks;
 import com.renyigesai.bakeries.init.BakeriesItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -42,15 +46,38 @@ public class YeastTankBlock extends TankBlock {
     public static InteractionResult ladleOut(Level level, BlockPos pos, BlockState state, Player playerIn, InteractionHand pHand){
         ItemStack hand = playerIn.getItemInHand(pHand);
         int yeast = state.getValue(YEAST);
+        if (yeast == 0){
+            return InteractionResult.PASS;
+        }
         if (yeast > 1){
             level.setBlock(pos,state.setValue(YEAST,yeast -1),3);
         }else {
-            level.setBlock(pos, BakeriesBlocks.FERMENTATION_TANK.get().defaultBlockState(),0);
+            level.setBlock(pos, BakeriesBlocks.POWDER_TANK.get().defaultBlockState(),3);
         }
         ItemUtils.shrink(hand,1,playerIn);
         ItemUtils.givePlayerItem(playerIn,new ItemStack(BakeriesItems.BOTTLE_YEAST.get()));
         level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.8F, 0.8F);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void randomTick(BlockState pState, @NotNull ServerLevel pLevel, @NotNull BlockPos pPos, @NotNull RandomSource pRandom) {
+        int yeast = pState.getValue(YEAST);
+        if (yeast == 0) {
+            pLevel.setBlock(pPos, pState.setValue(YEAST,3), 3);
+        }
+    }
+
+    @Override
+    public void animateTick(BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull RandomSource pRandom) {
+        int yeast = pState.getValue(YEAST);
+        if (yeast == 0){
+            Direction direction = Direction.getRandom(pRandom);
+            double d0 = direction.getStepX() == 0 ? pRandom.nextDouble() : 0.5D + (double) direction.getStepX() * 0.6D;
+            double d1 = direction.getStepY() == 0 ? pRandom.nextDouble() : 0.5D + (double) direction.getStepY() * 0.6D;
+            double d2 = direction.getStepZ() == 0 ? pRandom.nextDouble() : 0.5D + (double) direction.getStepZ() * 0.6D;
+            pLevel.addParticle(ParticleTypes.ENTITY_EFFECT, (double) pPos.getX() + d0, (double) pPos.getY() + d1, (double) pPos.getZ() + d2, 0.0D, 0.0D, 0.0D);
+        }
     }
 
     @Override

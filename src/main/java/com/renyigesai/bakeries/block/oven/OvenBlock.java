@@ -1,6 +1,8 @@
 package com.renyigesai.bakeries.block.oven;
 
 import com.renyigesai.bakeries.api.block.BakeriesWorkBlock;
+import com.renyigesai.bakeries.client.decorate.BakeriesDecorates;
+import com.renyigesai.bakeries.client.decorate.IDecorate;
 import com.renyigesai.bakeries.init.BakeriesBlocks;
 import com.renyigesai.bakeries.init.BakeriesSounds;
 import com.renyigesai.bakeries.util.WorldUtil;
@@ -16,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -105,6 +108,13 @@ public class OvenBlock extends BaseEntityBlock{
             BlockEntity blockEntity = world.getBlockEntity(pos);
             super.use(blockstate, world, pos, entity, hand, hit);
             if (blockEntity instanceof OvenBlockEntity ovenBlockEntity) {
+                ItemStack itemInHand = entity.getItemInHand(hand);
+                IDecorate iDecorate = BakeriesDecorates.map().get(itemInHand.getItem());
+                if (iDecorate != null){
+                    ovenBlockEntity.setDecorateName(iDecorate.getName().toString());
+                    OvenBlockEntity.updateBlock(ovenBlockEntity);
+                    return InteractionResult.SUCCESS;
+                }
                 NetworkHooks.openScreen(((ServerPlayer) entity), ovenBlockEntity, pos);
                 BakeriesWorkBlock.openScreen(((ServerPlayer) entity),ovenBlockEntity,pos,world,blockstate,ovenBlockEntity.getOpenSound());
                 return InteractionResult.CONSUME;

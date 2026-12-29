@@ -58,6 +58,16 @@ public class Messages {
                 .encoder(CakePartTypeSyncS2CPacket::toBytes)
                 .consumerMainThread(CakePartTypeSyncS2CPacket::handle)
                 .add();
+        net.messageBuilder(PowderNoteMessage.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(PowderNoteMessage::new)
+                .encoder(PowderNoteMessage::toBytes)
+                .consumerMainThread(PowderNoteMessage::handle)
+                .add();
+        net.messageBuilder(OpenPowderNoteScreenMessage.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(OpenPowderNoteScreenMessage::new)
+                .encoder(OpenPowderNoteScreenMessage::toBytes)
+                .consumerMainThread(OpenPowderNoteScreenMessage::handle)
+                .add();
     }
 
     public static <MSG> void sendToServer(MSG message) {

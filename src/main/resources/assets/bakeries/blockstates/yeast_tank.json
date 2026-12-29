@@ -1,13 +1,16 @@
 {
 	"variants": {
 		"yeast=3": {
-			"model": "bakeries:block/yeast_tank"
+			"model": "bakeries:block/yeast_tank_1"
 		},
 		"yeast=2": {
 			"model": "bakeries:block/yeast_tank_2"
 		},
 		"yeast=1": {
 			"model": "bakeries:block/yeast_tank_3"
+		},
+		"yeast=0": {
+			"model": "bakeries:block/flour_tank_3"
 		}
 	}
 }

@@ -4,6 +4,7 @@ import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.api.block.BakeriesWorkBlock;
 import com.renyigesai.bakeries.api.block.WrappedHandler;
 import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.init.BakeriesSounds;
 import com.renyigesai.bakeries.inventory.blender.BlenderMenu;
 import com.renyigesai.bakeries.recipe.BlenderRecipe;
 import com.renyigesai.bakeries.util.ItemUtils;
@@ -20,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
@@ -355,17 +357,9 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
         Optional<? extends Recipe<?>> recipeOptional = Optional.empty();
         boolean save = false;
         if (theSameRecipe()){
-            ResourceLocation cachedId = parseCachedRecipeId(cacheRecipeId);
-            if (cachedId != null) {
-                Optional<? extends Recipe<?>> recipe = this.level.getRecipeManager().byKey(cachedId);
-                if (recipe.isPresent()){
-                    recipeOptional = recipe;
-                }
-            }
-            // 缓存配方解析失败或已被移除时，回退重新匹配并刷新缓存
-            if (recipeOptional.isEmpty()) {
-                recipeOptional = getCurrentRecipe();
-                save = true;
+            Optional<? extends Recipe<?>> recipe = this.level.getRecipeManager().byKey(new ResourceLocation(BakeriesMod.MODID, cacheRecipeId));
+            if (recipe.isPresent()){
+                recipeOptional = recipe;
             }
         }else {
             recipeOptional = getCurrentRecipe();
@@ -392,8 +386,9 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
         }
 
         if (cookingTotalTime < 100) {
-            cookingTotalTime++;
             spawnParticle();
+            playSound();
+            cookingTotalTime++;
         }else {
             for (int i = 0; i < 9; i++) {
                 ItemStack stack = inventory.getStackInSlot(i);
@@ -452,8 +447,7 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
     }
 
     private boolean theSameRecipe(){
-        // 避免空值或空字符串缓存键触发无效查询
-        if (cacheRecipeId == null || cacheRecipeId.isEmpty()){
+        if (cacheRecipeId == null){
             return false;
         }
         for (int i = 0; i < cacheInventory.getSlots(); i++) {
@@ -464,23 +458,8 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
         return true;
     }
 
-    /**
-     * 解析缓存的配方 ID；当旧存档不含命名空间分隔符时回退到本模组命名空间。
-     */
-    @Nullable
-    static ResourceLocation parseCachedRecipeId(@Nullable String cachedId) {
-        if (cachedId == null || cachedId.isEmpty()) {
-            return null;
-        }
-        if (cachedId.contains(":")) {
-            return ResourceLocation.tryParse(cachedId);
-        }
-        return ResourceLocation.tryBuild(BakeriesMod.MODID, cachedId);
-    }
-
     private void saveRecipe(BlenderRecipe blenderRecipe){
-        // 保存包含完整命名空间的配方 ID，兼容第三方数据包配方
-        cacheRecipeId = blenderRecipe.getId().toString();
+        cacheRecipeId = blenderRecipe.getId().getPath();
         for (int i = 0; i < 9; i++) {
             cacheInventory.setStackInSlot(i,inventory.getStackInSlot(i).copy());
         }
@@ -501,6 +480,17 @@ public class BlenderBlockEntity extends BaseContainerBlockEntity implements Bake
                 serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stacks.get(i)),
                         pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 1, 0.0, 0.0, 0.0, 0.075);
             }
+        }
+    }
+
+    private void playSound(){
+        BlockPos pos = this.getBlockPos();
+        Level level = this.level;
+        if (level == null){
+            return;
+        }
+        if (this.cookingTotalTime == 0 || this.cookingTotalTime % 15 == 0){
+            level.playSound(null,pos, BakeriesSounds.BLENDER.get(), SoundSource.BLOCKS);
         }
     }
 

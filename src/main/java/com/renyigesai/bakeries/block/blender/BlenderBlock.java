@@ -84,15 +84,15 @@ public class BlenderBlock extends BaseEntityBlock {
         }
     }
 
-    @Override
-    public void animateTick(BlockState pState, Level pLevel, BlockPos pPos, RandomSource pRandom) {
-        if (pState.getValue(POWERED)){
-            double d0 = (double)pPos.getX() + 0.5D;
-            double d1 = (double)pPos.getY() + 0.5D;
-            double d2 = (double)pPos.getZ() + 0.5D;
-            pLevel.playLocalSound(d0, d1, d2, BakeriesSounds.BLENDER.get(), SoundSource.BLOCKS, 1.0F, 1.0F, false);
-        }
-    }
+//    @Override
+//    public void animateTick(BlockState pState, Level pLevel, BlockPos pPos, RandomSource pRandom) {
+//        if (pState.getValue(POWERED)){
+//            double d0 = (double)pPos.getX() + 0.5D;
+//            double d1 = (double)pPos.getY() + 0.5D;
+//            double d2 = (double)pPos.getZ() + 0.5D;
+//            pLevel.playLocalSound(d0, d1, d2, BakeriesSounds.BLENDER.get(), SoundSource.BLOCKS, 1.0F, 1.0F, false);
+//        }
+//    }
 
     @Override
     public MenuProvider getMenuProvider(BlockState state, Level worldIn, BlockPos pos) {

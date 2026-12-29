@@ -126,9 +126,17 @@ public class BreadRackRender implements IBBlockEntityRenderer<BreadRackBlockEnti
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(location));
 
         float progress = rack.getProgress(pPartialTick);
+
+        float pushProgress = Math.min(progress / 0.2f, 1f);
+        float pushOut = pushProgress / 16f;
+
+        float slideProgress = Math.max(0f, (progress - 0.2f) / 0.8f);
+
         Direction direction = rack.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
         float doorX = getLeftByBlock(rack.getLevel(), rack.getBlockPos(), direction.getOpposite()).isAir() ? -12F : 12F;
-        this.model.getAll().x = -progress * doorX;
+
+        poseStack.translate(0,0,-pushOut);
+        this.model.getAll().x = -slideProgress * doorX;
 
         this.model.renderToBuffer(poseStack, vertexConsumer, i, i1, 1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();

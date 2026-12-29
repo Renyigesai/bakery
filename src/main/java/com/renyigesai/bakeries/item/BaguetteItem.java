@@ -42,7 +42,7 @@ public class BaguetteItem extends RepeatEatItem {
 
     @Override
     public boolean hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
-        if (BakeriesMod.isAprilFoolsDay()){
+        if (BakeriesMod.aprilFoolsDay){
             if (sourceentity.level() instanceof ServerLevel serverLevel){
                 serverLevel.playSound(null,sourceentity.getX(),sourceentity.getY(),sourceentity.getZ(), BakeriesSounds.STEEL_PIPE.get(), SoundSource.PLAYERS,1,1);
             }
@@ -68,9 +68,15 @@ public class BaguetteItem extends RepeatEatItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
+    public void appendAdditionalTooltip(ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
         tooltip.add(Component.translatable("item.bakeries.tips.baguette").withStyle(ChatFormatting.BLUE));
-        super.appendHoverText(stack, level, tooltip, isAdvanced);
+        super.appendAdditionalTooltip(stack, level, tooltip, isAdvanced);
     }
+
+//    @Override
+//    public void appendHoverText(ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
+//        tooltip.add(Component.translatable("item.bakeries.tips.baguette").withStyle(ChatFormatting.BLUE));
+//        super.appendHoverText(stack, level, tooltip, isAdvanced);
+//    }
 
 }

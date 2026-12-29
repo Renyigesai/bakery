@@ -1,5 +1,6 @@
 package com.renyigesai.bakeries.init;
 
+import com.renyigesai.bakeries.client.particle.PowderParticle;
 import com.renyigesai.bakeries.client.particle.TomatoSauceParticle;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
@@ -11,5 +12,6 @@ public class BakeriesParticles {
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(BakeriesParticleTypes.TOMATO_SAUCE.get(), TomatoSauceParticle::provider);
+        event.registerSpriteSet(BakeriesParticleTypes.POWDER.get(), PowderParticle.Provider::new);
     }
 }

@@ -32,6 +32,7 @@
   "block.bakeries.yeast_tank": "Yeast Tank",
   "block.bakeries.cheese_tank": "Cheese Tank",
   "block.bakeries.milk_tank": "Milk Tank",
+  "block.bakeries.powder_tank": "Powder Tank",
   "block.bakeries.wood_counter": "Wood Counter",
   "block.bakeries.fermentation_box": "Fermentation Box",
   "item.bakeries.flour": "Flour",
@@ -279,7 +280,7 @@
   "guide.bakeries.entries.yeast_making.descr": "To make bread, you first need to make dough, and to make dough you of course need $(gold)yeast/$, you first need a fermenter,Put in $(gold)3 parts $(l:food_ingredient/flour)whole wheat flour/$$(gold) and 1 part water/$, and let it rise, then you can remove the fresh yeast in a mason jar.",
   "guide.bakeries.entries.baked_bread": "Baked Bread",
   "guide.bakeries.descr.baked_bread": "Do you have an oven?  With the oven you can bake the bread, the bottom of the bread object shows the oven temperature required for the bread, adjust the oven temperature to the right temperature, put the bread in the bread, wait for the delicious bread.",
-  "guide.bakeries.entries.prepare_the_dough":"Prepare The Dough",
+  "guide.bakeries.entries.prepare_the_dough": "Prepare The Dough",
   "guide.bakeries.descr.prepare_the_dough": "With $(l:yeast_making)yeast/$, you are ready to start making the dough, of course, you need a $(l:baking_utensil/blander)mixer/$ to make the dough.",
   "guide.bakeries.entries.create_bread_dough": "Create Bread Dough",
   "guide.bakeries.descr.create_bread_dough": "Put the kneaded dough into the $(gold)dough synthesis table/$ again, you can view the dough can be made bread embryo, left click to select to synthesize.",
@@ -289,7 +290,7 @@
   "guide.bakeries.descr.milk_3": "Shake twice",
   "guide.bakeries.entries.flour": "Flour",
   "guide.bakeries.descr.flour": "Use a $(l:baking_utensil/flour_sieve)flour sieve/$ to sift the whole wheat flour into flour.",
-  "guide.bakeries.categories.perfect_temperature":"§6Perfect Temperature",
+  "guide.bakeries.categories.perfect_temperature": "§6Perfect Temperature",
   "guide.bakeries.descr.perfect_temperature": "Food with a Perfect Temperature entry can be eaten even when you are not hungry",
   "guide.bakeries.entries.salt": "Campfire and Salt Water",
   "guide.bakeries.entries.salt_2": "Raw Salt Block",
@@ -377,6 +378,8 @@
   "advancements.bakeries.get_butter_latter.descr": "get Butter Latte.",
   "advancements.bakeries.hello_world.title": "HELLO WORLD",
   "advancements.bakeries.hello_world.descr": "Input \"HELLO WORLD\" into the Luminous Light Sign (hidden advancement)",
+  "advancements.bakeries.get_long_egg_tart.title": "Buy three, get one free",
+  "advancements.bakeries.get_long_egg_tart.descr": "get Long Egg Tart.",
   "guide.bakeries.descr.moka_pot": "You can use a mocha pot to brew coffee.",
   "guide.bakeries.descr.moka_pot_2": "Place the mocha pot above the $(l:baking_utensil/heat_source)Heat source/$, right-click to add the coffee powder, and the coffee will be cooked in a short while.",
   "guide.bakeries.entries.moka_pot": "Brew coffee in a mocha pot",
@@ -502,5 +505,6 @@
   "block.bakeries.taro_salt_yolk_bread": "Taro Salt Yolk Bread",
   "block.bakeries.tomato_cheese_croissant_sandwich": "Tomato Cheese Croissant Sandwich",
   "block.bakeries.whole_wheat_bagel": "Whole Wheat Bagel",
-  "block.bakeries.yuntui_mooncake": "Yuntui Mooncake"
+  "block.bakeries.yuntui_mooncake": "Yuntui Mooncake",
+  "gui.bakeries.powder_note.tip": "Click a tank to play, right-click or ESC to close"
 }

@@ -98,5 +98,4 @@ public class MenuBlock extends BaseEntityBlock {
     public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
         return new MenuBlockEntity(pPos,pState);
     }
-    //bypasses_invulnerability
 }

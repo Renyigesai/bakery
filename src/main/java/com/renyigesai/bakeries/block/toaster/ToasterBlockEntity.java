@@ -74,8 +74,7 @@ public class ToasterBlockEntity extends BlockEntity {
             if (stack.isEmpty()){
                 item.setCount(1);
                 this.items.setStackInSlot(i,item);
-                // 保证烘焙耗时至少为 1 刻，避免高倍速下出现 0 刻时长
-                this.cookingTime[i] = Math.max(1, (int) (time / BakeriesConfig.toasterDoubleSpeed));
+                this.cookingTime[i] = (int) (time / BakeriesConfig.toasterDoubleSpeed);
                 this.cookingProgress[i] = 0;
                 updateBlock();
                 return true;

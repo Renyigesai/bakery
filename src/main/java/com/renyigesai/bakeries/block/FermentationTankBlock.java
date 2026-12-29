@@ -44,7 +44,7 @@ public class FermentationTankBlock extends TankBlock {
         ItemStack handStack = pPlayer.getItemInHand(pHand);
         int flour = pState.getValue(FLOUR);
         if (flour < 3 && handStack.is(BakeriesItems.WHOLE_WHEAT_FLOUR.get())){
-                return fillFlour(pLevel, pPos, pState, pPlayer, pHand);
+            return fillFlour(pLevel, pPos, pState, pPlayer, pHand);
         }else if ((PotionUtils.getPotion(handStack) == Potions.WATER && !pState.getValue(WATER))){
             return fillWater(pLevel, pPos, pState, pPlayer, pHand);
         }

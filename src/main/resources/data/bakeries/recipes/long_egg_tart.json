@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aaa"
+  ],
+  "key": {
+    "a": {
+      "tag": "bakeries:egg_tart"
+    }
+  },
+  "result": {
+    "item": "bakeries:long_egg_tart",
+    "count": 1
+  }
+}

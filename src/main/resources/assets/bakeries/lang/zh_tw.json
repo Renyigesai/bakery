@@ -32,6 +32,7 @@
   "block.bakeries.yeast_tank": "滿裝酵母罐",
   "block.bakeries.cheese_tank": "滿裝乾酪罐",
   "block.bakeries.milk_tank": "滿裝奶罐",
+  "block.bakeries.powder_tank": "粉罐",
   "block.bakeries.wood_counter": "木製櫃臺",
   "item.bakeries.flour": "麵粉",
   "item.bakeries.whole_wheat_flour": "全麥麵粉",
@@ -245,8 +246,8 @@
   "guide.bakeries.entries.yeast_making": "酵母製造",
   "guide.bakeries.entries.yeast_making.descr": "要製作麵包，首先需要準備麵團，要製作麵團你當然需要$(gold)酵母/$，你首先需要準備一個發酵罐，往裡面投入$(gold)三份$(l:food_ingredient/flour)全麥麵粉/$$(gold)和一瓶水/$，然後静待發酵完成後，你就可以用玻璃瓶取出鲜酵母啦。",
   "guide.bakeries.entries.baked_bread": "烤麵包",
-  "guide.bakeries.descr.baked_bread":"你有烤箱了嗎？有了烤箱你就可以烤麵包了，麵包胚物品的下方顯示了此麵包需要的烘烤溫度，調整烤箱溫度到合適的溫度後放入麵包胚，等待美味的麵包出爐吧。",
-  "guide.bakeries.entries.prepare_the_dough":"準備麵團",
+  "guide.bakeries.descr.baked_bread": "你有烤箱了嗎？有了烤箱你就可以烤麵包了，麵包胚物品的下方顯示了此麵包需要的烘烤溫度，調整烤箱溫度到合適的溫度後放入麵包胚，等待美味的麵包出爐吧。",
+  "guide.bakeries.entries.prepare_the_dough": "準備麵團",
   "guide.bakeries.descr.prepare_the_dough": "有了$(l:yeast_making)酵母/$，你就可以開始製作麵團了，當然，你需要一臺$(l:baking_utensil/blander)攪拌機/$來製作麵團。",
   "guide.bakeries.entries.create_bread_dough": "製作麵包胚",
   "guide.bakeries.descr.create_bread_dough": "將揉好的麵團再次放入在$(gold)麵胚合成檯/$，可以查看此麵團可製作的麵包胚，左鍵選擇以合成。",
@@ -256,7 +257,7 @@
   "guide.bakeries.descr.milk_3": "搖晃两次",
   "guide.bakeries.entries.flour": "麵粉",
   "guide.bakeries.descr.flour": "使用$(l:baking_utensil/flour_sieve)麵粉篩子/$將全麥麵粉過篩為麵粉。",
-  "guide.bakeries.categories.perfect_temperature":"§6完美火候",
+  "guide.bakeries.categories.perfect_temperature": "§6完美火候",
   "guide.bakeries.descr.perfect_temperature": "擁有完美火候詞條的烘焙食物，在玩家飢餓值滿時也能食用",
   "guide.bakeries.entries.salt": "營火燒鹽水",
   "guide.bakeries.entries.salt_2": "粗鹽塊",
@@ -382,5 +383,6 @@
   "gui.bakeries.rolling": "§o滾動調整",
   "key.bakeries.bakeries": "烘焙坊",
   "key.bakeries.auxiliary": "輔助按鍵",
-  "rarity.advanced.name": "加強"
+  "rarity.advanced.name": "加強",
+  "gui.bakeries.powder_note.tip": "點擊罐子演奏，右鍵或 ESC 退出"
 }

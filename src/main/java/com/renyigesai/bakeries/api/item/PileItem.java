@@ -187,8 +187,7 @@ public class PileItem extends ItemNameBlockItem {
 
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
+    public void appendBaseTooltip(ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced){
         if (customField){
             getCustomField(stack, level, tooltip, isAdvanced);
         }
@@ -198,6 +197,26 @@ public class PileItem extends ItemNameBlockItem {
         if (effectTooltip) {
             TextUtils.addFoodEffectTooltip(stack, tooltip, 1.0F);
         }
+    }
+
+    public void appendAdditionalTooltip(ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
+
+    }
+
+
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
+        appendBaseTooltip(stack, level, tooltip, isAdvanced);
+        appendAdditionalTooltip(stack, level, tooltip, isAdvanced);
+//        if (customField){
+//            getCustomField(stack, level, tooltip, isAdvanced);
+//        }
+//        if (stack.getOrCreateTag().getBoolean("perfect")) {
+//            tooltip.add(Component.translatable("item.bakeries.tips.perfect_temperature").withStyle(ChatFormatting.GOLD));
+//        }
+//        if (effectTooltip) {
+//            TextUtils.addFoodEffectTooltip(stack, tooltip, 1.0F);
+//        }
     }
 
     public static class PileProperties{

@@ -40,7 +40,7 @@ public class BreadRackBlockEntity extends BlockEntity {
 
     public void drops(BreadRackBlockEntity blockEntity) {
         SimpleContainer inventory = new SimpleContainer(blockEntity.items.getSlots());
-        for (int i = 0; i < blockEntity.items.getSlots()-1; i++) {
+        for (int i = 0; i < blockEntity.items.getSlots(); i++) {
             ItemStack stackInSlot = blockEntity.items.getStackInSlot(i);
             if (!stackInSlot.isEmpty()){
                 inventory.setItem(i, blockEntity.items.getStackInSlot(i));
@@ -177,7 +177,7 @@ public class BreadRackBlockEntity extends BlockEntity {
         blockEntity.progressOld = blockEntity.progress;
         switch (blockEntity.state) {
             case OPEN_PROCESS:
-                blockEntity.progress += 0.25F;
+                blockEntity.progress += 0.1F;
                 if (blockEntity.progress >= 1.0F) {
                     blockEntity.progress = 1.0F;
                     blockEntity.state = State.OPEN;
@@ -187,7 +187,7 @@ public class BreadRackBlockEntity extends BlockEntity {
                 blockEntity.progress = 1.0F;
                 break;
             case CLOSE_PROCESS:
-                blockEntity.progress -= 0.25F;
+                blockEntity.progress -= 0.1F;
                 if (blockEntity.progress <= 0F) {
                     blockEntity.progress = 0F;
                     blockEntity.state = State.CLOSE;

@@ -1,9 +1,13 @@
 package com.renyigesai.bakeries.block.sofa;
 
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -86,4 +90,21 @@ public class SofaEntity extends Entity implements IEntityAdditionalSpawnData {
 
     @Override
     public void readSpawnData(FriendlyByteBuf additionalData) {}
+
+    public static class SofaEntityRender extends EntityRenderer<SofaEntity> {
+
+        public SofaEntityRender(EntityRendererProvider.Context context) {
+            super(context);
+        }
+
+        @Override
+        public boolean shouldRender(SofaEntity p_225626_1_, Frustum p_225626_2_, double p_225626_3_, double p_225626_5_, double p_225626_7_) {
+            return false;
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(SofaEntity p_110775_1_) {
+            return null;
+        }
+    }
 }

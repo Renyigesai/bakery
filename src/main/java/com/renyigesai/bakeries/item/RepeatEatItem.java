@@ -26,7 +26,6 @@ import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Iterator;
 import java.util.List;
 
 public abstract class RepeatEatItem extends PileItem {
@@ -68,13 +67,13 @@ public abstract class RepeatEatItem extends PileItem {
 
     public ItemStack onConsume(Level level,LivingEntity living,ItemStack stack){
         eat(level, stack,living);
-        try {
-            if (stack.getFoodProperties(living) != null){
-                addAllEffect(stack.getFoodProperties(living),living,level);
-            }
-        }catch (NullPointerException exception){
-            BakeriesMod.LOGGER.error(String.valueOf(exception));
-        }
+//        try {
+//            if (stack.getFoodProperties(living) != null){
+//                addAllEffect(stack.getFoodProperties(living),living,level);
+//            }
+//        }catch (NullPointerException exception){
+//            BakeriesMod.LOGGER.error(String.valueOf(exception));
+//        }
         return consume(stack,living);
     }
 
@@ -141,9 +140,13 @@ public abstract class RepeatEatItem extends PileItem {
             }
         }
         FoodProperties foodProperties = pFood.getFoodProperties(living);
-        if (foodProperties != null){
-            ForgeEventFactory.onItemUseFinish(living, pFood.copy(), 0, ItemStack.EMPTY);
-            addAllEffect(foodProperties,living,pLevel);
+        try {
+            if (foodProperties != null){
+                ForgeEventFactory.onItemUseFinish(living, pFood.copy(), 0, ItemStack.EMPTY);
+                addAllEffect(foodProperties,living,pLevel);
+            }
+        }catch (Exception exception){
+            BakeriesMod.LOGGER.error(String.valueOf(exception));
         }
         repeatEat(pLevel,pFood,living);
         pLevel.playSound((Player)null, living.getX(), living.getY(), living.getZ(), SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.5F, pLevel.random.nextFloat() * 0.1F + 0.9F);
@@ -159,8 +162,7 @@ public abstract class RepeatEatItem extends PileItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, level, tooltip, isAdvanced);
+    public void appendAdditionalTooltip(ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
         String translatable = canDrink() ? "item.bakeries.tips.repeat_eat_item.drink" : "item.bakeries.tips.repeat_eat_item";
         if (stack.getOrCreateTag().contains("EatCountMax")){
             int eatCount = stack.getOrCreateTag().getInt("EatCount");
@@ -170,6 +172,19 @@ public abstract class RepeatEatItem extends PileItem {
             tooltip.add(Component.translatable(translatable).append(String.valueOf(this.eatCountMax)).append(" / ").append(String.valueOf(this.eatCountMax)));
         }
     }
+
+    //    @Override
+//    public void appendHoverText(ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
+//        super.appendHoverText(stack, level, tooltip, isAdvanced);
+//        String translatable = canDrink() ? "item.bakeries.tips.repeat_eat_item.drink" : "item.bakeries.tips.repeat_eat_item";
+//        if (stack.getOrCreateTag().contains("EatCountMax")){
+//            int eatCount = stack.getOrCreateTag().getInt("EatCount");
+//            int eatCountMax = stack.getOrCreateTag().getInt("EatCountMax");
+//            tooltip.add(Component.translatable(translatable).append(String.valueOf(eatCount)).append(" / ").append(String.valueOf(eatCountMax)));
+//        }else {
+//            tooltip.add(Component.translatable(translatable).append(String.valueOf(this.eatCountMax)).append(" / ").append(String.valueOf(this.eatCountMax)));
+//        }
+//    }
 
     @Deprecated
     public ItemStack residue(ItemStack stack){
