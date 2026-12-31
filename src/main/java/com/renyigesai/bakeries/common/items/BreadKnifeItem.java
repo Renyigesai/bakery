@@ -97,7 +97,7 @@ public class BreadKnifeItem extends DiggerItem {
         if (optional.isPresent()){
             hand.hurtAndBreak(1,pPlayer,LivingEntity.getSlotForHand(pPlayer.getUsedItemHand()));
             optional.get().value().getAllResults().forEach(item -> {
-                ItemUtils.spawnItemEntity(pLevel, item, x,y,z, new Vec3(0.0,0.0,0.0));
+                ItemUtils.spawnItemEntity(pLevel, item.copy(), x,y,z, new Vec3(0.0,0.0,0.0));
                 pLevel.addParticle(new ItemParticleOption(ParticleTypes.ITEM,item),x,y+0.5,z,((double)pLevel.random.nextFloat() - 0.5D) * 0.08D, ((double)pLevel.random.nextFloat() - 0.5D) * 0.08D, ((double)pLevel.random.nextFloat() - 0.5D) * 0.08D);
             });
             pLevel.playSound(null,new BlockPos((int) x,(int)y,(int)z), SoundEvents.WOOL_BREAK, SoundSource.BLOCKS);
