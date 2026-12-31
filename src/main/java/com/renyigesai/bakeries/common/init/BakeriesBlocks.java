@@ -39,8 +39,20 @@ import com.renyigesai.bakeries.common.blocks.mooncake.MooncakeBlockEntity;
 import com.renyigesai.bakeries.common.blocks.mould_cake.MouldCakeBlock;
 import com.renyigesai.bakeries.common.blocks.mould_cake.MouldCakeBlockEntity;
 import com.renyigesai.bakeries.common.blocks.oven.OvenBlock;
+import com.renyigesai.bakeries.common.blocks.light_box.LightBoxBlock;
+import com.renyigesai.bakeries.common.blocks.light_box.LightBoxBlockEntity;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlock;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlockEntity;
 import com.renyigesai.bakeries.common.blocks.oven.OvenBlockEntity;
+import com.renyigesai.bakeries.common.blocks.pizza.CustomPizzaBlock;
+import com.renyigesai.bakeries.common.blocks.pizza.CustomPizzaBlockEntity;
+import com.renyigesai.bakeries.common.blocks.pizza.PizzaBlock;
+import com.renyigesai.bakeries.common.blocks.pizza.PizzaFlatbreadBlock;
+import com.renyigesai.bakeries.common.blocks.pizza.PizzaFlatbreadBlockEntity;
+import com.renyigesai.bakeries.common.blocks.pizza.RawPizzaBlock;
 import com.renyigesai.bakeries.common.blocks.sofa.SofaBlock;
+import com.renyigesai.bakeries.common.blocks.stone_kiln.StoneKilnBlock;
+import com.renyigesai.bakeries.common.blocks.stone_kiln.StoneKilnBlockEntity;
 import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlock;
 import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlockEntity;
 import com.renyigesai.bakeries.common.utils.ItemUtils;
@@ -116,6 +128,7 @@ public class BakeriesBlocks {
 
     /**蛋挞*/
     public static final DeferredBlock<Block> EGG_TART;
+    public static final DeferredBlock<Block> LONG_EGG_TART;
     /**芋泥咸蛋黄面包*/
     public static final DeferredBlock<Block> TARO_SALT_YOLK_BREAD;
     /**纸杯蛋糕*/
@@ -162,6 +175,14 @@ public class BakeriesBlocks {
 
     /**发酵罐*/
     public static final DeferredBlock<Block> FERMENTATION_TANK;
+    /**粉末罐*/
+    public static final DeferredBlock<Block> POWDER_TANK;
+
+    /**盒装鸡蛋*/
+    public static final DeferredBlock<Block> BOXED_EGG;
+
+    /**灯箱*/
+    public static final DeferredBlock<Block> LIGHT_BOX;
     public static final DeferredBlock<Block> YEAST_TANK;
     public static final DeferredBlock<Block> MILk_TANK;
     public static final DeferredBlock<Block> CHEESE_TANK;
@@ -244,6 +265,22 @@ public class BakeriesBlocks {
     public static final DeferredBlock<Block> RICE_BREAD;
     public static final DeferredBlock<Block> SALMON_SANDWICH;
 
+    /**石窑炉*/
+    public static final DeferredBlock<Block> STONE_KILN;
+    /**披萨*/
+    public static final DeferredBlock<Block> PIZZA_FLATBREAD;
+    public static final DeferredBlock<Block> RAW_PIZZA;
+    public static final DeferredBlock<Block> CUSTOM_PIZZA;
+    public static final DeferredBlock<Block> PIZZA;
+    public static final DeferredBlock<Block> SAUSAGE_PIZZA;
+    public static final DeferredBlock<Block> MEAT_PASTE_PIZZA;
+    /**装饰*/
+    public static final DeferredBlock<Block> CHANDELIER;
+    public static final DeferredBlock<Block> TRAY_YUNTUI_MOONCAKE;
+    public static final DeferredBlock<Block> GLASS_CABINET_DOOR_TWO;
+    public static final DeferredBlock<Block> CREAM_PUMPKIN_PIE;
+    public static final DeferredBlock<Block> GARLIC_FLAVORED_BAGUETTE;
+
     static {
         /*面包方块*/
         BAGEL = REGISTER.register("bagel", com.renyigesai.bakeries.common.blocks.BreadBlock::new);
@@ -274,6 +311,7 @@ public class BakeriesBlocks {
         MOULD_CHEESE_COCOA_TOAST = REGISTER.register("mould_cheese_cocoa_toast", () ->
                 new MouldToastBlock(BlockBehaviour.Properties.of().sound(SoundType.METAL).strength(0.5F,0.5F),BakeriesItems.CHEESE_COCOA_TOAST));
         EGG_TART = register("egg_tart",BreadBlock::new);
+        LONG_EGG_TART = register("long_egg_tart",BreadBlock::new);
         TARO_SALT_YOLK_BREAD = register("taro_salt_yolk_bread",BreadBlock::new);
         CUP_CAKE = register("cup_cake",BreadBlock::new);
         DONGPO_PORK_HAMBURG = register("dongpo_pork_hamburg",BreadBlock::new);
@@ -354,9 +392,13 @@ public class BakeriesBlocks {
         DEEPSLATE_SALT_ORE = REGISTER.register("deepslate_salt_ore", () ->
                 new Block(BlockBehaviour.Properties.ofFullCopy(SALT_ORE.get()).mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE)));
 
-        /*发酵罐*/
-        FERMENTATION_TANK = REGISTER.register("fermentation_tank",()->
-                new FermentationTankBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).randomTicks()));
+        /*发酵罐（粉末罐）*/
+        FERMENTATION_TANK = REGISTER.register("fermentation_tank", () ->
+                new PowderTankBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).noOcclusion()));
+        POWDER_TANK = FERMENTATION_TANK;
+
+        BOXED_EGG = register("boxed_egg", BoxedEggsBlock::new);
+        LIGHT_BOX = REGISTER.register("light_box", () -> new LightBoxBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)));
         YEAST_TANK = REGISTER.register("yeast_tank",()->
                 new YeastTankBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)));
         MILk_TANK = REGISTER.register("milk_tank",()->
@@ -365,8 +407,8 @@ public class BakeriesBlocks {
                 new CheeseTankBkock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)));
 
         /*面粉袋*/
-        WHOLE_WHEAT_FLOUR_BAG = REGISTER.register("whole_wheat_flour_bag",()-> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)));
-        FLOUR_BAG = REGISTER.register("flour_bag",()-> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)));
+        WHOLE_WHEAT_FLOUR_BAG = REGISTER.register("whole_wheat_flour_bag",()-> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)));
+        FLOUR_BAG = REGISTER.register("flour_bag",()-> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)));
         MENU = REGISTER.register("menu",()-> new MenuBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
 
         BREAD_RACK = REGISTER.register("bread_rack",()-> new BreadRackBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
@@ -415,6 +457,22 @@ public class BakeriesBlocks {
         /**联动方块*/
         RICE_BREAD = register("rice_bread", BreadBlock::new);
         SALMON_SANDWICH = register("salmon_sandwich", BreadBlock::new);
+
+        /*石窑炉*/
+        STONE_KILN = REGISTER.register("stone_kiln", () -> new StoneKilnBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BRICKS).lightLevel(litBlockEmission(15))));
+        /*披萨*/
+        PIZZA_FLATBREAD = REGISTER.register("pizza_flatbread", () -> new PizzaFlatbreadBlock());
+        RAW_PIZZA = REGISTER.register("raw_pizza", () -> new RawPizzaBlock(BakeriesItems.RAW_PIZZA));
+        CUSTOM_PIZZA = REGISTER.register("custom_pizza", () -> new CustomPizzaBlock());
+        PIZZA = register("pizza", () -> new PizzaBlock(2, 0.1F));
+        SAUSAGE_PIZZA = register("sausage_pizza", () -> new PizzaBlock(2, 0.1F));
+        MEAT_PASTE_PIZZA = register("meat_paste_pizza", () -> new PizzaBlock(2, 0.1F));
+        /*装饰*/
+        CHANDELIER = REGISTER.register("chandelier", () -> new LanternBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN)));
+        TRAY_YUNTUI_MOONCAKE = REGISTER.register("tray_yuntui_mooncake", () -> new TraySconeBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
+        GLASS_CABINET_DOOR_TWO = REGISTER.register("glass_cabinet_door_two", () -> new GlassCabinetDoorTwoBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).requiresCorrectToolForDrops()));
+        CREAM_PUMPKIN_PIE = REGISTER.register("cream_pumpkin_pie", () -> new CreamPumpkinPieBlock());
+        GARLIC_FLAVORED_BAGUETTE = register("garlic_flavored_baguette", BreadBlock::new);
     }
 
 
@@ -454,5 +512,10 @@ public class BakeriesBlocks {
         public static final Supplier<BlockEntityType<MouldCakeBlockEntity>> MOULD_CAKE_ENTITY = REGISTER.register("mould_cake", () -> BlockEntityType.Builder.of(MouldCakeBlockEntity::new, MOULD_CAKE.get()).build(null));;
         public static final Supplier<BlockEntityType<MagneticPlateBlockEntity>> MAGNETIC_PLATE_ENTITY = REGISTER.register("magnetic_plate", () -> BlockEntityType.Builder.of(MagneticPlateBlockEntity::new, MAGNETIC_PLATE.get()).build(null));;
         public static final Supplier<BlockEntityType<MooncakeBlockEntity>> MOONCAKE_ENTITY = REGISTER.register("mooncake",()-> BlockEntityType.Builder.of(MooncakeBlockEntity::new, MOONCAKE.get()).build(null));
+        public static final Supplier<BlockEntityType<StoneKilnBlockEntity>> STONE_KILN_ENTITY = REGISTER.register("stone_kiln", () -> BlockEntityType.Builder.of(StoneKilnBlockEntity::new, STONE_KILN.get()).build(null));
+        public static final Supplier<BlockEntityType<PizzaFlatbreadBlockEntity>> PIZZA_FLATBREAD_ENTITY = REGISTER.register("pizza_flatbread", () -> BlockEntityType.Builder.of(PizzaFlatbreadBlockEntity::new, PIZZA_FLATBREAD.get()).build(null));
+        public static final Supplier<BlockEntityType<PowderTankBlockEntity>> POWDER_TANK_ENTITY = REGISTER.register("fermentation_tank", () -> BlockEntityType.Builder.of(PowderTankBlockEntity::new, POWDER_TANK.get()).build(null));
+        public static final Supplier<BlockEntityType<LightBoxBlockEntity>> LIGHT_BOX_ENTITY = REGISTER.register("light_box", () -> BlockEntityType.Builder.of(LightBoxBlockEntity::new, LIGHT_BOX.get()).build(null));
+        public static final Supplier<BlockEntityType<CustomPizzaBlockEntity>> CUSTOM_PIZZA_ENTITY = REGISTER.register("custom_pizza", () -> BlockEntityType.Builder.of(CustomPizzaBlockEntity::new, CUSTOM_PIZZA.get()).build(null));
     }
 }

@@ -8,19 +8,10 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "item": "bakeries:flour"
-    },
-    {
-      "item": "bakeries:flour"
-    },
-    {
-      "item": "bakeries:flour"
+      "tag": "c:flours"
     },
     {
       "item": "minecraft:sugar"
-    },
-    {
-      "tag": "c:butter"
     },
     {
       "tag": "c:butter"

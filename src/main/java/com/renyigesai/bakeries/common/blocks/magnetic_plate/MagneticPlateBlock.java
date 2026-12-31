@@ -114,8 +114,8 @@ public class MagneticPlateBlock extends HorizontalDirectionalBlock implements En
                 } else {
                     mp.setXyo0(uv);
                 }
-                mp.getItems().setStackInSlot(i, itemInHand.copy());
-                itemInHand.shrink(1);
+                mp.getItems().setStackInSlot(i, itemInHand.copyWithCount(1));
+                ItemUtils.shrink(itemInHand, 1, pPlayer);
                 mp.update();
                 pLevel.playSound(null,pPos, SoundEvents.METAL_PLACE, SoundSource.BLOCKS);
                 return ItemInteractionResult.SUCCESS;

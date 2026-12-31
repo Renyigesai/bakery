@@ -6,10 +6,13 @@ import com.mojang.math.Axis;
 import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.common.blocks.oven.OvenBlock;
 import com.renyigesai.bakeries.common.blocks.oven.OvenBlockEntity;
+import com.renyigesai.bakeries.common.client.decorate.BakeriesDecorates;
+import com.renyigesai.bakeries.common.client.decorate.IDecorate;
 import com.renyigesai.bakeries.common.client.model.OvenModel;
 import com.renyigesai.bakeries.common.tag.CommonTags;
 import com.renyigesai.bakeries.common.utils.measurer.ClientUtilsMeasurer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -25,6 +28,7 @@ import net.minecraft.world.phys.Vec2;
 import org.jetbrains.annotations.NotNull;
 
 public class OvenRender implements IBBlockEntityRenderer<OvenBlockEntity> {
+    private final BlockEntityRendererProvider.Context context;
     private final OvenModel<?> model;
     private final OvenModel<?> glow;
     public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("bakeries","textures/entity/oven/oven.png");
@@ -40,15 +44,16 @@ public class OvenRender implements IBBlockEntityRenderer<OvenBlockEntity> {
     };
 
     public static final float[] YS = new float[]{
-            0.005f,
-            -0.005f,
-            0.005f,
-            -0.005f,
-            0.005f,
-            -0.005f,
+            0.0005f,
+            -0.0005f,
+            0.0005f,
+            -0.0005f,
+            0.0005f,
+            -0.0005f,
     };
 
     public OvenRender(BlockEntityRendererProvider.Context pContext) {
+        this.context = pContext;
         this.model = new OvenModel<>(pContext.bakeLayer(OvenModel.OVEN));
         this.glow = model;
     }
@@ -82,14 +87,19 @@ public class OvenRender implements IBBlockEntityRenderer<OvenBlockEntity> {
         Level level = oven.getLevel();
         if (level != null){
             if (BakeriesMod.utilsMeasurer instanceof ClientUtilsMeasurer measurer){
+
                 if (measurer.isItem3D(stack)){
                     BlockState state = ((BlockItem) stack.getItem()).getBlock().defaultBlockState();
                     BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
                     Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.FIXED, false, poseStack, pBuffer, LevelRenderer.getLightColor(oven.getLevel(), oven.getBlockPos()), pPackedOverlay, model);
                 }else {
+                    BakedModel itemModel = Minecraft.getInstance().getItemRenderer().getModel(stack,level,null,0);
                     poseStack.pushPose();
-                    poseStack.translate(0f,-0.25,0f);
-                    poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+                    if (!itemModel.isGui3d()){
+                        poseStack.translate(0f,-0.25,0f);
+                        poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+                        poseStack.mulPose(Axis.YP.rotationDegrees(180));
+                    }
                     Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, LevelRenderer.getLightColor(oven.getLevel(), oven.getBlockPos()), pPackedOverlay, poseStack, pBuffer, oven.getLevel(), (int) (posLong + 1));
                     poseStack.popPose();
                 }
@@ -98,12 +108,26 @@ public class OvenRender implements IBBlockEntityRenderer<OvenBlockEntity> {
     }
 
     private void renderBlock(OvenBlockEntity oven, float pPartialTick, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int i1){
+        IDecorate decorate = null;
+        String decorateName = oven.getDecorateName();
+        if (decorateName != null && !decorateName.isEmpty()) {
+            decorate = BakeriesDecorates.getByName(decorateName);
+        }
         poseStack.pushPose();
         poseStack.translate(0, 1.5F, 0);
         poseStack.mulPose(Axis.XP.rotationDegrees(180F));
         poseStack.scale(0.9995F, 0.9995F, 0.9995F);
         boolean lit = oven.getBlockState().getValue(OvenBlock.LIT);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(lit ? TEXTURE_LIT : TEXTURE));
+        VertexConsumer vertexConsumer;
+        if (decorate != null){
+            vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(decorate.getTexture()));
+            EntityModel<?> extraLayerModel = decorate.getExtraLayerModel(context);
+            if (extraLayerModel != null){
+                extraLayerModel.renderToBuffer(poseStack, vertexConsumer, i, i1);
+            }
+        }else {
+            vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(lit ? TEXTURE_LIT : TEXTURE));
+        }
         this.model.getDoor().xRot = (float) Math.toRadians(oven.getProgress(pPartialTick) * 75);
         this.model.renderToBuffer(poseStack, vertexConsumer, i, i1);
         if (lit){

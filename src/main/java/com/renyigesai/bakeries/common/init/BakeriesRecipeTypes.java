@@ -51,6 +51,12 @@ public class BakeriesRecipeTypes {
             /*饮料*/
             SERIALIZERS.register(DrinkRecipe.ID, () -> DrinkRecipe.Serializer.INSTANCE);
             RECIPE_TYPE.register(DrinkRecipe.ID, () -> DrinkRecipe.Type.INSTANCE);
+            /*石窑炉*/
+            SERIALIZERS.register(StoneKilnRecipe.ID, () -> StoneKilnRecipe.Serializer.INSTANCE);
+            RECIPE_TYPE.register(StoneKilnRecipe.ID, () -> StoneKilnRecipe.Type.INSTANCE);
+            /*披萨*/
+            SERIALIZERS.register(PizzaRecipe.ID, () -> PizzaRecipe.Serializer.INSTANCE);
+            RECIPE_TYPE.register(PizzaRecipe.ID, () -> PizzaRecipe.Type.INSTANCE);
         });
     }
     public static void getRegister(IEventBus bus){
@@ -66,6 +72,7 @@ public class BakeriesRecipeTypes {
         public static final mezz.jei.api.recipe.RecipeType<RecipeHolder<FlourSieveRecipe>> FLOUR_SIEVE = mezz.jei.api.recipe.RecipeType.createFromVanilla(FlourSieveRecipe.Type.INSTANCE);
         public static final mezz.jei.api.recipe.RecipeType<RecipeHolder<DrinkRecipe>> DRINK = mezz.jei.api.recipe.RecipeType.createFromVanilla(DrinkRecipe.Type.INSTANCE);
         public static final mezz.jei.api.recipe.RecipeType<RecipeHolder<FermentationBoxRecipe>> FERMENTATION_BOX = mezz.jei.api.recipe.RecipeType.createFromVanilla(FERMENTATION_BOX_TYPE.get());
+        public static final mezz.jei.api.recipe.RecipeType<RecipeHolder<StoneKilnRecipe>> STONE_KILN = mezz.jei.api.recipe.RecipeType.createFromVanilla(StoneKilnRecipe.Type.INSTANCE);
 
         public static final mezz.jei.api.recipe.RecipeType<IListRecipe> DISENGAGE = mezz.jei.api.recipe.RecipeType.create(BakeriesMod.MODID, "disengage", IListRecipe.class);
     }

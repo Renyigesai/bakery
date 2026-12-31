@@ -140,7 +140,7 @@ public class DoughCraftingTableMenu extends AbstractContainerMenu {
 
     public void slotsChanged(Container inventory) {
         ItemStack itemstack = this.inputSlot.getItem();
-        if (!itemstack.is(this.input.getItem())) {
+        if (!ItemStack.isSameItemSameComponents(itemstack, this.input)) {
             this.input = itemstack.copy();
             this.setupRecipeList(inventory, itemstack);
         }

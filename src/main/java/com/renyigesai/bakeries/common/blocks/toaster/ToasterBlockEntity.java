@@ -50,7 +50,7 @@ public class ToasterBlockEntity extends BlockEntity {
                 // If a pipe inserted a raw item, initialize its cooking time dynamically
                 if (!stack.isEmpty() && cookingTime[slot] <= 0) {
                     getSmokerRecipe(stack).ifPresent(recipe -> {
-                        cookingTime[slot] = recipe.value().getCookingTime() / 3;
+                        cookingTime[slot] = Math.max(1, (int) (recipe.value().getCookingTime() / com.renyigesai.bakeries.BakeriesConfig.toasterDoubleSpeed));
                         cookingProgress[slot] = 0;
                     });
                 } else if (stack.isEmpty()) {
@@ -104,7 +104,7 @@ public class ToasterBlockEntity extends BlockEntity {
             if (stack.isEmpty()){
                 item.setCount(1);
                 this.items.setStackInSlot(i,item);
-                this.cookingTime[i] = (int) (time / 3/*BakeriesConfig.toasterDoubleSpeed*/);
+                this.cookingTime[i] = Math.max(1, (int) (time / com.renyigesai.bakeries.BakeriesConfig.toasterDoubleSpeed));
                 this.cookingProgress[i] = 0;
                 updateBlock();
                 break;

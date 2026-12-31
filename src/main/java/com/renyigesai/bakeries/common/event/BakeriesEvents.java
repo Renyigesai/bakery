@@ -3,15 +3,13 @@ package com.renyigesai.bakeries.common.event;
 import com.renyigesai.bakeries.BakeriesConfig;
 import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.api.block.IKnifeCutBlock;
-import com.renyigesai.bakeries.api.event.AnvilLandingEvent;
-import com.renyigesai.bakeries.api.event.CakeEffectRulesRegistrationEvent;
-import com.renyigesai.bakeries.api.event.PlayerLookBlockEvent;
-import com.renyigesai.bakeries.api.event.SnifferDropSeedEvent;
-import com.renyigesai.bakeries.api.items.PileItem;
+import com.renyigesai.bakeries.api.event.*;
 import com.renyigesai.bakeries.common.client.LookBlockEntityRegistries;
 import com.renyigesai.bakeries.common.init.BakeriesAttributes;
 import com.renyigesai.bakeries.common.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.init.BakeriesDataComponents;
 import com.renyigesai.bakeries.common.init.BakeriesItems;
+import com.renyigesai.bakeries.common.items.BaguetteItem;
 import com.renyigesai.bakeries.common.items.RepeatEatItem;
 import com.renyigesai.bakeries.common.utils.ItemUtils;
 import com.renyigesai.bakeries.common.utils.ModIsLoaded;
@@ -19,9 +17,12 @@ import com.renyigesai.bakeries.common.utils.WorldUtils;
 import com.renyigesai.bakeries.common.utils.measurer.CakeEffectRules;
 import com.renyigesai.bakeries.common.utils.measurer.CakePartMeasurer;
 import com.renyigesai.bakeries.integration.create.CreateCompat;
+import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -40,30 +41,33 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
+import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -75,6 +79,54 @@ public class BakeriesEvents {
     @SubscribeEvent
     public static void createDefaultAttributes(EntityAttributeModificationEvent event) {
         event.add(EntityType.PLAYER,BakeriesAttributes.DOWN);
+    }
+
+    @SubscribeEvent
+    public static void onUseCreeper(PlayerInteractEvent.EntityInteract event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
+        Player entity = event.getEntity();
+        Entity target = event.getTarget();
+        if (entity != null && entity.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof BaguetteItem && target instanceof Creeper creeper) {
+            Level level = entity.level();
+            if (!level.isClientSide()) {
+                double x = target.getX();
+                double y = target.getY();
+                double z = target.getZ();
+                ItemStack hand = entity.getItemInHand(InteractionHand.MAIN_HAND);
+                if (creeper.getRandom().nextInt(3) == 0) {
+                    target.spawnAtLocation(new ItemStack(BakeriesItems.MUSIC_DISC_BAKING_IN_PROGRESS.get()));
+                }
+                consumeBaguette(entity, hand);
+                if (level instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.BREAD)), x, y + target.getBbHeight() / 2.0, z, 6, 0.15D, 0.15D, 0.15D, 0.05D);
+                }
+                level.playSound(null, BlockPos.containing(x, y, z), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS);
+            }
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
+        }
+    }
+
+    private static void consumeBaguette(Player player, ItemStack hand) {
+        if (player.getAbilities().instabuild) {
+            return;
+        }
+        if (RepeatEatItem.isRepeatEat(hand)) {
+            int eatCount = hand.getOrDefault(BakeriesDataComponents.EAT_COUNT, -1);
+            if (eatCount - 1 <= 0) {
+                hand.shrink(1);
+            } else {
+                hand.set(BakeriesDataComponents.EAT_COUNT, eatCount - 1);
+            }
+        } else if (hand.isDamageableItem()) {
+            if (hand.getDamageValue() == hand.getMaxDamage() - 1) {
+                hand.shrink(1);
+            } else {
+                hand.hurtAndBreak(1, player, LivingEntity.getSlotForHand(InteractionHand.MAIN_HAND));
+            }
+        }
     }
 
     @SubscribeEvent
@@ -207,6 +259,28 @@ public class BakeriesEvents {
     }
 
     @SubscribeEvent
+    public static void onNewYearPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        boolean hasAdvancement = WorldUtils.isDoneAdvancement(player, player.level(), ResourceLocation.fromNamespaceAndPath("bakeries", "game/new_year"));
+        AdvancementHolder advancement = player.server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath("bakeries", "game/new_year"));
+        if (advancement == null) return;
+        Calendar calendar = Calendar.getInstance();
+        boolean newYear = (calendar.get(Calendar.MONTH) + 1 == 1 && calendar.get(Calendar.DATE) <= 3);
+        if (newYear) {
+            if (!hasAdvancement) {
+                player.getAdvancements().award(advancement, "new_year");
+                ItemUtils.givePlayerItem(player, new ItemStack(BakeriesItems.CHAR_SIU_PASTRY.get(), 6));
+                player.displayClientMessage(Component.translatable("tooltip.bakeries.new_year").withStyle(ChatFormatting.GOLD), false);
+            }
+        } else {
+            if (hasAdvancement) {
+                player.getAdvancements().revoke(advancement, "new_year");
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void addPackFinders(AddPackFindersEvent event) {
         event.addPackFinders(ResourceLocation.fromNamespaceAndPath("bakeries","resourcepacks/b_2d_icon"),PackType.CLIENT_RESOURCES,Component.translatable("pack.bakeries.2d_icon"),PackSource.DEFAULT,false,Pack.Position.TOP);
         event.addPackFinders(ResourceLocation.fromNamespaceAndPath("bakeries","resourcepacks/b_gui"),PackType.CLIENT_RESOURCES,Component.translatable("pack.bakeries.gui"),PackSource.DEFAULT,false,Pack.Position.TOP);
@@ -226,12 +300,40 @@ public class BakeriesEvents {
     }
 
     @SubscribeEvent
+    public static void onMaceHurt(MaceHurtEvent event){
+        LivingEntity attacker = event.attacker;
+        Level level = attacker.level();
+        if (level instanceof ServerLevel serverLevel){
+            serverLevel.getEntitiesOfClass(ItemEntity.class,attacker.getBoundingBox().inflate(3.5)).forEach(item -> {
+                Item itemStack = maceCraftMap().get(item.getItem().getItem());
+                if (itemStack != null){
+                    double x = item.getX();
+                    double y = item.getY();
+                    double z = item.getZ();
+                    int count = item.getItem().getCount();
+                    item.remove(Entity.RemovalReason.DISCARDED);
+                    ItemUtils.spawnItemEntity(level, new ItemStack(itemStack,count),x,y,z, Vec3.ZERO);
+                }
+            });
+        }
+    }
+
+    private static Map<Item,Item> maceCraftMap(){
+        Map<Item,Item> items = new HashMap<>();
+        items.put(Items.WHEAT,BakeriesItems.WHOLE_WHEAT_FLOUR.get());
+        items.put(Items.COCOA_BEANS,BakeriesItems.COCOA_POWDER.get());
+        items.put(BakeriesItems.CROISSANT.get(),BakeriesItems.FLAT_CROISSANT.get());
+        return items;
+    }
+
+    @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         CakePartMeasurer.cakePartMeasurerBuilder();
         initCakeEffectRules();
     }
 
     private static void initCakeEffectRules(){
+        CakeEffectRules.clearRules();
         CakeEffectRulesRegistrationEvent event = new CakeEffectRulesRegistrationEvent();
         event.registerRule(CakeEffectRules::tooDisgusting);
         event.registerRule(CakeEffectRules::amplification);

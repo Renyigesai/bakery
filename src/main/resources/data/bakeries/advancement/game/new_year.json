@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "new_year": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

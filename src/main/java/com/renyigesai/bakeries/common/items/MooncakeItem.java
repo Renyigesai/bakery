@@ -94,7 +94,7 @@ public class MooncakeItem extends ItemNameBlockItem {
                 moonCake.setCount(1);
                 ItemUtils.givePlayerItem(givePlayer,moonCake);
                 ItemUtils.shrink(pStack,1,pPlayer);
-                givePlayer.displayClientMessage(Component.translatable("tip.bakeries.give_mooncake",pPlayer.getName().getString()),true);
+                givePlayer.displayClientMessage(Component.translatable("tooltips.bakeries.give_mooncake",pPlayer.getName().getString()),true);
                 return InteractionResult.SUCCESS;
             }
         }

@@ -24,13 +24,10 @@ public class BakeriesKeyMapping {
             }
             super.setDown(isDown);
             if (Minecraft.getInstance().getConnection() != null) {
-                int type = 1;
-                if (isDownOld != isDown && isDown) {
-                    type = 0;
-                }
+                int type = isDown ? 0 : 1;
                 PacketDistributor.sendToServer(new KeyDownMessage(type));
-                isDownOld = isDown;
             }
+            isDownOld = isDown;
         }
     };
     @SubscribeEvent

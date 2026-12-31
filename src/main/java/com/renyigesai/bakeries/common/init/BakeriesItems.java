@@ -13,6 +13,8 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.block.Block;
@@ -35,11 +37,13 @@ public class BakeriesItems {
 
     }
 
-    // ==================== BAKERY_TAB（默认 group） ====================
+    // ==================== BAKERY_TAB（默认 group，顺序与 1.20.1 创造栏一致） ====================
 
-    // ---------- 1. 功能方块 / 机器 ----------
     @ItemData(zhCn = "烤炉", model = ItemData.ModelType.CUSTOM)
     public static final DeferredItem<Item> OVEN;
+
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "石窑炉", model = ItemData.ModelType.CUSTOM)
+    public static final DeferredItem<Item> STONE_KILN;
 
     @ItemData(zhCn = "烤吐司机", model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> TOASTER;
@@ -59,16 +63,15 @@ public class BakeriesItems {
     @ItemData(zhCn = "面胚制作台", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> DOUGH_CRAFTING_TABLE;
 
-    @ItemData(zhCn = "发酵罐", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
+    @ItemData(zhCn = "发酵罐", itemType = ItemData.ItemType.BLOCK,model = ItemData.ModelType.CUSTOM)
     public static final DeferredItem<Item> FERMENTATION_TANK;
 
-    @ItemData(zhCn = "满装酵母罐", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
+    @ItemData(zhCn = "满装酵母罐", itemType = ItemData.ItemType.BLOCK,model = ItemData.ModelType.CUSTOM)
     public static final DeferredItem<Item> YEAST_TANK;
 
-    @ItemData(zhCn = "满装奶酪罐", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
+    @ItemData(zhCn = "满装奶酪罐", itemType = ItemData.ItemType.BLOCK,model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> CHEESE_TANK;
 
-    // ---------- 2. 装饰 / 家具方块 ----------
     @ItemData(zhCn = "厨台", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> CUPBOARD;
 
@@ -102,7 +105,6 @@ public class BakeriesItems {
     @ItemData(zhCn = "菜单", model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> MENU;
 
-    // ---------- 3. 收纳 / 展示方块 ----------
     @ItemData(zhCn = "木盘", model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> WOOD_TRAY;
 
@@ -124,18 +126,26 @@ public class BakeriesItems {
     @ItemData(zhCn = "玻璃橱柜门", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> GLASS_CABINET_DOOR;
 
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "玻璃橱柜门", enUs = "Glass Cabinet Door", model = ItemData.ModelType.CUSTOM)
+    public static final DeferredItem<Item> GLASS_CABINET_DOOR_TWO;
+
     @ItemData(zhCn = "全麦面粉袋", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> WHOLE_WHEAT_FLOUR_BAG;
 
     @ItemData(zhCn = "面粉袋", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> FLOUR_BAG;
 
-    // ---------- 4. 工具 ----------
     @ItemData(zhCn = "面粉筛", model = ItemData.ModelType.CUSTOM)
     public static final DeferredItem<Item> FLOUR_SIEVE;
 
     @ItemData(zhCn = "面包刀", model = ItemData.ModelType.TOOL)
     public static final DeferredItem<Item> BREAD_KNIFE;
+
+    @ItemData(zhCn = "下界合金面包刀", model = ItemData.ModelType.TOOL)
+    public static final DeferredItem<Item> NETHERITE_BREAD_KNIFE;
+
+    @ItemData(zhCn = "炉铲", model = ItemData.ModelType.CUSTOM)
+    public static final DeferredItem<Item> STONE_KILN_SHOVEL;
 
     @ItemData(zhCn = "模具", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> MOULD;
@@ -152,7 +162,6 @@ public class BakeriesItems {
     @ItemData(zhCn = "油纸")
     public static final DeferredItem<Item> SILICONE_PAPER;
 
-    // ---------- 5. 原材料 / 食材 ----------
     @ItemData(zhCn = "盐矿石", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> SALT_ORE;
 
@@ -161,6 +170,9 @@ public class BakeriesItems {
 
     @ItemData(zhCn = "盐水桶")
     public static final DeferredItem<Item> SALT_WATER_BUCKET;
+
+    @ItemData(zhCn = "盐桶")
+    public static final DeferredItem<Item> SALT_BUCKET;
 
     @ItemData(zhCn = "盐块", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> RAW_SALT_BLOCK;
@@ -197,6 +209,9 @@ public class BakeriesItems {
 
     @ItemData(zhCn = "打发奶油")
     public static final DeferredItem<Item> FOAMED_CREAM;
+
+    @ItemData(zhCn = "可可奶油")
+    public static final DeferredItem<Item> COCOA_CREAM;
 
     @ItemData(zhCn = "奶酪奶油")
     public static final DeferredItem<Item> CHEESE_CREAM;
@@ -261,7 +276,6 @@ public class BakeriesItems {
     @ItemData(zhCn = "肉松")
     public static final DeferredItem<Item> MEAT_FLOSS;
 
-    // ---------- 6. 面包 / 基础食物 ----------
     @ItemData(zhCn = "司康")
     public static final DeferredItem<Item> SCONE;
 
@@ -270,6 +284,9 @@ public class BakeriesItems {
 
     @ItemData(zhCn = "鲜肉月饼")
     public static final DeferredItem<Item> PORK_MOONCAKE;
+
+    @ItemData(zhCn = "叉烧酥")
+    public static final DeferredItem<Item> CHAR_SIU_PASTRY;
 
     @ItemData(zhCn = "贝果", model = ItemData.ModelType.BREAD)
     public static final DeferredItem<Item> BAGEL;
@@ -283,7 +300,7 @@ public class BakeriesItems {
     @ItemData(zhCn = "圆面包", model = ItemData.ModelType.BREAD)
     public static final DeferredItem<Item> ROUND_BREAD;
 
-    @ItemData(zhCn = "莓果面包", model = ItemData.ModelType.BREAD, group = NOT)
+    @ItemData(zhCn = "莓果面包", model = ItemData.ModelType.BREAD)
     public static final DeferredItem<Item> BERRY_BREAD;
 
     @ItemData(zhCn = "乳酪面包", model = ItemData.ModelType.BREAD)
@@ -331,7 +348,6 @@ public class BakeriesItems {
     @ItemData(zhCn = "芋泥咸蛋黄面包", model = ItemData.ModelType.BREAD)
     public static final DeferredItem<Item> TARO_SALT_YOLK_BREAD;
 
-    // ---------- 7. 吐司 / 加工面包 ----------
     @ItemData(zhCn = "吐司", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
     public static final DeferredItem<Item> TOAST;
 
@@ -362,7 +378,6 @@ public class BakeriesItems {
     @ItemData(zhCn = "番茄奶酪可颂三明治", model = ItemData.ModelType.BREAD)
     public static final DeferredItem<Item> TOMATO_CHEESE_CROISSANT_SANDWICH;
 
-    // ---------- 8. 蛋糕 / 甜点 ----------
     @ItemData(zhCn = "蛋糕胚")
     public static final DeferredItem<Item> CAKE_BASE;
 
@@ -405,19 +420,24 @@ public class BakeriesItems {
     @ItemData(zhCn = "巴斯克蛋糕")
     public static final DeferredItem<Item> BASQUE_CAKE;
 
+    @ItemData(zhCn = "芋泥蛋糕")
+    public static final DeferredItem<Item> TARO_CAKE;
+
     @ItemData(zhCn = "年糕糕")
     public static final DeferredItem<Item> NIANGAO_CAKE;
 
-    @ItemData(zhCn = "芋泥蛋糕")
-    public static final DeferredItem<Item> TARO_CAKE;
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "奶油南瓜派", model = ItemData.ModelType.CUSTOM)
+    public static final DeferredItem<Item> CREAM_PUMPKIN_PIE;
 
     @ItemData(zhCn = "蛋挞")
     public static final DeferredItem<Item> EGG_TART;
 
-// ---------- 9. 披萨 ----------
-// （BakeriesItems 中暂无对应字段）
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "披萨", model = ItemData.ModelType.CUSTOM)
+    public static final DeferredItem<Item> PIZZA;
 
-    // ---------- 10. 饮料 ----------
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "披萨", enUs = "Pizza", model = ItemData.ModelType.CUSTOM)
+    public static final DeferredItem<Item> CUSTOM_PIZZA;
+
     @ItemData(zhCn = "冰美式", model = ItemData.ModelType.CUSTOM)
     public static final DeferredItem<Item> ICED_AMERICAN;
 
@@ -445,14 +465,15 @@ public class BakeriesItems {
     @ItemData(zhCn = "珍珠奶茶",model = ItemData.ModelType.CUSTOM)
     public static final DeferredItem<Item> MILK_TEA;
 
-// ---------- 11. 唱片 ----------
-// （BakeriesItems 中暂无对应字段）
+    @ItemData(zhCn = "音乐唱片", enUs = "Music Disc", model = ItemData.ModelType.CUSTOM)
+    public static final DeferredItem<Item> MUSIC_DISC_BAKING_IN_PROGRESS;
 
     // ==================== COMPAT_TAB（group = COMPAT_TAB） ====================
+
     @ItemData(zhCn = "米面包面胚", model = ItemData.ModelType.CUSTOM, group = COMPAT_TAB)
     public static final DeferredItem<Item> RICE_BREAD_DOUGH;
 
-    @ItemData(zhCn = "生云腿月饼",group = COMPAT_TAB)
+    @ItemData(zhCn = "生云腿月饼", group = COMPAT_TAB)
     public static final DeferredItem<Item> RAW_YUNTUI_MOONCAKE;
 
     @ItemData(zhCn = "米面包", model = ItemData.ModelType.BREAD, group = COMPAT_TAB)
@@ -460,6 +481,9 @@ public class BakeriesItems {
 
     @ItemData(zhCn = "鲑鱼三明治", model = ItemData.ModelType.BREAD, group = COMPAT_TAB)
     public static final DeferredItem<Item> SALMON_SANDWICH;
+
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "蒜香法棍", model = ItemData.ModelType.CUSTOM, group = COMPAT_TAB)
+    public static final DeferredItem<Item> GARLIC_FLAVORED_BAGUETTE;
 
     @ItemData(zhCn = "云腿月饼", group = COMPAT_TAB)
     public static final DeferredItem<Item> YUNTUI_MOONCAKE;
@@ -473,9 +497,8 @@ public class BakeriesItems {
     @ItemData(zhCn = "橙子美式", model = ItemData.ModelType.CUSTOM, group = COMPAT_TAB)
     public static final DeferredItem<Item> ORANGE_AMERICAN;
 
-// ==================== SFP_TAB（group = SFP_TAB） ====================
+    // ==================== SFP_TAB（group = SFP_TAB） ====================
 
-    // ---------- 桶装原料 ----------
     @ItemData(zhCn = "蛋糕糊桶", group = SFP_TAB)
     public static final DeferredItem<Item> CAKE_PASTE_BUCKET;
 
@@ -485,7 +508,6 @@ public class BakeriesItems {
     @ItemData(zhCn = "打发蛋白桶", group = SFP_TAB)
     public static final DeferredItem<Item> FOAMED_PROTEIN_BUCKET;
 
-    // ---------- 基础面团（含发酵版本） ----------
     @ItemData(zhCn = "甜面团", group = SFP_TAB)
     public static final DeferredItem<Item> SWEET_DOUGH;
 
@@ -510,104 +532,156 @@ public class BakeriesItems {
     @ItemData(zhCn = "发酵全麦面团", group = SFP_TAB)
     public static final DeferredItem<Item> WHOLE_WHEAT_DOUGH_FERMENTATION;
 
-    @ItemData(zhCn = "酥面团",group = SFP_TAB)
+    @ItemData(zhCn = "酥面团", group = SFP_TAB)
     public static final DeferredItem<Item> CRISPY_DOUGH;
 
     @ItemData(zhCn = "酥皮", group = SFP_TAB)
     public static final DeferredItem<Item> PASTRY;
 
-    // ---------- 蛋挞 ----------
     @ItemData(zhCn = "蛋挞壳", group = SFP_TAB)
     public static final DeferredItem<Item> EGG_TART_SHELL;
 
     @ItemData(zhCn = "生蛋挞", group = SFP_TAB)
     public static final DeferredItem<Item> RAW_EGG_TART;
 
-    @ItemData(zhCn = "司康面胚",group = SFP_TAB)
+    @ItemData(zhCn = "司康面胚", group = SFP_TAB)
     public static final DeferredItem<Item> SCONE_DOUGH;
 
-    @ItemData(zhCn = "生月饼",group = SFP_TAB)
+    @ItemData(zhCn = "生月饼", group = SFP_TAB)
     public static final DeferredItem<Item> RAW_MOONCAKE;
 
-    @ItemData(zhCn = "生鲜肉月饼",group = SFP_TAB)
+    @ItemData(zhCn = "生鲜肉月饼", group = SFP_TAB)
     public static final DeferredItem<Item> RAW_PORK_MOONCAKE;
 
-    // ---------- 模具 / 面糊 ----------
-    @ItemData(zhCn = "吐司面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "吐司面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> MOULD_TOAST_DOUGH;
 
-    @ItemData(zhCn = "奶酪可可吐司面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "奶酪可可吐司面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> MOULD_CHEESE_COCOA_TOAST_DOUGH;
 
-    @ItemData(zhCn = "蛋糕胚面糊", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "蛋糕胚面糊", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> MOULD_CAKE_PASTE;
 
-    @ItemData(zhCn = "胡萝卜蛋糕面糊", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "胡萝卜蛋糕面糊", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> MOULD_CARROT_CAKE_PASTE;
 
-    @ItemData(zhCn = "巴斯克芝士蛋糕面糊", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "巴斯克芝士蛋糕面糊", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> MOULD_BASQUE_CAKE_PASTE;
 
-    @ItemData(zhCn = "红丝绒蛋糕面糊", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "红丝绒蛋糕面糊", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> MOULD_RED_VELVET_CAKE_PASTE;
 
-    @ItemData(zhCn = "抹茶蛋糕面糊", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "抹茶蛋糕面糊", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> MOULD_MATCHA_CAKE_PASTE;
 
-    @ItemData(zhCn = "磅蛋糕面糊", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "磅蛋糕面糊", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> MOULD_POUND_CAKE_PASTE;
 
     @ItemData(zhCn = "装有蛋糕糊的纸杯", group = SFP_TAB)
     public static final DeferredItem<Item> PAPER_CUP_CAKE_PASTE;
 
-    // ---------- 面包面团 ----------
-    @ItemData(zhCn = "贝果面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "贝果面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> BAGEL_DOUGH;
 
-    @ItemData(zhCn = "全麦贝果面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "全麦贝果面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> WHOLE_WHEAT_BAGEL_DOUGH;
 
-    @ItemData(zhCn = "圆面包面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "圆面包面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> ROUND_BREAD_DOUGH;
 
-    @ItemData(zhCn = "红糖卷面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "莓果面包面胚", group = SFP_TAB)
+    public static final DeferredItem<Item> BERRY_BREAD_DOUGH;
+
+    @ItemData(zhCn = "红糖卷面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> BROWN_SUGAR_ROLL_DOUGH;
 
-    @ItemData(zhCn = "菠萝包面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "菠萝包面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> PINEAPPLE_BUN_DOUGH;
 
-    @ItemData(zhCn = "可颂面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "可颂面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> CROISSANT_DOUGH;
 
-    @ItemData(zhCn = "盐可颂面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "盐可颂面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> SALT_CROISSANT_DOUGH;
 
-    @ItemData(zhCn = "法棍面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "法棍面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> BAGUETTE_DOUGH;
 
-    @ItemData(zhCn = "恰巴塔面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "恰巴塔面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> CIABATTA_DOUGH;
 
-    @ItemData(zhCn = "佛卡夏面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "佛卡夏面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> FOCACCIA_DOUGH;
 
-    @ItemData(zhCn = "乡村面包面胚", group = SFP_TAB, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "乡村面包面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
     public static final DeferredItem<Item> COUNTRY_BREAD_DOUGH;
 
-    // ==================== NOT group（不进标签，或仅作占位） ====================
-    @ItemData(zhCn = "满装牛奶罐", group = NOT, itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
+    @ItemData(zhCn = "奶油南瓜派面胚", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
+    public static final DeferredItem<Item> CREAM_PUMPKIN_PIE_DOUGH;
+
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "披萨面饼", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
+    public static final DeferredItem<Item> PIZZA_FLATBREAD;
+
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "生披萨", model = ItemData.ModelType.CUSTOM, group = SFP_TAB)
+    public static final DeferredItem<Item> RAW_PIZZA;
+
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "生披萨", group = SFP_TAB)
+    public static final DeferredItem<Item> RAW_CUSTOM_PIZZA;
+
+    // ==================== NOT（不在创造栏显示） ====================
+
+    @ItemData(zhCn = "盒装鸡蛋", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BREAD, group = NOT)
+    public static final DeferredItem<Item> BOXED_EGG;
+
+    @ItemData(zhCn = "超长蛋挞", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> LONG_EGG_TART;
+
+    @ItemData(zhCn = "灯箱", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK, group = NOT)
+    public static final DeferredItem<Item> LIGHT_BOX;
+
+    @ItemData(zhCn = "狐狸装饰模板", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> FOX_DECORATION_TEMPLATE;
+
+    @ItemData(zhCn = "pink装饰模板", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> PINK_DECORATION_TEMPLATE;
+
+    @ItemData(zhCn = "Create装饰模板", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> CREATE_DECORATION_TEMPLATE;
+
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "香肠披萨", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> SAUSAGE_PIZZA;
+
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "肉酱披萨", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> MEAT_PASTE_PIZZA;
+
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "吊灯", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> CHANDELIER;
+
+    @ItemData(zhCn = "南瓜派", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> RAW_PUMPKIN_PIE;
+
+    @ItemData(zhCn = "生派壳", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> RAW_TARE_CRUST;
+
+    @ItemData(zhCn = "粗盐", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> COARSE_SALT;
+
+    @ItemData(itemType = ItemData.ItemType.BLOCK, zhCn = "盘装云腿月饼", model = ItemData.ModelType.CUSTOM, group = NOT)
+    public static final DeferredItem<Item> TRAY_YUNTUI_MOONCAKE;
+
+    @ItemData(zhCn = "满装牛奶罐", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.CUSTOM, group = NOT)
     public static final DeferredItem<Item> MILK_TANK;
 
     @ItemData(zhCn = "冰块", group = NOT)
     public static final DeferredItem<Item> ICE_CUBES;
 
-    @ItemData(zhCn = "吐司", group = NOT, itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
+    @ItemData(zhCn = "吐司", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK, group = NOT)
     public static final DeferredItem<Item> MOULD_TOAST;
 
-    @ItemData(zhCn = "奶酪可可吐司", group = NOT, itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
+    @ItemData(zhCn = "奶酪可可吐司", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK, group = NOT)
     public static final DeferredItem<Item> MOULD_CHEESE_COCOA_TOAST;
 
-    @ItemData(zhCn = "磅蛋糕", group = NOT, itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK)
+    @ItemData(zhCn = "磅蛋糕", itemType = ItemData.ItemType.BLOCK, model = ItemData.ModelType.BLOCK, group = NOT)
     public static final DeferredItem<Item> MOULD_POUND_CAKE;
 
     @ItemData(zhCn = "自定义蛋糕", model = ItemData.ModelType.CUSTOM, group = NOT)
@@ -628,7 +702,7 @@ public class BakeriesItems {
     @ItemData(zhCn = "胡萝卜蛋糕", model = ItemData.ModelType.CUSTOM, group = NOT)
     public static final DeferredItem<MouldCakeBlockItem> MOULD_CARROT_CAKE;
 
-    @ItemData(zhCn = "永恒法棍", group = NOT, model = ItemData.ModelType.CUSTOM)
+    @ItemData(zhCn = "永恒法棍", model = ItemData.ModelType.CUSTOM, group = NOT)
     public static final DeferredItem<Item> ETERNAL_BAGUETTE;
 
     public static final List<String> MOULD_CAKES;
@@ -672,6 +746,7 @@ public class BakeriesItems {
         MENU = block(BakeriesBlocks.MENU);
         WOOD_TRAY = block(BakeriesBlocks.WOOD_TRAY);
         BREAD_KNIFE = REGISTER.register("bread_knife",()-> new BreadKnifeItem(Tiers.IRON,new Item.Properties()));
+        NETHERITE_BREAD_KNIFE = REGISTER.register("netherite_bread_knife",()-> new BreadKnifeItem(Tiers.NETHERITE,new Item.Properties()));
         FLOUR_SIEVE = REGISTER.register("flour_sieve",()-> new FlourSieveItem(new Item.Properties().stacksTo(1).durability(250)));
         MOULD = block(BakeriesBlocks.MOULD);
         MOULD_TWO = block(BakeriesBlocks.MOULD_TWO);
@@ -685,6 +760,8 @@ public class BakeriesItems {
         SALT_ORE = block(BakeriesBlocks.SALT_ORE);
         DEEPSLATE_SALT_ORE = block(BakeriesBlocks.DEEPSLATE_SALT_ORE);
         SALT = item("salt");
+        SALT_BUCKET = REGISTER.register("salt_bucket",()-> new Item(new Item.Properties().stacksTo(16).craftRemainder(Items.BUCKET)));
+        BOXED_EGG = REGISTER.register("boxed_egg",()-> new PileItem(BakeriesBlocks.BOXED_EGG.get(), new Item.Properties()));
         RAW_SALT_BLOCK = block(BakeriesBlocks.RAW_SALT_BLOCK);
         SALT_WATER_BUCKET = REGISTER.register("salt_water_bucket",()-> new BucketItem(BakeriesFluids.SALT_WATER.get(),new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
         BOTTLE_YEAST = REGISTER.register("bottle_yeast",()-> new Item(new Item.Properties().craftRemainder(Items.GLASS_BOTTLE)));
@@ -711,6 +788,8 @@ public class BakeriesItems {
         MEAT_FLOSS = foodItem("meat_floss",BakeriesFoodProperties.MEAT_FLOSS);
         ICE_CUBES = item("ice_cubes");
         SCONE = foodItem("scone",BakeriesFoodProperties.SCONE);
+        CHAR_SIU_PASTRY = foodItem("char_siu_pastry",BakeriesFoodProperties.CHAR_SIU_PASTRY);
+        COCOA_CREAM = foodItem("cocoa_cream",BakeriesFoodProperties.COCOA_CREAM);
         TOMATO = REGISTER.register("tomato",()-> new BlockItem(BakeriesBlocks.TOMATO.get(),new Item.Properties().food(BakeriesFoodProperties.TOMATO)));
         OLIVE = foodItem("olive",BakeriesFoodProperties.OLIVE);
         TARO = REGISTER.register("taro",()-> new ItemNameBlockItem(BakeriesBlocks.TARO.get(), new Item.Properties()));
@@ -752,6 +831,10 @@ public class BakeriesItems {
         MOULD_CHEESE_COCOA_TOAST = mouldBlock(BakeriesBlocks.MOULD_CHEESE_COCOA_TOAST);
         MOULD_POUND_CAKE = mouldBlock(BakeriesBlocks.MOULD_POUND_CAKE);
         EGG_TART = foodBreadBlock(BakeriesBlocks.EGG_TART,BakeriesFoodProperties.EGG_TART);
+        LONG_EGG_TART = REGISTER.register("long_egg_tart", () -> new LongEggTartItem(BakeriesBlocks.LONG_EGG_TART.get(), new Item.Properties().food(BakeriesFoodProperties.EGG_TART).stacksTo(1), 4, true, false));
+        FOX_DECORATION_TEMPLATE = item("fox_decoration_template");
+        PINK_DECORATION_TEMPLATE = item("pink_decoration_template");
+        CREATE_DECORATION_TEMPLATE = item("create_decoration_template");
         TARO_SALT_YOLK_BREAD = REGISTER.register("taro_salt_yolk_bread",()-> new PileItem(BakeriesBlocks.TARO_SALT_YOLK_BREAD.get(), new Item.Properties().food(BakeriesFoodProperties.TARO_SALT_YOLK_BREAD).rarity(BakeriesRarity.getTaro()),true));
         CREAM_MUSHROOM_SOUP_WITH_BAGUETTE = REGISTER.register("cream_mushroom_soup_with_baguette",()-> new BlockItem((BakeriesBlocks.CREAM_MUSHROOM_SOUP_WITH_BAGUETTE.get()),new Item.Properties().food(conditionReturnFood(ModIsLoaded.isKaleidoscopeCookery(),BakeriesFoodProperties.CREAM_MUSHROOM_SOUP_WITH_BAGUETTE_KALEIDOSCOPE_COOKERY,BakeriesFoodProperties.CREAM_MUSHROOM_SOUP_WITH_BAGUETTE)).stacksTo(16).craftRemainder(Items.FLOWER_POT)));
         DONGPO_PORK_HAMBURG = foodBreadBlock(BakeriesBlocks.DONGPO_PORK_HAMBURG,conditionReturnFood(ModIsLoaded.isKaleidoscopeCookery(),BakeriesFoodProperties.DONGPO_PORK_HAMBURG_KALEIDOSCOPE_COOKERY,BakeriesFoodProperties.DONGPO_PORK_HAMBURG));
@@ -813,6 +896,7 @@ public class BakeriesItems {
         RAW_EGG_TART = rawItem("raw_egg_tart",180);
         SCONE_DOUGH = rawItem("scone_dough",180);
         RAW_MOONCAKE = REGISTER.register("raw_mooncake",()-> new MooncakeItem(BakeriesBlocks.MOONCAKE.get(),new Item.Properties().stacksTo(16)));
+        BERRY_BREAD_DOUGH = rawItem("berry_bread_dough",185);
         RAW_PORK_MOONCAKE = rawItem("raw_pork_mooncake",170);
         BAGEL_DOUGH = rawItem("bagel_dough",200);
         WHOLE_WHEAT_BAGEL_DOUGH = rawItem("whole_wheat_bagel_dough",200);
@@ -848,6 +932,34 @@ public class BakeriesItems {
         SALMON_SANDWICH = foodBreadBlock(BakeriesBlocks.SALMON_SANDWICH,BakeriesRarity.getAdvanced(),BakeriesFoodProperties.RICE_BREAD,true);
 
         YUNTUI_MOONCAKE = foodBreadBlock(BakeriesBlocks.YUNTUI_MOONCAKE,BakeriesFoodProperties.YUNTUI_MOONCAKE);
+
+        /*石窑炉*/
+        STONE_KILN = block(BakeriesBlocks.STONE_KILN);
+        STONE_KILN_SHOVEL = REGISTER.register("stone_kiln_shovel", StoneKilnShovelItem::new);
+
+        /*披萨*/
+        PIZZA_FLATBREAD = block(BakeriesBlocks.PIZZA_FLATBREAD);
+        RAW_PIZZA = REGISTER.register("raw_pizza", () -> new BlockItem(BakeriesBlocks.RAW_PIZZA.get(), new Item.Properties().stacksTo(16)));
+        RAW_CUSTOM_PIZZA = REGISTER.register("raw_custom_pizza", () -> new CustomPizzaItem(BakeriesBlocks.RAW_PIZZA.get()));
+        CUSTOM_PIZZA = REGISTER.register("custom_pizza", () -> new CustomPizzaItem(BakeriesBlocks.CUSTOM_PIZZA.get()));
+        PIZZA = block(BakeriesBlocks.PIZZA);
+        SAUSAGE_PIZZA = block(BakeriesBlocks.SAUSAGE_PIZZA);
+        MEAT_PASTE_PIZZA = block(BakeriesBlocks.MEAT_PASTE_PIZZA);
+
+        /*装饰与杂项*/
+        CHANDELIER = block(BakeriesBlocks.CHANDELIER);
+        GLASS_CABINET_DOOR_TWO = block(BakeriesBlocks.GLASS_CABINET_DOOR_TWO);
+        CREAM_PUMPKIN_PIE = block(BakeriesBlocks.CREAM_PUMPKIN_PIE);
+        LIGHT_BOX = block(BakeriesBlocks.LIGHT_BOX);
+        CREAM_PUMPKIN_PIE_DOUGH = rawItem("cream_pumpkin_pie_dough", 150);
+        RAW_PUMPKIN_PIE = item("raw_pumpkin_pie");
+        RAW_TARE_CRUST = item("raw_tare_crust");
+        COARSE_SALT = item("coarse_salt");
+        MUSIC_DISC_BAKING_IN_PROGRESS = REGISTER.register("music_disc_baking_in_progress", () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(net.minecraft.resources.ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.fromNamespaceAndPath(BakeriesMod.MODID, "baking_in_progress")))));
+
+        /*联动物品*/
+        TRAY_YUNTUI_MOONCAKE = block(BakeriesBlocks.TRAY_YUNTUI_MOONCAKE);
+        GARLIC_FLAVORED_BAGUETTE = REGISTER.register("garlic_flavored_baguette", () -> new GarlicFlavoredBaguetteItem(BakeriesBlocks.GARLIC_FLAVORED_BAGUETTE.get(), new Item.Properties().food(BakeriesFoodProperties.GARLIC_FLAVORED_BAGUETTE).attributes(BaguetteItem.createAttributes()).stacksTo(1).rarity(BakeriesRarity.getAdvanced()), 4));
     }
 
     private static FoodProperties conditionReturnFood(boolean condition,FoodProperties a,FoodProperties b){

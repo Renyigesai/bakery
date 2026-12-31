@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "bakeries:pizza",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "slice": "0"
+              }
+            }
+          ],
+          "name": "bakeries:pizza"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "bakeries:blocks/pizza"
+}

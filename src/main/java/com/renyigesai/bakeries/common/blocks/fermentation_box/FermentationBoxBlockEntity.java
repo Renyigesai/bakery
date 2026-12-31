@@ -112,13 +112,13 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
     }
 
     public void addFermentationMaxTime(FermentationBoxBlockEntity box, int amount) {
-        updateBlock();
         box.fermentationMaxTime = Math.min(Math.max(fermentationMaxTime + amount, 0), 1200);
+        updateBlock();
     }
 
     public void subFermentationMaxTime(FermentationBoxBlockEntity box,int amount) {
-        updateBlock();
         box.fermentationMaxTime = Math.min(Math.max(fermentationMaxTime - amount, 0),1200);
+        updateBlock();
     }
 
     public int getPerfectTime() {
@@ -329,7 +329,7 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
                     fermentation.fermentationTime[i] ++;
                 }else {
                     NonNullList<ItemStack> allResults = currentRecipe.get().value().getAllResults();
-                    ItemStack resultItem = allResults.getFirst();
+                    ItemStack resultItem = allResults.getFirst().copy();
                     boolean isPerfect = fermentation.isPerfectFermentation(fermentation);
                     boolean isFermentationItem = resultItem.getItem() instanceof IFermentationItem;
                     if (isPerfect && isFermentationItem){
@@ -347,8 +347,8 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
     }
 
     private void refreshTemperature(Level pLevel, BlockPos pPos,FermentationBoxBlockEntity fermentation){
-        if (level != null && level.getDayTime() == 23999) {
-            BakeriesMod.refreshFloatingTemperature();
+        if (pLevel != null && !pLevel.isClientSide && pLevel.getDayTime() % 24000L == 23999L) {
+            BakeriesMod.refreshFloatingTemperatureForDay(pLevel.getDayTime() / 24000L);
             fermentation.setNowPerfectTime(pLevel, pPos, fermentation);
             updateBlock();
         }
@@ -362,12 +362,12 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
     public int getNowTemperature(Level pLevel, BlockPos pPos){
         Holder<Biome> biome = pLevel.getBiome(pPos);
         float biomeTemperature = biome.value().getTemperature(pPos);
-        //小于等于0.2寒冷，等于2炎热，其余正常气温
+        //小于等于0.2寒冷，大于等于1.5炎热，其余正常气温
         //浮动温度
         int temperature;
-        if (biomeTemperature <= 0.2){
+        if (biomeTemperature <= 0.2f){
             temperature = BakeriesMod.floatingTemperature;
-        }else if (biomeTemperature == 2){
+        }else if (biomeTemperature >= 1.5f){
             temperature = 30 + BakeriesMod.floatingTemperature;
         }else {
             temperature = 23 + BakeriesMod.floatingTemperature;

@@ -32,9 +32,9 @@ public class CocoaManiaMobEffect extends MobEffect {
             Entity attacker = event.getEntity();
             Entity entity = event.getTarget();
             if (attacker instanceof LivingEntity livingEntity && livingEntity.hasEffect(BakeriesMobEffects.COCOA_MANIA)){
-/*                if (BakeriesConfig.cocoaManinDamageEffect) {*/
+                if (com.renyigesai.bakeries.BakeriesConfig.cocoaManinDamageEffect) {
                     entity.invulnerableTime = 0;
-                /*}*/
+                }
             }
         }
     }

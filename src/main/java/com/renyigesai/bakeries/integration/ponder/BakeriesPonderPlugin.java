@@ -26,10 +26,6 @@ public class BakeriesPonderPlugin implements PonderPlugin {
                 BakeriesItems.FERMENTATION_TANK,
                 BakeriesBlocks.YEAST_TANK,
                 BakeriesBlocks.CHEESE_TANK
-        ).addStoryBoard(
-                "fermentation_tank",
-                BakeriesPonderScenes::yeastTankScene,
-                BAKERIES_TAG
         ).addStoryBoard("fermentation_tank",
                 BakeriesPonderScenes::cheeseTankScene,
                 BAKERIES_TAG)

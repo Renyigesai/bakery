@@ -68,6 +68,8 @@ public class Languages extends AbstractLanguageProvider {
         add(setContainer(BakeriesMod.MODID, "suggested_time"), "Today's recommended fermentation time %s-%s", "今日建议发酵时间 %s-%s");
         add(setContainer(BakeriesMod.MODID, "today_temperature"), "Today`s Temperature%s", "今日气温%s");
         add(setContainer(BakeriesMod.MODID, "fermentation_box"), "Fermentation Box", "醒发箱");
+        add("gui.bakeries.powder_note.tip", "Click or hold and swipe across tanks to play, right-click or ESC to close", "点击或按住划过罐子演奏，右键或 ESC 退出");
+        add("tooltip.bakeries.new_year", "[Bakeries]Happy New Year! No matter how the past year went, we hope this place can bring you a little warmth. In the new year, eat well and may things keep getting better.", "【烘焙坊】新年快乐！过去一年无论好坏，都希望这里能给你添一份温暖。新的一年，好好吃饭，越来越好。");
         add(setTooltips(BakeriesMod.MODID, "bread_knife"), "When using  cut the object pointed by the target.", "使用时切开准星所指的物品");
         add(setTooltips(BakeriesMod.MODID, "wood_counter"), "Use Bowl to Change State", "使用碗右键方块以改变状态");
         add(setTooltips(BakeriesMod.MODID, "flour_sieve_0"), "Sift the item in the main hand while holding it off hand", "拿在副手时过筛主手的物品");
@@ -99,6 +101,18 @@ public class Languages extends AbstractLanguageProvider {
         add("pack.bakeries.gui","[Bakeries]GUI Texture","【烘焙坊】GUI材质包");
         add(setTooltips(BakeriesMod.MODID,"player_logged_in"),"§6[Bakeries]§fInstall Patchouli to obtain the mod tutorial book","§6【烘焙坊】§f安装帕秋莉手册以获得模组教程书");
         add("gui.jei.category.bakeries_disengage","Disengage","脱模");
+        add("container.stone_kiln","Stone Kiln","石窑炉");
+        add("item.bakeries.stone_kiln_shovel.tips","When in use, load the items indicated by the crosshair","使用时装入准星所指的物品");
+        add("item.bakeries.containing.tips","Containing","内含");
+        add("item.bakeries.custom_containing.tips","Custom Containing","自定义 内含");
+        add("item.bakeries.music_disc_baking_in_progress.desc","申张正义 - Baking in Progress","申张正义 - Baking in Progress");
+        add("tip.bakeries.pizza_cheese","You haven't placed the cheese yet","你还没放置奶酪呢");
+        add("tip.bakeries.pizza_stone_kiln_shovel","You need to use a stove shovel","你需要使用炉铲");
+        add("tip.bakeries.pizza_tomato","You need to place the tomatoes first","你需要先放置番茄");
+        add("tip.bakeries.stone_kiln_stone_kiln_shovel","Use Stone Kiln Shovel to flip","使用炉铲以翻面");
+        add("guide.bakeries.descr.heat_source","Furnace,Flast furnace,smoker and farmer's Delight stove All can be used as heat sources,You can even use oven and stone kiln as heat sources.","熔炉，高炉，烟熏炉和农夫乐事的炉灶都可以作为热源使用，你甚至可以用烤炉和石窑炉作为热源。");
+        add("guide.bakeries.descr.toaster","The Toast Driver can be used to toast bread (nonsense), and it also works with the campfire recipe.","烤吐司机可以用来烤吐司（废话），它还兼容营火的配方。");
+        add("guide.bakeries.entries.heat_source","Heat Source","热源");
     }
 
     private void addCreativeModeTabs() {
@@ -167,6 +181,7 @@ public class Languages extends AbstractLanguageProvider {
 
     private void addBlocks(){
         add("block.bakeries.salt_water_block","Salt Water","盐水");
+        add("block.bakeries.powder_tank","Powder Tank","粉罐");
         add("block.bakeries.multi_layer_cream_cake","Multi Layer Cream Cake","多层奶油蛋糕");
     }
 
@@ -203,6 +218,7 @@ public class Languages extends AbstractLanguageProvider {
         addAdvancement("get_cream_cake",translateText("Cake! Eat Cake!","蛋糕！吃下蛋糕！"),translateText("Get Cream Cake.","获得一个奶油蛋糕。"));
         addAdvancement("get_tea_astringent",translateText("No trespassing","不可侵"),translateText("Get tea astringent effect.","获得茶涩效果。"));
         addAdvancement("get_butter_latter",translateText("Full Sugar!!","全糖！！"),translateText("get Butter Latte.","获得黄油拿铁。"));
+        addAdvancement("get_long_egg_tart",translateText("Buy three, get one free","买三送一"),translateText("get Long Egg Tart.","获得一个超长蛋挞。"));
         addAdvancement("hello_world",translateText("HELLO WORLD","HELLO WORLD"),translateText("Input \"HELLO WORLD\" into the Luminous Light Sign (hidden advancement)","向发光灯牌输入“HELLO WORLD”（隐藏进度）"));
     }
 

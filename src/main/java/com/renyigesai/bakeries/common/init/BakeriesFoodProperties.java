@@ -39,6 +39,8 @@ public class BakeriesFoodProperties {
     public static final FoodProperties HONEY_BUTTER_SPREAD_TOAST;
     public static final FoodProperties HONEY_BUTTER_SPREAD_COUNTRY_BREAD;
     public static final FoodProperties SCONE;
+    public static final FoodProperties CHAR_SIU_PASTRY;
+    public static final FoodProperties COCOA_CREAM;
     public static final FoodProperties CUP_CAKE;
     public static final FoodProperties CAKE_ROLL;
     public static final FoodProperties FOAMED_CREAM;
@@ -165,6 +167,10 @@ public class BakeriesFoodProperties {
         HONEY_BUTTER_SPREAD_COUNTRY_BREAD = new FoodProperties.Builder().nutrition(6).saturationModifier(0.65f).alwaysEdible().build();
 
         SCONE = new FoodProperties.Builder().nutrition(4).saturationModifier(0.5f).alwaysEdible().build();
+
+        CHAR_SIU_PASTRY = new FoodProperties.Builder().nutrition(8).saturationModifier(0.9f).build();
+
+        COCOA_CREAM = new FoodProperties.Builder().nutrition(1).saturationModifier(1f).effect(() -> new MobEffectInstance(BakeriesMobEffects.COCOA_MANIA, 400), 1F).alwaysEdible().build();
 
         CUP_CAKE = new FoodProperties.Builder().nutrition(4).saturationModifier(0.5f)
                 .effect(()->new MobEffectInstance(BakeriesMobEffects.SOFT,1200),1f)

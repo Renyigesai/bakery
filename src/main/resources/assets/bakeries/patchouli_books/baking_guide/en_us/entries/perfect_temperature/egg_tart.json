@@ -1,5 +1,5 @@
 {
-  "name": "block.bakeries.egg_tart",
+  "name": "item.bakeries.egg_tart",
   "icon": "bakeries:egg_tart",
   "category": "bakeries:perfect_temperature",
   "advancement": "bakeries:perfect_temperature/egg_tart",
@@ -7,7 +7,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "bakeries:egg_tart",
-      "title": "180\\u00b0c"
+      "title": "200\\u00b0c"
     }
   ]
 }

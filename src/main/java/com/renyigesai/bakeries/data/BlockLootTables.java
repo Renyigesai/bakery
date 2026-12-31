@@ -2,6 +2,10 @@ package com.renyigesai.bakeries.data;
 
 
 import com.renyigesai.bakeries.api.block.AbstractPileBlock;
+import com.renyigesai.bakeries.common.blocks.CreamPumpkinPieBlock;
+import com.renyigesai.bakeries.common.blocks.pizza.CustomPizzaBlock;
+import com.renyigesai.bakeries.common.blocks.pizza.PizzaBlock;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import com.renyigesai.bakeries.common.init.BakeriesBlocks;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
@@ -66,7 +70,11 @@ public class BlockLootTables extends VanillaBlockLoot {
                 BakeriesBlocks.PORK_MOONCAKE.get(),
                 BakeriesBlocks.YUNTUI_MOONCAKE.get(),
                 BakeriesBlocks.BUTTER_LATTE.get(),
-                BakeriesBlocks.MILK_TEA.get()
+                BakeriesBlocks.MILK_TEA.get(),
+                BakeriesBlocks.GARLIC_FLAVORED_BAGUETTE.get(),
+                BakeriesBlocks.LONG_EGG_TART.get(),
+                BakeriesBlocks.BOXED_EGG.get(),
+                BakeriesBlocks.ORANGE_AMERICAN.get()
         );
         this.dropSelf(BakeriesBlocks.SALT_ORE.get());
         this.dropSelf(BakeriesBlocks.DEEPSLATE_SALT_ORE.get());
@@ -99,6 +107,27 @@ public class BlockLootTables extends VanillaBlockLoot {
         this.dropSelf(BakeriesBlocks.BLACK_WHITE_CONCRETE.get());
         this.dropSelf(BakeriesBlocks.BREAD_HOLDERS.get());
         this.dropSelf(BakeriesBlocks.MAGNETIC_PLATE.get());
+        this.dropSelf(BakeriesBlocks.STONE_KILN.get());
+        this.dropSelf(BakeriesBlocks.CHANDELIER.get());
+        this.dropSelf(BakeriesBlocks.GLASS_CABINET_DOOR_TWO.get());
+        this.add(BakeriesBlocks.CREAM_PUMPKIN_PIE.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(BakeriesBlocks.CREAM_PUMPKIN_PIE.get()).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(BakeriesBlocks.CREAM_PUMPKIN_PIE.get()).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CreamPumpkinPieBlock.BITES, 0))))));
+        this.dropSelf(BakeriesBlocks.LIGHT_BOX.get());
+        this.dropSelf(BakeriesBlocks.POWDER_TANK.get());
+        this.dropSelf(BakeriesBlocks.MILk_TANK.get());
+        this.dropSelf(BakeriesBlocks.PIZZA_FLATBREAD.get());
+        this.dropSelf(BakeriesBlocks.RAW_PIZZA.get());
+        this.dropSelf(BakeriesBlocks.TRAY_YUNTUI_MOONCAKE.get());
+        this.dropSelf(BakeriesBlocks.MOULD_CAKE.get());
+        this.dropWhenSliceZero(BakeriesBlocks.PIZZA.get(), PizzaBlock.SLICE);
+        this.dropWhenSliceZero(BakeriesBlocks.SAUSAGE_PIZZA.get(), PizzaBlock.SLICE);
+        this.dropWhenSliceZero(BakeriesBlocks.MEAT_PASTE_PIZZA.get(), PizzaBlock.SLICE);
+        this.dropWhenSliceZero(BakeriesBlocks.CUSTOM_PIZZA.get(), CustomPizzaBlock.SLICE);
+    }
+
+    private void dropWhenSliceZero(Block block, IntegerProperty slice) {
+        this.add(block, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                .add(LootItem.lootTableItem(block).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                        .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(slice, 0))))));
     }
     private void forAddAllBread(Block... blocks){
         List<Block> blockList = List.of(blocks);

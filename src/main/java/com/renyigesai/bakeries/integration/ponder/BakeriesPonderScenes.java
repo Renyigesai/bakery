@@ -1,7 +1,6 @@
 package com.renyigesai.bakeries.integration.ponder;
 
 import com.renyigesai.bakeries.api.block.IKnifeCutBlock;
-import com.renyigesai.bakeries.common.blocks.FermentationTankBlock;
 import com.renyigesai.bakeries.common.blocks.YeastTankBlock;
 import com.renyigesai.bakeries.common.blocks.magnetic_plate.MagneticPlateBlock;
 import com.renyigesai.bakeries.common.blocks.magnetic_plate.MagneticPlateBlockEntity;
@@ -23,108 +22,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 public class BakeriesPonderScenes {
-
-    public static void yeastTankScene(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("fermentation_tank_interaction", "Using the Fermentation Tank");
-        scene.configureBasePlate(0, 0, 3);
-        scene.showBasePlate();
-        scene.idle(10);
-
-        BlockPos center = util.grid().at(1, 1, 1);
-        scene.world().showSection(util.select().layer(1), Direction.DOWN);
-        scene.idle(20);
-
-        Vec3 topNode = util.vector().topOf(center);
-        Vec3 textNode = util.vector().blockSurface(center, Direction.WEST);
-
-        /*
-         * +--------------------------------------------------------------------------+
-         * |                            ADD FLOUR PHASE                               |
-         * +--------------------------------------------------------------------------+
-         */
-        scene.overlay().showText(60)
-                .placeNearTarget()
-                .text("Add 3 scoops of Whole Wheat Flour")
-                .pointAt(textNode);
-
-        for (int i = 1; i <= 3; i++) {
-            scene.overlay().showControls(topNode, Pointing.DOWN, 30)
-                    .rightClick()
-                    .withItem(new ItemStack(BakeriesItems.WHOLE_WHEAT_FLOUR.get()));
-
-            final int flourCount = i;
-            scene.world().modifyBlock(center, state -> state.setValue(FermentationTankBlock.FLOUR, flourCount), false);
-
-            scene.idle(40);
-        }
-
-        /*
-         * +--------------------------------------------------------------------------+
-         * |                            ADD WATER PHASE                               |
-         * +--------------------------------------------------------------------------+
-         */
-        scene.overlay().showText(40)
-                .placeNearTarget()
-                .text("Add water to begin fermentation")
-                .pointAt(textNode);
-
-        scene.overlay().showControls(topNode, Pointing.DOWN, 30)
-                .rightClick()
-                .withItem(new ItemStack(Items.POTION));
-
-        scene.world().modifyBlock(center, state -> state.setValue(FermentationTankBlock.WATER, true), false);
-        scene.idle(40);
-
-        /*
-         * +--------------------------------------------------------------------------+
-         * |                           FERMENTATION PROCESS                           |
-         * +--------------------------------------------------------------------------+
-         */
-        scene.overlay().showText(60)
-                .independent(40)
-                .text("When full of flour and water, it will eventually ferment into yeast");
-
-        for(int i = 0; i < 20; i++) {
-            scene.effects().emitParticles(topNode.add(0, 0.2, 0), scene.effects().simpleParticleEmitter(net.minecraft.core.particles.ParticleTypes.EFFECT, Vec3.ZERO), 1, 1);
-            scene.idle(2);
-        }
-
-        scene.world().setBlock(center, BakeriesBlocks.YEAST_TANK.get().defaultBlockState(), true);
-        scene.idle(20);
-
-        /*
-         * +--------------------------------------------------------------------------+
-         * |                           EXTRACT YEAST PHASE                            |
-         * +--------------------------------------------------------------------------+
-         */
-        scene.overlay().showText(80)
-                .placeNearTarget()
-                .text("Yeast can be extracted multiple times using glass bottles")
-                .pointAt(textNode);
-
-        scene.overlay().showControls(topNode, Pointing.DOWN, 30)
-                .rightClick()
-                .withItem(new ItemStack(Items.GLASS_BOTTLE));
-        scene.idle(15);
-        scene.world().modifyBlock(center, state -> state.setValue(YeastTankBlock.YEAST, 2), false);
-        scene.idle(25);
-
-        scene.overlay().showControls(topNode, Pointing.DOWN, 30)
-                .rightClick()
-                .withItem(new ItemStack(Items.GLASS_BOTTLE));
-        scene.idle(15);
-        scene.world().modifyBlock(center, state -> state.setValue(YeastTankBlock.YEAST, 1), false);
-        scene.idle(25);
-
-        scene.overlay().showControls(topNode, Pointing.DOWN, 30)
-                .rightClick()
-                .withItem(new ItemStack(Items.GLASS_BOTTLE));
-        scene.idle(15);
-        scene.world().setBlock(center, BakeriesBlocks.FERMENTATION_TANK.get().defaultBlockState(), false);
-        scene.idle(20);
-
-        scene.markAsFinished();
-    }
 
     public static void cheeseTankScene(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("cheese_tank_interaction", "Making Cheese in the Fermentation Tank");

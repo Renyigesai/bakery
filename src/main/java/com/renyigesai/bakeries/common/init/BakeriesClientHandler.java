@@ -4,6 +4,9 @@ import com.google.common.collect.ImmutableList;
 import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.common.client.render.block.*;
 import com.renyigesai.bakeries.common.client.model.*;
+import com.renyigesai.bakeries.common.client.model.PowderTankBakedModel;
+import com.renyigesai.bakeries.common.client.model.decorate.FoxOvenModel;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlock;
 import com.renyigesai.bakeries.common.items.MouldPasteItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockModelShaper;
@@ -41,12 +44,17 @@ public class BakeriesClientHandler {
         event.registerBlockEntityRenderer(BakeriesBlocks.Entities.MOULD_CAKE_ENTITY.get(), MouldCakeRenderer::new);
         event.registerBlockEntityRenderer(BakeriesBlocks.Entities.CUSTOM_CAKE_ENTITY.get(), CustomCakeRenderer::new);
         event.registerBlockEntityRenderer(BakeriesBlocks.Entities.MAGNETIC_PLATE_ENTITY.get(), MagneticPlateRenderer::new);
+        event.registerBlockEntityRenderer(BakeriesBlocks.Entities.STONE_KILN_ENTITY.get(), StoneKilnBlockEntityRender::new);
+        event.registerBlockEntityRenderer(BakeriesBlocks.Entities.PIZZA_FLATBREAD_ENTITY.get(), PizzaFlatbreadBlockEntityRender::new);
+        event.registerBlockEntityRenderer(BakeriesBlocks.Entities.POWDER_TANK_ENTITY.get(), PowderTankRenderer::new);
+        event.registerBlockEntityRenderer(BakeriesBlocks.Entities.LIGHT_BOX_ENTITY.get(), LightBoxRender::new);
     }
 
     @SubscribeEvent
     public static void registerLayer(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(BlenderModel.BLENDER, BlenderModel::createBodyLayer);
         event.registerLayerDefinition(OvenModel.OVEN, OvenModel::createBodyLayer);
+        event.registerLayerDefinition(FoxOvenModel.LAYER_LOCATION, FoxOvenModel::createBodyLayer);
         event.registerLayerDefinition(OvenShelfModel.OVEN_SHELF, OvenShelfModel::createBodyLayer);
         event.registerLayerDefinition(MokaPotModel.LAYER_LOCATION, MokaPotModel::createBodyLayer);
         event.registerLayerDefinition(GlassBreadRackDoorModel.LAYER_LOCATION, GlassBreadRackDoorModel::createBodyLayer);
@@ -73,6 +81,17 @@ public class BakeriesClientHandler {
                 modelRegistry.put(baseLocation1, new MouldCakeModel(model1));
             }
         });
+
+        for (BlockState state : BakeriesBlocks.POWDER_TANK.get().getStateDefinition().getPossibleStates()) {
+            if (state.getValue(PowderTankBlock.STACKED) || state.getValue(PowderTankBlock.LEVEL) == 0) {
+                continue;
+            }
+            ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
+            BakedModel blockModel = modelRegistry.get(location);
+            if (blockModel != null) {
+                modelRegistry.put(location, new PowderTankBakedModel(blockModel));
+            }
+        }
 
 
     }

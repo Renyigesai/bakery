@@ -23,6 +23,10 @@ public class CakeEffectRules {
         RULES.add(rule);
     }
 
+    public static void clearRules() {
+        RULES.clear();
+    }
+
     public static List<Function<List<MobEffectInstance>, List<MobEffectInstance>>> getRules() {
         return RULES;
     }

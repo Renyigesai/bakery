@@ -1,5 +1,6 @@
 package com.renyigesai.bakeries.common.init;
 
+import com.renyigesai.bakeries.BakeriesConfig;
 import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.api.annotation.ItemData;
 import com.renyigesai.bakeries.api.items.StackingCreativeModeTab;
@@ -8,6 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -39,6 +41,14 @@ public class BakeriesCreativeModeTabs {
                     .icon(() -> BakeriesItems.RICE_BREAD.get().getDefaultInstance())
                     .displayItems((parameters, output) -> addCreativeModeTab(output,"2_bakeries_compat",BakeriesItems.class,true)).build());
 
+    private static boolean isFermentationGated(Item item) {
+        return item == BakeriesItems.FERMENTATION_BOX.get()
+                || item == BakeriesItems.SWEET_DOUGH_FERMENTATION.get()
+                || item == BakeriesItems.COCOA_DOUGH_FERMENTATION.get()
+                || item == BakeriesItems.SALTED_DOUGH_FERMENTATION.get()
+                || item == BakeriesItems.WHOLE_WHEAT_DOUGH_FERMENTATION.get();
+    }
+
     private static void addCreativeModeTab(CreativeModeTab.Output output,String tab,Class<?> items,boolean conditions){
         if (!conditions){
             return;
@@ -50,7 +60,14 @@ public class BakeriesCreativeModeTabs {
                     if (object instanceof DeferredItem<?> deferredItem){
                         ItemData annotation = field.getAnnotation(ItemData.class);
                         if (annotation != null && annotation.group().equals(tab)) {
-                            output.accept(deferredItem.get());
+                            Item item = deferredItem.get();
+                            if (!BakeriesConfig.fermentationGameplay && isFermentationGated(item)) {
+                                continue;
+                            }
+                            output.accept(item);
+                            if (item == BakeriesItems.SALT.get()) {
+                                output.accept(Items.SUGAR);
+                            }
                         }
                     }
                 } catch (IllegalAccessException e) {

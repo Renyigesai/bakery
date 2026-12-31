@@ -38,12 +38,12 @@ public class FermentationBoxRender implements IBBlockEntityRenderer<Fermentation
     };
 
     public static final float[] YS = new float[]{
-            0.005f,
-            -0.005f,
-            0.005f,
-            -0.005f,
-            0.005f,
-            -0.005f,
+            0.0005f,
+            -0.0005f,
+            0.0005f,
+            -0.0005f,
+            0.0005f,
+            -0.0005f,
     };
 
     public FermentationBoxRender(BlockEntityRendererProvider.Context pContext) {
@@ -86,9 +86,13 @@ public class FermentationBoxRender implements IBBlockEntityRenderer<Fermentation
                 BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
                 Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.FIXED, false, poseStack, pBuffer, LevelRenderer.getLightColor(box.getLevel(), box.getBlockPos()), pPackedOverlay, model);
             }else {
+                BakedModel itemModel = Minecraft.getInstance().getItemRenderer().getModel(stack,level,null,0);
                 poseStack.pushPose();
-                poseStack.translate(0f,-0.25,0f);
-                poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+                if (!itemModel.isGui3d()){
+                    poseStack.translate(0f,-0.21875,0f);
+                    poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(180));
+                }
                 Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, LevelRenderer.getLightColor(box.getLevel(), box.getBlockPos()), pPackedOverlay, poseStack, pBuffer, box.getLevel(), (int) (posLong + 1));
                 poseStack.popPose();
             }

@@ -55,6 +55,7 @@ public class Tags {
 
             tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("bakeries", "upright_on_oven")))
                     .add(
+                            BakeriesItems.MOULD.get(),
                             BakeriesItems.MOULD_TOAST.get(),
                             BakeriesItems.MOULD_TOAST_DOUGH.get(),
                             BakeriesItems.MOULD_CHEESE_COCOA_TOAST.get(),
@@ -68,6 +69,8 @@ public class Tags {
                             BakeriesItems.MOULD_POUND_CAKE_PASTE.get(),
                             BakeriesItems.MOULD_POUND_CAKE.get()
                     );
+
+            tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("bakeries", "not_pizza_ingredients")));
 
             tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("bakeries", "bread_knife")))
                     .add(
@@ -149,7 +152,10 @@ public class Tags {
                             BakeriesBlocks.BLACK_WHITE_CONCRETE.get(),
                             BakeriesBlocks.MOULD_CAKE.get(),
                             BakeriesBlocks.MOULD_POUND_CAKE.get(),
-                            BakeriesBlocks.MAGNETIC_PLATE.get()
+                            BakeriesBlocks.MAGNETIC_PLATE.get(),
+                            BakeriesBlocks.STONE_KILN.get(),
+                            BakeriesBlocks.CHANDELIER.get(),
+                            BakeriesBlocks.GLASS_CABINET_DOOR_TWO.get()
                     );
 
             /* Minecraft标签 - 斧子可挖掘 */

@@ -94,9 +94,13 @@ public class BreadRackRender implements IBBlockEntityRenderer<BreadRackBlockEnti
                     BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
                     Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.FIXED, false, poseStack, pBuffer, LevelRenderer.getLightColor(level, entity.getBlockPos()), pPackedOverlay, model);
                 }else {
+                    BakedModel itemModel = Minecraft.getInstance().getItemRenderer().getModel(stack,level,null,0);
                     poseStack.pushPose();
-                    poseStack.translate(0f,-0.21875,0f);
-                    poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+                    if (!itemModel.isGui3d()){
+                        poseStack.translate(0f,-0.21875,0f);
+                        poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+                        poseStack.mulPose(Axis.YP.rotationDegrees(180));
+                    }
                     Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, LevelRenderer.getLightColor(level, entity.getBlockPos()), pPackedOverlay, poseStack, pBuffer, level, (int) entity.getBlockPos().asLong());
                     poseStack.popPose();
                 }

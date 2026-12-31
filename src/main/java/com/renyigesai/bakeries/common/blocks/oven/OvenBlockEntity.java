@@ -62,6 +62,7 @@ public class OvenBlockEntity extends BlockEntity implements Container, MenuProvi
     private final int[] max_temperatures = new int[6];
     @Getter
     public int temperature;
+    private String decorateName = "";
     private boolean newVersion = false;
 
     public final ContainerData dataAccess = new ContainerData() {
@@ -140,6 +141,7 @@ public class OvenBlockEntity extends BlockEntity implements Container, MenuProvi
         tag.putIntArray("min_temperatures", this.min_temperatures);
         tag.putIntArray("max_temperatures", this.max_temperatures);
         tag.putInt("temperature", this.temperature);
+        tag.putString("DecorateName", this.decorateName);
     }
 
     @Override
@@ -161,6 +163,7 @@ public class OvenBlockEntity extends BlockEntity implements Container, MenuProvi
             System.arraycopy(aint, 0, this.max_temperatures, 0, Math.min(this.max_temperatures.length, aint.length));
         }
         this.temperature = tag.getInt("temperature");
+        this.decorateName = tag.getString("DecorateName");
     }
     @Override
     public void onLoad() {
@@ -189,6 +192,7 @@ public class OvenBlockEntity extends BlockEntity implements Container, MenuProvi
         tag.putIntArray("min_temperatures", this.min_temperatures);
         tag.putIntArray("max_temperatures", this.max_temperatures);
         tag.putInt("temperature", this.temperature);
+        tag.putString("DecorateName", this.decorateName);
         return tag;
     }
 
@@ -288,6 +292,14 @@ public class OvenBlockEntity extends BlockEntity implements Container, MenuProvi
 
     public int getTemperature() {
         return temperature;
+    }
+
+    public String getDecorateName() {
+        return decorateName;
+    }
+
+    public void setDecorateName(String decorateName) {
+        this.decorateName = decorateName;
     }
 
     public void addTemperature(int temperature) {

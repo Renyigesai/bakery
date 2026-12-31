@@ -4,6 +4,10 @@ import com.mojang.logging.LogUtils;
 import com.renyigesai.bakeries.common.blocks.fluid.BakeriesFluidTypes;
 import com.renyigesai.bakeries.common.blocks.fluid.BakeriesFluids;
 import com.renyigesai.bakeries.common.capabilities.BakeriesCapabilities;
+import com.renyigesai.bakeries.common.client.ClientOnlyHandler;
+import com.renyigesai.bakeries.common.client.decorate.BakeriesDecorates;
+import com.renyigesai.bakeries.common.client.decorate.OvenDecorate;
+import com.renyigesai.bakeries.common.client.model.decorate.FoxOvenModel;
 import com.renyigesai.bakeries.common.init.*;
 import com.renyigesai.bakeries.common.key.BakeriesKeyMapping;
 import com.renyigesai.bakeries.common.utils.measurer.ClientUtilsMeasurer;
@@ -22,6 +26,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 
+import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.Random;
@@ -32,6 +37,7 @@ public class BakeriesMod {
     public static final Logger LOGGER = LogUtils.getLogger();
     public static boolean aprilFoolsDay;
     public static int floatingTemperature;
+    private static long lastFloatingTemperatureDay = Long.MIN_VALUE;
     public static IUtilsMeasurer utilsMeasurer;
 
     public BakeriesMod(IEventBus modEventBus, ModContainer modContainer) {
@@ -51,6 +57,7 @@ public class BakeriesMod {
         BakeriesVillagers.register(modEventBus);
         BakeriesAttributes.ATTRIBUTES.register(modEventBus);
         BakeriesCondition.CONDITION_CODECS.register(modEventBus);
+        BakeriesParticleTypes.REGISTRY.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(BakeriesCapabilities::registerFluidCapabilities);
         initClientUtilsMeasurer();
@@ -61,16 +68,41 @@ public class BakeriesMod {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         BakeriesConfig.ConfigMapping.init();
-        if (BakeriesConfig.aprilFoolsDayEffect){
-            Calendar calendar = Calendar.getInstance();
-            aprilFoolsDay = (calendar.get(Calendar.MONTH) + 1 == 4 && calendar.get(Calendar.DATE) == 1);
-        }
+        registerDecorates();
+        updateAprilFoolsDay();
         refreshFloatingTemperature();
+    }
+
+    private void registerDecorates(){
+        BakeriesDecorates.register(BakeriesItems.PINK_DECORATION_TEMPLATE.get(), new OvenDecorate(
+                BakeriesDecorates.Type.OVEN,
+                ResourceLocation.fromNamespaceAndPath(MODID, "pink"),
+                ResourceLocation.fromNamespaceAndPath(MODID, "textures/entity/oven/pink_oven/pink_oven.png")
+        ));
+
+        BakeriesDecorates.register(BakeriesItems.FOX_DECORATION_TEMPLATE.get(), new OvenDecorate(
+                BakeriesDecorates.Type.OVEN,
+                ResourceLocation.fromNamespaceAndPath(MODID, "fox"),
+                ResourceLocation.fromNamespaceAndPath(MODID, "textures/entity/oven/fox_oven/fox_oven.png"),
+                context -> new FoxOvenModel<>(context.bakeLayer(FoxOvenModel.LAYER_LOCATION))
+        ));
+    }
+
+    public static boolean isAprilFoolsDay() {
+        if (!BakeriesConfig.aprilFoolsDayEffect) {
+            return false;
+        }
+        LocalDate today = LocalDate.now();
+        return today.getMonthValue() == 4 && today.getDayOfMonth() == 1;
+    }
+
+    public static void updateAprilFoolsDay() {
+        aprilFoolsDay = isAprilFoolsDay();
     }
 
     public void initClientUtilsMeasurer(){
         if (FMLEnvironment.dist.isClient()) {
-            utilsMeasurer = new ClientUtilsMeasurer();
+            utilsMeasurer = ClientOnlyHandler.createClientUtilsMeasurer();
         } else {
             utilsMeasurer = new ServerUtilsMeasurer();
         }
@@ -78,6 +110,17 @@ public class BakeriesMod {
 
     public static void refreshFloatingTemperature(){
         floatingTemperature = new Random().nextInt(-5,10);
+    }
+
+    public static void refreshFloatingTemperatureForDay(long worldDay) {
+        if (lastFloatingTemperatureDay != worldDay) {
+            lastFloatingTemperatureDay = worldDay;
+            refreshFloatingTemperature();
+        }
+    }
+
+    public static void resetFloatingTemperatureDay() {
+        lastFloatingTemperatureDay = Long.MIN_VALUE;
     }
 
     public static boolean onAuxiliaryKey(Player player){
@@ -89,7 +132,8 @@ public class BakeriesMod {
     }
 
     public static String getAuxiliaryKeyName(){
-        return BakeriesKeyMapping.AUXILIARY.getKey().getDisplayName().getString();
+        String keyName = FMLEnvironment.dist.isClient() ? ClientOnlyHandler.getAuxiliaryKeyName() : "";
+        return keyName;
     }
 
     public static ResourceLocation prefix(String name) {

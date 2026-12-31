@@ -1,9 +1,20 @@
 pluginManagement {
     repositories {
+        maven {
+            name = 'BMCLAPI'
+            url = uri('https://bmclapi2.bangbang93.com/maven')
+        }
         gradlePluginPortal()
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'net.neoforged.gradle.userdev') {
+                useModule("net.neoforged.gradle:userdev:${requested.version}")
+            }
+        }
     }
 }
 
 plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 }

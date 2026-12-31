@@ -1,0 +1,10 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "bakeries:custom/croissant_1",
+	"render_type": "minecraft:cutout",
+	"textures": {
+		"0": "bakeries:block/dirty_choco_croissant",
+		"particle": "bakeries:block/dirty_choco_croissant"
+	}
+}

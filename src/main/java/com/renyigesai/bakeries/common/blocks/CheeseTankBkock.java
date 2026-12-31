@@ -23,7 +23,7 @@ public class CheeseTankBkock extends TankBlock {
 
     public InteractionResult ladleOut(Level pLevel, BlockPos pPos, Player pPlayer){
         ItemUtils.givePlayerItem(pPlayer,new ItemStack(BakeriesItems.CHEESE_CUBE.get(),4));
-        pLevel.setBlockAndUpdate(pPos, BakeriesBlocks.FERMENTATION_TANK.get().defaultBlockState());
+        pLevel.setBlockAndUpdate(pPos, BakeriesBlocks.POWDER_TANK.get().defaultBlockState());
         return InteractionResult.SUCCESS;
     }
 }

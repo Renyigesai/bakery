@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,6 +30,8 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
     @Shadow private EditBox searchBox;
     @Shadow protected abstract void refreshSearchResults();
     @Shadow public float scrollOffs;
+    @Shadow private List<Slot> originalSlots;
+    @Shadow private Slot destroyItemSlot;
 
     private static final Map<Integer, TabEntry> EMPTY_ROW_TO_TAB = new HashMap<>();
 
@@ -46,6 +49,7 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 
     @Inject(method = "selectTab", at = @At("HEAD"), cancellable = true)
     private void onSelectTab(CreativeModeTab tab, CallbackInfo ci) {
+        EMPTY_ROW_TO_TAB.clear();
         if (tab instanceof StackingCreativeModeTab scmt) {
             CreativeModeTab previousTab = selectedTab;
             selectedTab = tab;
@@ -53,7 +57,6 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
             this.menu.items.clear();
             this.clearDraggingState();
             List<ItemStack> combinedItems = new ArrayList<>();
-            EMPTY_ROW_TO_TAB.clear();
             int tabIndex = 0;
             for (int i = 0; i < 9; i++) combinedItems.add(ItemStack.EMPTY);
             EMPTY_ROW_TO_TAB.put(0, scmt.tabs.get(tabIndex++));
@@ -88,6 +91,15 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
             }
             this.menu.items.addAll(combinedItems);
 
+            if (previousTab != null && previousTab.getType() == CreativeModeTab.Type.INVENTORY) {
+                if (this.originalSlots != null) {
+                    this.menu.slots.clear();
+                    this.menu.slots.addAll(this.originalSlots);
+                    this.originalSlots = null;
+                }
+                this.destroyItemSlot = null;
+            }
+
             if (selectedTab.hasSearchBar()) {
                 this.searchBox.setVisible(true);
                 this.searchBox.setCanLoseFocus(false);
@@ -107,6 +119,11 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
             this.menu.scrollTo(0.0F);
             ci.cancel();
         }
+    }
+
+    @Inject(method = "removed", at = @At("HEAD"))
+    private void onRemoved(CallbackInfo ci) {
+        EMPTY_ROW_TO_TAB.clear();
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;II)V"))

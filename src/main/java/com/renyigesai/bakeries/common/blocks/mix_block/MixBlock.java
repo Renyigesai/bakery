@@ -151,8 +151,8 @@ public class MixBlock extends BaseEntityBlock {
             if (blockEntity instanceof MixBlockEntity mix) {
                 Component hoverName = itemInHand.getHoverName();
                 IUtilsMeasurer utilsMeasurer = BakeriesMod.utilsMeasurer;
-                if (utilsMeasurer instanceof ClientUtilsMeasurer clientUtilsMeasurer){
-                    int length = clientUtilsMeasurer.getLength(hoverName.getString(),90);
+                if (utilsMeasurer != null){
+                    int length = utilsMeasurer.getLength(hoverName.getString(),90);
                     String string = hoverName.getString(length);
                     mix.setText(string);
                     return true;

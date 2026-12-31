@@ -2,6 +2,8 @@ package com.renyigesai.bakeries.common.blocks.oven;
 
 
 import com.mojang.serialization.MapCodec;
+import com.renyigesai.bakeries.common.client.decorate.BakeriesDecorates;
+import com.renyigesai.bakeries.common.client.decorate.IDecorate;
 import com.renyigesai.bakeries.common.init.BakeriesSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,7 +13,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -101,6 +106,21 @@ public class OvenBlock extends BaseEntityBlock {
         super.triggerEvent(state, world, pos, eventID, eventParam);
         BlockEntity blockEntity = world.getBlockEntity(pos);
         return blockEntity != null && blockEntity.triggerEvent(eventID, eventParam);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (level.getBlockEntity(pos) instanceof OvenBlockEntity ovenBlockEntity) {
+            IDecorate iDecorate = BakeriesDecorates.map().get(stack.getItem());
+            if (iDecorate != null) {
+                if (!level.isClientSide) {
+                    ovenBlockEntity.setDecorateName(iDecorate.getName().toString());
+                    OvenBlockEntity.updateBlock(ovenBlockEntity);
+                }
+                return ItemInteractionResult.SUCCESS;
+            }
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 
     @Override

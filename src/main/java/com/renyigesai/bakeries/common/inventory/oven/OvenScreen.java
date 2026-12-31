@@ -96,16 +96,20 @@ public class OvenScreen extends AbstractContainerScreen<OvenMenu>{
         int y = this.topPos;
         // ★ 滚轮检测区域：16→20，62→66
         if (mouseX >= x + 125 && mouseX <= x + 132 && mouseY >= y + 20 && mouseY <= y + 66){
+            if (scrollY == 0.0D) {
+                return true;
+            }
             if (ovenBlockEntity != null) {
                 int count = Screen.hasShiftDown() ? 1 : 10;
                 if(scrollY > 0){
                     PacketDistributor.sendToServer(new OvenButtonMessage(OvenButtonMessage.ADD, ovenBlockEntity.getBlockPos(), (int) (scrollY * count)));
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT, 2.0F));
-                }else if(scrollY < 0){
+                }else{
                     PacketDistributor.sendToServer(new OvenButtonMessage(OvenButtonMessage.SUB, ovenBlockEntity.getBlockPos(),  (int) ((0-scrollY) * count)));
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT, 2.0F));
                 }
             }
+            return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX,scrollY);
     }

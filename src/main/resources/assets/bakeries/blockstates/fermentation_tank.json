@@ -1,28 +1,100 @@
 {
   "variants": {
-    "flour=0,water=false": {
-      "model": "bakeries:block/fermentation_tank"
+    "facing=north,level=0,stacked=false": {
+      "model": "bakeries:block/powder_tank_0"
     },
-    "flour=1,water=false": {
-      "model": "bakeries:block/fermentation_tank_flour_1"
+    "facing=north,level=0,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
     },
-    "flour=2,water=false": {
-      "model": "bakeries:block/fermentation_tank_flour_2"
+    "facing=north,level=1,stacked=false": {
+      "model": "bakeries:block/powder_tank_1"
     },
-    "flour=3,water=false": {
-      "model": "bakeries:block/fermentation_tank_flour_3"
+    "facing=north,level=1,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
     },
-    "flour=0,water=true": {
-      "model": "bakeries:block/fermentation_tank_water"
+    "facing=north,level=2,stacked=false": {
+      "model": "bakeries:block/powder_tank_2"
     },
-    "flour=1,water=true": {
-      "model": "bakeries:block/fermentation_tank_flour_1"
+    "facing=north,level=2,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
     },
-    "flour=2,water=true": {
-      "model": "bakeries:block/fermentation_tank_flour_2"
+    "facing=north,level=3,stacked=false": {
+      "model": "bakeries:block/powder_tank_3"
     },
-    "flour=3,water=true": {
-      "model": "bakeries:block/fermentation_tank_flour_3"
+    "facing=north,level=3,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=south,level=0,stacked=false": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=south,level=0,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=south,level=1,stacked=false": {
+      "model": "bakeries:block/powder_tank_1"
+    },
+    "facing=south,level=1,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=south,level=2,stacked=false": {
+      "model": "bakeries:block/powder_tank_2"
+    },
+    "facing=south,level=2,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=south,level=3,stacked=false": {
+      "model": "bakeries:block/powder_tank_3"
+    },
+    "facing=south,level=3,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=west,level=0,stacked=false": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=west,level=0,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=west,level=1,stacked=false": {
+      "model": "bakeries:block/powder_tank_1"
+    },
+    "facing=west,level=1,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=west,level=2,stacked=false": {
+      "model": "bakeries:block/powder_tank_2"
+    },
+    "facing=west,level=2,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=west,level=3,stacked=false": {
+      "model": "bakeries:block/powder_tank_3"
+    },
+    "facing=west,level=3,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=east,level=0,stacked=false": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=east,level=0,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=east,level=1,stacked=false": {
+      "model": "bakeries:block/powder_tank_1"
+    },
+    "facing=east,level=1,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=east,level=2,stacked=false": {
+      "model": "bakeries:block/powder_tank_2"
+    },
+    "facing=east,level=2,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
+    },
+    "facing=east,level=3,stacked=false": {
+      "model": "bakeries:block/powder_tank_3"
+    },
+    "facing=east,level=3,stacked=true": {
+      "model": "bakeries:block/powder_tank_0"
     }
   }
 }

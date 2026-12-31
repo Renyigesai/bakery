@@ -39,6 +39,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCategories(new FlourSieveRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new DrinkRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new FermentationBoxCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new StoneKilnCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new DisengageCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
@@ -53,6 +54,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipes(BakeriesRecipeTypes.JEI.FLOUR_SIEVE, recipeManager.getAllRecipesFor(FlourSieveRecipe.Type.INSTANCE));
         registration.addRecipes(BakeriesRecipeTypes.JEI.DRINK, recipeManager.getAllRecipesFor(DrinkRecipe.Type.INSTANCE));
         registration.addRecipes(BakeriesRecipeTypes.JEI.FERMENTATION_BOX, recipeManager.getAllRecipesFor(BakeriesRecipeTypes.FERMENTATION_BOX_TYPE.get()));
+        registration.addRecipes(BakeriesRecipeTypes.JEI.STONE_KILN, recipeManager.getAllRecipesFor(com.renyigesai.bakeries.common.recipe.StoneKilnRecipe.Type.INSTANCE));
         registration.addRecipes(BakeriesRecipeTypes.JEI.DISENGAGE, DisengageRecipe.getDisengageRecipes());
     }
 
@@ -65,6 +67,7 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(BakeriesItems.FLOUR_SIEVE.get()), BakeriesRecipeTypes.JEI.FLOUR_SIEVE);
         registration.addRecipeCatalyst(new ItemStack(BakeriesItems.DRINK_CUP.get()), BakeriesRecipeTypes.JEI.DRINK);
         registration.addRecipeCatalyst(new ItemStack(BakeriesItems.FERMENTATION_BOX.get()), BakeriesRecipeTypes.JEI.FERMENTATION_BOX);
+        registration.addRecipeCatalyst(new ItemStack(BakeriesItems.STONE_KILN.get()), BakeriesRecipeTypes.JEI.STONE_KILN);
     }
 
     @Override

@@ -3,9 +3,11 @@ package com.renyigesai.bakeries.common.client;
 import com.google.common.collect.ImmutableMap;
 import com.renyigesai.bakeries.BakeriesMod;
 import com.renyigesai.bakeries.common.blocks.glass_drink_cup.GlassDrinkCupBlockEntity;
+import com.renyigesai.bakeries.common.blocks.stone_kiln.StoneKilnBlockEntity;
 import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlockEntity;
 import com.renyigesai.bakeries.common.overlay.GlassDrinkCupOverlay;
 import com.renyigesai.bakeries.common.overlay.ILookOverlay;
+import com.renyigesai.bakeries.common.overlay.StoneKilnOverlay;
 import com.renyigesai.bakeries.common.overlay.ToasterOverlay;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -47,6 +49,7 @@ public class LookBlockEntityRegistries {
         public static void onClientSetup(FMLClientSetupEvent event) {
             LookBlockEntityRegistries.put(GlassDrinkCupBlockEntity.class,new GlassDrinkCupOverlay());
             LookBlockEntityRegistries.put(ToasterBlockEntity.class,new ToasterOverlay());
+            LookBlockEntityRegistries.put(StoneKilnBlockEntity.class,new StoneKilnOverlay());
         }
     }
 }

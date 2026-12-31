@@ -86,6 +86,8 @@ public class ItemModel extends ItemModelProvider {
                 BakeriesBlocks.ROUND_BREAD::get, "_1");
         rawBreadItem(BakeriesItems.RICE_BREAD_DOUGH,
                 BakeriesBlocks.RICE_BREAD, "_1");
+        rawBreadItem(BakeriesItems.BERRY_BREAD_DOUGH,
+                BakeriesBlocks.BERRY_BREAD::get, "_1");
         customModelItem(BakeriesItems.COUNTRY_BREAD_DOUGH,"custom/country_bread_dough");
         customModelItem(BakeriesItems.MOULD_TOAST_DOUGH,"custom/mould_toast_dough");
         customModelItem(BakeriesItems.MOULD_CHEESE_COCOA_TOAST_DOUGH,"custom/mould_toast_dough");

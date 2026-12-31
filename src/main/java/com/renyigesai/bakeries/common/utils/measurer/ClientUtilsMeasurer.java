@@ -51,4 +51,15 @@ public class ClientUtilsMeasurer implements IUtilsMeasurer {
         }
         return is3d;
     }
+
+    public boolean isItem3D(ItemStack stack,BakedModel itemModel){
+        boolean isBlock = stack.getItem() instanceof BlockItem;
+        boolean is3d;
+        if (itemModel instanceof SeparateTransformsModel.Baked){
+            is3d = isBlock && (itemModel.isGui3d() || itemModel.applyTransform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND,new PoseStack(),false).isGui3d());
+        }else {
+            is3d = isBlock && itemModel.isGui3d();
+        }
+        return is3d;
+    }
 }

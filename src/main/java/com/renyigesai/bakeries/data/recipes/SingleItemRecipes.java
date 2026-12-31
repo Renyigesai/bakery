@@ -36,6 +36,7 @@ public class SingleItemRecipes extends Recipes{
         addDoughCraftingFermentationGameplay(Ingredient.of(BakeriesItems.SALTED_DOUGH),Ingredient.of(BakeriesItems.SALTED_DOUGH_FERMENTATION),BakeriesItems.COUNTRY_BREAD_DOUGH,1,output);
         addDoughCrafting(Ingredient.of(BakeriesItems.PASTRY),BakeriesItems.EGG_TART_SHELL,3,output);
         addDoughCrafting(Ingredient.of(BakeriesItems.CRISPY_DOUGH),BakeriesItems.SCONE_DOUGH,8,output);
+        addDoughCraftingFermentationGameplay(Ingredient.of(BakeriesItems.SALTED_DOUGH),Ingredient.of(BakeriesItems.SALTED_DOUGH_FERMENTATION),BakeriesItems.PIZZA_FLATBREAD,2,output);
     }
 
     private static void onBreadKnife(RecipeOutput output){

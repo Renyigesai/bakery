@@ -1,0 +1,27 @@
+{
+  "type": "bakeries:blender",
+  "ingredients": [
+    {
+      "tag": "c:salt"
+    },
+    {
+      "tag": "c:flour"
+    },  
+    {
+      "tag": "c:flour"
+    },
+    {
+      "tag": "c:flour"
+    },
+    {
+      "tag": "c:butter"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "bakeries:butter_flour_sand"
+  }
+}

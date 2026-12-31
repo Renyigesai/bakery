@@ -17,6 +17,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
@@ -70,6 +71,7 @@ public class BlockStates extends BlockStateProvider {
         pileBlock(BakeriesBlocks.RICE_BREAD);
         pileBlock(BakeriesBlocks.BERRY_BAGEL);
         pileBlock(BakeriesBlocks.EGG_TART);
+        pileBlock(BakeriesBlocks.LONG_EGG_TART);
         pileBlock(BakeriesBlocks.FLAT_CROISSANT);
         pileBlock(BakeriesBlocks.TARO_SALT_YOLK_BREAD);
         pileBlock(BakeriesBlocks.BEARNAISE);
@@ -137,7 +139,9 @@ public class BlockStates extends BlockStateProvider {
     }
 
     public void bagBlock(Block block, String bagName) {
-        this.simpleBlock(block, this.models().cubeBottomTop(this.name(block), this.resourceBlock("flour_bag_side"), this.resourceBlock("flour_bag_bottom"), this.resourceBlock(bagName + "flour_bag_top")));
+        ModelFile vertical = this.models().cubeBottomTop(this.name(block), this.resourceBlock("flour_bag_side"), this.resourceBlock("flour_bag_bottom"), this.resourceBlock(bagName + "flour_bag_top"));
+        ModelFile horizontal = this.models().cubeBottomTop(this.name(block) + "_horizontal", this.resourceBlock("flour_bag_side"), this.resourceBlock("flour_bag_bottom"), this.resourceBlock(bagName + "flour_bag_top"));
+        this.axisBlock((RotatedPillarBlock) block, vertical, horizontal);
     }
 
     public void pileBlock(Supplier<Block> block,String modelName,String textureName){

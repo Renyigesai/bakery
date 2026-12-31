@@ -1,7 +1,7 @@
 {
   "variants": {
     "milk=3,salt=false": {
-      "model": "bakeries:block/milk_tank"
+      "model": "bakeries:block/milk_tank_1"
     },
     "milk=2,salt=false": {
       "model": "bakeries:block/milk_tank_2"
@@ -10,7 +10,7 @@
       "model": "bakeries:block/milk_tank_3"
     },
     "milk=3,salt=true": {
-      "model": "bakeries:block/milk_tank"
+      "model": "bakeries:block/milk_tank_1"
     }
   }
 }
