@@ -1,9 +1,7 @@
 {
-	"format_version": "1.9.0",
-	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "希绘版烘焙坊2026.3:block/cup_cake",
-		"particle": "希绘版烘焙坊2026.3:block/cup_cake"
+		"0": "bakeries:block/cup_cake",
+		"particle": "bakeries:block/cup_cake"
 	},
 	"elements": [
 		{

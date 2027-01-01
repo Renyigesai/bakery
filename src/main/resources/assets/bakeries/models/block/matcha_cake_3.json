@@ -3,6 +3,6 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "0": "bakeries:block/matcha_cake",
-    "particle": "bakeries:block/red_velvet_cake_base"
+    "particle": "bakeries:block/matcha_cake"
   }
 }

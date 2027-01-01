@@ -95,13 +95,13 @@ public class BakeriesMod {
     }
 
     private void registerDecorates(){
-        BakeriesDecorates.register(Items.PINK_DYE,new OvenDecorate(
+        BakeriesDecorates.register(BakeriesItems.PINK_DECORATION_TEMPLATE.get(),new OvenDecorate(
                 BakeriesDecorates.Type.OVEN,
                 new ResourceLocation(MODID,"pink"),
                 new ResourceLocation(MODID,"textures/entity/oven/pink_oven/pink_oven.png")
                 ));
 
-        BakeriesDecorates.register(Items.PINK_WOOL,new OvenDecorate(
+        BakeriesDecorates.register(BakeriesItems.FOX_DECORATION_TEMPLATE.get(),new OvenDecorate(
                 BakeriesDecorates.Type.OVEN,
                 new ResourceLocation(MODID,"fox"),
                 new ResourceLocation(MODID,"textures/entity/oven/fox_oven/fox_oven.png"),

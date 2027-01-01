@@ -1,5 +1,5 @@
 {
-  "parent": "bakeries:block/cake_base_3",
+  "parent": "bakeries:block/cake_base_4",
   "render_type": "minecraft:cutout",
   "textures": {
     "0": "bakeries:block/matcha_cake",

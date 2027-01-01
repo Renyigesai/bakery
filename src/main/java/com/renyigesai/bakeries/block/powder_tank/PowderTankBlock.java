@@ -10,10 +10,12 @@ import com.renyigesai.bakeries.util.ItemUtils;
 import com.renyigesai.bakeries.util.PowderRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -106,12 +108,12 @@ public class PowderTankBlock extends Block implements EntityBlock {
         ItemStack held = player.getItemInHand(hand);
         boolean holdingTank = held.is(BakeriesItems.FERMENTATION_TANK.get());
 
-        // 木棍：四罐堆叠在音符盒上时，蹲下打开透明琴键界面（任意面），不蹲直接敲击对应罐位发声
-        if (held.is(Items.STICK) && stacked && be.firstEmptySlot() < 0
+        // 四罐堆叠在音符盒上：烈焰棒打开透明琴键界面（任意面），木棍直接敲击顶面罐位发声
+        if ((held.is(Items.BLAZE_ROD) || held.is(Items.STICK)) && stacked && be.firstEmptySlot() < 0
                 && level.getBlockState(pos.below()).getBlock() instanceof NoteBlock) {
-            if (player.isShiftKeyDown()) {
+            if (held.is(Items.BLAZE_ROD)) {
                 if (player instanceof ServerPlayer serverPlayer) {
-                    Messages.sendToPlayer(new OpenPowderNoteScreenMessage(), serverPlayer);
+                    Messages.sendToPlayer(new OpenPowderNoteScreenMessage(pos), serverPlayer);
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -125,12 +127,46 @@ public class PowderTankBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
 
+        // 蹲下空手右键：取出一个空罐，罐里的粉直接掉出来（任意面）
+        if (held.isEmpty() && player.isShiftKeyDown()) {
+            int takeSlot;
+            if (!stacked) {
+                takeSlot = 0;
+            } else {
+                // 顶面点到哪个罐位就取哪个，否则取最后一个有罐的槽位
+                takeSlot = slotFromHit(hit, pos, state.getValue(FACING));
+                if (takeSlot < 0 || !be.tanks[takeSlot].present) {
+                    takeSlot = lastPresentSlot(be);
+                }
+            }
+            if (takeSlot < 0 || !be.tanks[takeSlot].present) {
+                return InteractionResult.PASS;
+            }
+            PowderTankBlockEntity.Tank taken = be.tanks[takeSlot];
+            ItemUtils.givePlayerItem(player, new ItemStack(BakeriesItems.FERMENTATION_TANK.get()));
+            if (!taken.powder.isEmpty()) {
+                popResource(level, pos, taken.powder.copy());
+            }
+            taken.present = false;
+            taken.powder = ItemStack.EMPTY;
+            level.playSound(null, pos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
+            if (be.isEmpty()) {
+                level.removeBlock(pos, false);
+            } else {
+                refresh(level, pos, state, be);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         int slot;
         if (!stacked) {
             slot = 0;
-        } else if (holdingTank && !player.isShiftKeyDown()) {
+        } else if (holdingTank) {
             // 手持空罐堆叠：不限制点击面，直接放进下一个空位
             slot = be.firstEmptySlot();
+        } else if (be.firstEmptySlot() == 1) {
+            // 只剩一个罐子：放粉、取粉、水/奶转换都不限制点击面
+            slot = 0;
         } else {
             slot = slotFromHit(hit, pos, state.getValue(FACING));
         }
@@ -139,26 +175,8 @@ public class PowderTankBlock extends Block implements EntityBlock {
         }
         PowderTankBlockEntity.Tank tank = be.tanks[slot];
 
-        // 1. 手持空罐子：蹲下取出一罐；否则单罐切堆叠 / 堆叠空格加入一罐
+        // 1. 手持空罐子：单罐切堆叠 / 堆叠空格加入一罐
         if (holdingTank) {
-            if (player.isShiftKeyDown()) {
-                if (!tank.present) {
-                    return InteractionResult.PASS;
-                }
-                ItemUtils.givePlayerItem(player, new ItemStack(BakeriesItems.FERMENTATION_TANK.get()));
-                if (!tank.powder.isEmpty()) {
-                    ItemUtils.givePlayerItem(player, tank.powder.copy());
-                }
-                tank.present = false;
-                tank.powder = ItemStack.EMPTY;
-                level.playSound(null, pos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
-                if (be.isEmpty()) {
-                    level.removeBlock(pos, false);
-                } else {
-                    refresh(level, pos, state, be);
-                }
-                return InteractionResult.SUCCESS;
-            }
             if (!stacked) {
                 int free = be.firstEmptySlot();
                 if (free < 0) {
@@ -201,7 +219,7 @@ public class PowderTankBlock extends Block implements EntityBlock {
         }
 
         if (be.firstEmptySlot() == 1) {
-            if ((PotionUtils.getPotion(held) == Potions.WATER && tank.powder.getCount() >= 3)){
+            if ((PotionUtils.getPotion(held) == Potions.WATER && tank.powder.is(ItemTags.create(new ResourceLocation("forge","flour/wheat"))) && tank.powder.getCount() >= 3)){
                 clearTanks(be);
                 level.setBlock(pos, BakeriesBlocks.YEAST_TANK.get().defaultBlockState().setValue(YeastTankBlock.YEAST,0), 3);
                 ItemUtils.shrink(held, 1, player);
@@ -309,6 +327,16 @@ public class PowderTankBlock extends Block implements EntityBlock {
             return -1;
         }
         return slotFromLocation(pos, facing, hit.getLocation().x, hit.getLocation().z);
+    }
+
+    /** 最后一个有罐子的罐位，没有返回 -1 */
+    private static int lastPresentSlot(PowderTankBlockEntity be) {
+        for (int i = be.tanks.length - 1; i >= 0; i--) {
+            if (be.tanks[i].present) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static void refresh(Level level, BlockPos pos, BlockState state, PowderTankBlockEntity be) {

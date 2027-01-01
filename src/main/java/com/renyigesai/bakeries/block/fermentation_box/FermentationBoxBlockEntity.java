@@ -130,18 +130,18 @@ public class FermentationBoxBlockEntity extends BaseContainerBlockEntity {
     }
 
     public void addFermentationMaxTime(FermentationBoxBlockEntity box, int amount) {
-        updateBlock();
         box.fermentationMaxTime = Math.min(Math.max(fermentationMaxTime + amount, 0), 1200);
+        updateBlock();
     }
 
     public void subFermentationMaxTime(FermentationBoxBlockEntity box,int amount) {
-        updateBlock();
         box.fermentationMaxTime = Math.min(Math.max(fermentationMaxTime - amount, 0),1200);
+        updateBlock();
     }
 
     public void setFermentationMaxTime(FermentationBoxBlockEntity box,int fermentationMaxTime) {
-        updateBlock();
         box.fermentationMaxTime = fermentationMaxTime;
+        updateBlock();
     }
 
     public int getPerfectTime() {

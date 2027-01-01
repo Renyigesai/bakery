@@ -111,6 +111,7 @@
   "item.bakeries.honey_butter_spread_toast": "Honey Butter Spread Toast",
   "item.bakeries.honey_butter_spread_country_bread": "Honey Butter Spread Country Bread",
   "item.bakeries.scone": "Scone",
+  "item.bakeries.char_siu_pastry": "Char Siu Pastry",
   "item.bakeries.butter_flour_sand": "Butter Flour Sand",
   "item.bakeries.cream_pumpkin_pie_dough": "Cream Pumpkin Pie Dough",
   "item.bakeries.paper_cup": "Paper Cup",
@@ -506,5 +507,9 @@
   "block.bakeries.tomato_cheese_croissant_sandwich": "Tomato Cheese Croissant Sandwich",
   "block.bakeries.whole_wheat_bagel": "Whole Wheat Bagel",
   "block.bakeries.yuntui_mooncake": "Yuntui Mooncake",
-  "gui.bakeries.powder_note.tip": "Click a tank to play, right-click or ESC to close"
+  "gui.bakeries.powder_note.tip": "Click or hold and swipe across tanks to play, right-click or ESC to close",
+  "item.bakeries.fox_decoration_template": "Fox Decoration Template",
+  "item.bakeries.pink_decoration_template": "Pink Decoration Template",
+  "item.bakeries.create_decoration_template": "Create Decoration Template",
+  "tooltip.bakeries.new_year": "[Bakeries]Happy New Year! No matter how the past year went, we hope this place can bring you a little warmth. In the new year, eat well and may things keep getting better."
 }

@@ -109,6 +109,9 @@ public class BakeriesItems {
     public static final RegistryObject<Item> BAYSALT_FRAME;
     public static final RegistryObject<Item> ETERNAL_BAGUETTE;
     public static final RegistryObject<Item> MUSIC_DISC_BAKING_IN_PROGRESS;
+    public static final RegistryObject<Item> FOX_DECORATION_TEMPLATE;
+    public static final RegistryObject<Item> PINK_DECORATION_TEMPLATE;
+    public static final RegistryObject<Item> CREATE_DECORATION_TEMPLATE;
 
     /*
     面包物品
@@ -182,6 +185,7 @@ public class BakeriesItems {
     其他烘焙食物物品
     */
     public static final RegistryObject<Item> SCONE;
+    public static final RegistryObject<Item> CHAR_SIU_PASTRY;
     public static final RegistryObject<Item> TRAY_SCONE;
     public static final RegistryObject<Item> CREAM_PUMPKIN_PIE;
     public static final RegistryObject<Item> EGG_TART;
@@ -374,6 +378,9 @@ public class BakeriesItems {
         STONE_KILN_SHOVEL = REGISTER.register("stone_kiln_shovel", StoneKilnShovelItem::new);
         ETERNAL_BAGUETTE = REGISTER.register("eternal_baguette", EternalBaguetteItem::new);
         MUSIC_DISC_BAKING_IN_PROGRESS = REGISTER.register("music_disc_baking_in_progress", MusicDiscBakingInProgress::new);
+        FOX_DECORATION_TEMPLATE = item("fox_decoration_template");
+        PINK_DECORATION_TEMPLATE = item("pink_decoration_template");
+        CREATE_DECORATION_TEMPLATE = item("create_decoration_template");
 
         /*
         方块物品/一般物品
@@ -499,6 +506,7 @@ public class BakeriesItems {
         其他烘焙食物物品
         */
         SCONE = foodItem("scone",BakeriesFoodProperties.SCONE);
+        CHAR_SIU_PASTRY = foodItem("char_siu_pastry",BakeriesFoodProperties.CHAR_SIU_PASTRY);
         TRAY_SCONE = REGISTER.register("tray_scone",()->new BlockItem(BakeriesBlocks.TRAY_SCONE.get(),new Item.Properties().craftRemainder(BakeriesItems.WOOD_TRAY.get()).stacksTo(1)));
         CREAM_PUMPKIN_PIE = block(BakeriesBlocks.CREAM_PUMPKIN_PIE);
         EGG_TART = foodBlockItem(BakeriesBlocks.EGG_TART,BakeriesFoodProperties.EGG_TART,true,false);

@@ -50,6 +50,8 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 
     @Inject(method = "selectTab", at = @At("HEAD"), cancellable = true)
     private void onSelectTab(CreativeModeTab tab, CallbackInfo ci) {
+        // 切到任意标签页都先清空旧的堆叠行映射；非堆叠标签页不再保留静态引用
+        EMPTY_ROW_TO_TAB.clear();
         if (tab instanceof StackingCreativeModeTab scmt) {
             CreativeModeTab previousTab = selectedTab;
             selectedTab = tab;
@@ -57,7 +59,6 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
             this.menu.items.clear();
             this.clearDraggingState();
             List<ItemStack> combinedItems = new ArrayList<>();
-            EMPTY_ROW_TO_TAB.clear();
             int tabIndex = 0;
             for (int i = 0; i < 9; i++) combinedItems.add(ItemStack.EMPTY);
             EMPTY_ROW_TO_TAB.put(0, scmt.tabs.get(tabIndex++));
@@ -121,6 +122,12 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
             this.menu.scrollTo(0.0F);
             ci.cancel();
         }
+    }
+
+    @Inject(method = "removed", at = @At("HEAD"))
+    private void onRemoved(CallbackInfo ci) {
+        // 界面关闭时释放静态行映射，避免保留 TabEntry 引用
+        EMPTY_ROW_TO_TAB.clear();
     }
 
     // 使用非独占式 @ModifyVariable 过滤隐藏标签页，避免与整合包中其他创造栏模组产生 @Redirect 冲突

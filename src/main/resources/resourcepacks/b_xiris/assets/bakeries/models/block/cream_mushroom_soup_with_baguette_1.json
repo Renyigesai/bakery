@@ -5,7 +5,7 @@
 	"textures": {
 		"0": "bakeries:block/cream_mushroom_soup_with_baguette",
 		"2": "bakeries:block/wood_tray",
-		"3": "希绘版烘焙坊2026.3:block/baguette_soup",
+		"3": "bakeries:block/baguette_soup",
 		"particle": "bakeries:block/wood_tray"
 	},
 	"elements": [

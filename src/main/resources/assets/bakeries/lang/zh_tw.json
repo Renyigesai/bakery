@@ -102,6 +102,7 @@
   "item.bakeries.honey_butter_spread_toast": "蜂蜜奶油抹醬吐司",
   "item.bakeries.honey_butter_spread_country_bread": "蜂蜜奶油抹醬鄉村麵包",
   "item.bakeries.scone": "司康餅",
+  "item.bakeries.char_siu_pastry": "叉燒酥",
   "item.bakeries.butter_flour_sand": "奶油砂糖糊",
   "item.bakeries.foamed_cream": "奶油",
   "item.bakeries.mould_cake_paste": "蛋糕胚麵糊",
@@ -384,5 +385,8 @@
   "key.bakeries.bakeries": "烘焙坊",
   "key.bakeries.auxiliary": "輔助按鍵",
   "rarity.advanced.name": "加強",
-  "gui.bakeries.powder_note.tip": "點擊罐子演奏，右鍵或 ESC 退出"
+  "gui.bakeries.powder_note.tip": "點擊或按住劃過罐子演奏，右鍵或 ESC 退出",
+  "item.bakeries.fox_decoration_template": "狐狸裝飾模板",
+  "item.bakeries.pink_decoration_template": "pink裝飾模板",
+  "item.bakeries.create_decoration_template": "Create裝飾模板"
 }

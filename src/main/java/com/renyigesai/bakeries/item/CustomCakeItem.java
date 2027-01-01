@@ -173,21 +173,36 @@ public class CustomCakeItem extends BlockItem {
     }
 
     public static void setCustomCakeNBT(CustomCakeBlockEntity cc, ItemStack stack){
+        setCustomCakeNBT(
+                cc.getPartId(),
+                cc.getPartUse(),
+                cc.getHunger(),
+                cc.getSaturation(),
+                cc.getEffects(),
+                cc.getName(),
+                stack
+        );
+    }
+
+    public static void setCustomCakeNBT(String partId, byte[] partUse,int hunger,float saturation,List<MobEffectInstance> effectInstances,@Nullable String name,ItemStack stack){
         CompoundTag tag = stack.getOrCreateTag();
 
-        tag.putString("PartId",cc.getPartId());
+        tag.putString("PartId",partId);
 
-        tag.putByteArray("PartUse",cc.getPartUse());
-        tag.putInt("Hunger",cc.getHunger());
-        tag.putFloat("Saturation",cc.getSaturation());
+        tag.putByteArray("PartUse",partUse);
+        tag.putInt("Hunger",hunger);
+        tag.putFloat("Saturation",saturation);
 
         ListTag list = new ListTag();
-        for (MobEffectInstance effect : cc.getEffects()) {
+        for (MobEffectInstance effect : effectInstances) {
             list.add(effect.save(new CompoundTag()));
         }
         tag.put("Effects",list);
 
-        tag.putString("Name",cc.getName());
+        if (name != null){
+            tag.putString("Name",name);
+        }
+
     }
 
     public static List<String> getPartIds(ItemStack stack) {

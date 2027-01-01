@@ -312,18 +312,18 @@ public class OvenBlockEntity extends BaseContainerBlockEntity implements Worldly
     }
 
     public void setTemperature(OvenBlockEntity ovenBlockEntity, int temperature) {
-        updateBlock(ovenBlockEntity);
         ovenBlockEntity.temperature = Math.min(Math.max(temperature, 0), 500);
+        updateBlock(ovenBlockEntity);
     }
 
     public void addTemperature(OvenBlockEntity ovenBlockEntity, int temperature) {
-        updateBlock(ovenBlockEntity);
         ovenBlockEntity.temperature = Math.min(Math.max(this.getTemperature(ovenBlockEntity) + temperature, 0), 500);
+        updateBlock(ovenBlockEntity);
     }
 
     public void subTemperature(OvenBlockEntity ovenBlockEntity, int temperature) {
-        updateBlock(ovenBlockEntity);
         ovenBlockEntity.temperature = Math.min(Math.max(this.getTemperature(ovenBlockEntity) - temperature, 0), 500);
+        updateBlock(ovenBlockEntity);
     }
 
     public String getDecorateName() {

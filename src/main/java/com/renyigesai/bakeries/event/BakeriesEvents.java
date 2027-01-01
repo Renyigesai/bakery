@@ -6,7 +6,6 @@ import com.renyigesai.bakeries.api.event.AnvilLandingEvent;
 import com.renyigesai.bakeries.api.event.CakeEffectRulesRegistrationEvent;
 import com.renyigesai.bakeries.compat.CompatMod;
 import com.renyigesai.bakeries.compat.create.CreateCompat;
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlock;
 import com.renyigesai.bakeries.config.BakeriesConfig;
 import com.renyigesai.bakeries.init.BakeriesItems;
 import com.renyigesai.bakeries.item.*;
@@ -14,6 +13,7 @@ import com.renyigesai.bakeries.util.ItemUtils;
 import com.renyigesai.bakeries.util.WorldUtil;
 import com.renyigesai.bakeries.util.measurer.CakeEffectRules;
 import com.renyigesai.bakeries.util.measurer.CakePartMeasurer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -47,7 +47,6 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
@@ -158,6 +157,30 @@ public class BakeriesEvents {
     }
 
     @SubscribeEvent
+    public static void onNewYearPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        boolean hasAdvancement = WorldUtil.isDoneAdvancement(player, player.level(), new ResourceLocation("bakeries","game/new_year"));
+        Advancement advancement = player.server.getAdvancements().getAdvancement(new ResourceLocation("bakeries","game/new_year"));
+        if (advancement == null) return;
+        Calendar calendar = Calendar.getInstance();
+        boolean newYear = (calendar.get(Calendar.MONTH) + 1 == 1 && calendar.get(Calendar.DATE) <= 3);
+        if (newYear) {
+            if (!hasAdvancement) {
+                player.getAdvancements().award(advancement, "new_year");
+                ItemUtils.givePlayerItem(player, new ItemStack(BakeriesItems.CHAR_SIU_PASTRY.get(),6));
+                if (!player.level().isClientSide){
+                    player.displayClientMessage(Component.translatable("tooltip.bakeries.new_year").withStyle(ChatFormatting.GOLD), false);
+                }
+            }
+        } else {
+            if (hasAdvancement) {
+                player.getAdvancements().revoke(advancement, "new_year");
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void onAnvilLanding(AnvilLandingEvent event){
         Entity entity = event.getEntity();
         Level level = event.getLevel();
@@ -177,7 +200,7 @@ public class BakeriesEvents {
                 level.addFreshEntity(new ItemEntity(level,x,y,z,new ItemStack(BakeriesItems.FLAT_CROISSANT.get())));
                 List<Player> players = level.getEntitiesOfClass(Player.class,entity.getBoundingBox().inflate(6));
                 players.forEach(player -> {
-                    if (!WorldUtil.isDoneAdvancement(player,level,new ResourceLocation("bakeries","get_flat_croissant_null"))){
+                    if (!WorldUtil.isDoneAdvancement(player,level,new ResourceLocation("bakeries","get_flat_croissant"))){
                         if (player instanceof ServerPlayer serverPlayer){
                             Advancement advancement = serverPlayer.server.getAdvancements().getAdvancement(new ResourceLocation("bakeries","get_flat_croissant"));
                             if (advancement != null) {
@@ -252,16 +275,4 @@ public class BakeriesEvents {
         }
     }
 
-    /**
-     * 蹲下拿物品右键方块时，原版会跳过方块 use 去判定物品（例如放方块），
-     * 这里对粉罐强制允许方块交互、禁用物品使用，确保蹲下时仍能执行粉罐自身的 use 逻辑。
-     */
-    @SubscribeEvent
-    public static void onShiftRightClickPowderTank(PlayerInteractEvent.RightClickBlock event){
-        if (event.getEntity().isShiftKeyDown()
-                && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof PowderTankBlock){
-            event.setUseBlock(Event.Result.ALLOW);
-            event.setUseItem(Event.Result.DENY);
-        }
-    }
 }

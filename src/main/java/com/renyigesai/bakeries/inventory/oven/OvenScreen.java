@@ -92,9 +92,14 @@ public class OvenScreen extends AbstractContainerScreen<OvenMenu> {
         int y = this.topPos;
         // 滚轮调温热区与温度条渲染范围保持一致（y + 20 至 y + 66）
         if (pMouseX >= x + 125 && pMouseX <= x + 132 && pMouseY >= y + 20 && pMouseY <= y + 66){
-            boolean flag = pDelta == 1.0;
-            Messages.sendToServer(new OvenButtonMessage(flag ? OvenButtonMessage.ADD : OvenButtonMessage.SUBTRACT, this.x, this.y, this.z, Screen.hasShiftDown() ? 1 : 10, textstate));
+            if (pDelta == 0.0D) {
+                return true;
+            }
+            // 滚轮增量不一定是 ±1（灵敏度、触控板、平滑滚动都会给出小数或大于 1 的值），只按正负判断方向
+            boolean add = pDelta > 0.0D;
+            Messages.sendToServer(new OvenButtonMessage(add ? OvenButtonMessage.ADD : OvenButtonMessage.SUBTRACT, this.x, this.y, this.z, Screen.hasShiftDown() ? 1 : 10, textstate));
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT, 2.0F));
+            return true;
         }
         return super.mouseScrolled(pMouseX, pMouseY, pDelta);
     }

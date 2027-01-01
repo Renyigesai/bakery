@@ -107,6 +107,7 @@
   "item.bakeries.honey_butter_spread_toast": "蜂蜜黄油抹吐司",
   "item.bakeries.honey_butter_spread_country_bread": "蜂蜜黄油抹乡村面包",
   "item.bakeries.scone": "司康饼",
+  "item.bakeries.char_siu_pastry": "叉烧酥",
   "item.bakeries.butter_flour_sand": "黄油面砂",
   "item.bakeries.foamed_cream": "奶油",
   "item.bakeries.mould_cake_paste": "蛋糕胚面糊",
@@ -435,6 +436,7 @@
   "tip.bakeries.raw_mooncake": "可放入任意食物作为馅料合成",
   "tip.bakeries.give_mooncake": "您收到了来自%s的月饼",
   "tooltip.bakeries.cake_part": "可用于蛋糕：%s",
+  "tooltip.bakeries.new_year": "【烘焙坊】新年快乐！过去一年无论好坏，都希望这里能给你添一份温暖。新的一年，好好吃饭，越来越好。",
   "gui.bakeries.oven.temperature": "当前温度",
   "gui.bakeries.rolling": "§o滚动调整",
   "gui.bakeries.fermentation_box.humidity": "当前湿度",
@@ -505,5 +507,8 @@
   "block.bakeries.tomato_cheese_croissant_sandwich": "番茄奶酪可颂三明治",
   "block.bakeries.whole_wheat_bagel": "全麦贝果",
   "block.bakeries.yuntui_mooncake": "云腿月饼",
-  "gui.bakeries.powder_note.tip": "点击罐子演奏，右键或 ESC 退出"
+  "gui.bakeries.powder_note.tip": "点击或按住划过罐子演奏，右键或 ESC 退出",
+  "item.bakeries.fox_decoration_template": "狐狸装饰模板",
+  "item.bakeries.pink_decoration_template": "pink装饰模板",
+  "item.bakeries.create_decoration_template": "Create装饰模板"
 }

@@ -25,7 +25,7 @@ public final class ClientPacketHandlers {
     }
 
     /** 打开粉罐琴键界面 */
-    public static void openPowderNoteScreen() {
-        Minecraft.getInstance().setScreen(new PowderNoteScreen());
+    public static void openPowderNoteScreen(BlockPos pos) {
+        Minecraft.getInstance().setScreen(new PowderNoteScreen(pos));
     }
 }

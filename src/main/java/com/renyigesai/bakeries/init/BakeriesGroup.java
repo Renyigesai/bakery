@@ -69,6 +69,9 @@ public class BakeriesGroup {
                         output.accept(BakeriesItems.ROUND_MOULD.get());              // 月饼模具
                         output.accept(BakeriesItems.PAPER_CUP.get());                // 纸杯
                         output.accept(BakeriesItems.SILICONE_PAPER.get());           // 油纸
+//                        output.accept(BakeriesItems.FOX_DECORATION_TEMPLATE.get());   // 狐狸装饰模板
+//                        output.accept(BakeriesItems.PINK_DECORATION_TEMPLATE.get());  // pink装饰模板
+//                        output.accept(BakeriesItems.CREATE_DECORATION_TEMPLATE.get());// Create装饰模板
 
                         // ========== 5. 原材料 / 食材 ==========
                         output.accept(BakeriesItems.SALT_ORE.get());                 // 盐矿石
@@ -116,6 +119,7 @@ public class BakeriesGroup {
                         output.accept(BakeriesItems.SCONE.get());                    // 司康
                         output.accept(BakeriesItems.MOONCAKE.get());                 // 月饼
                         output.accept(BakeriesItems.PORK_MOONCAKE.get());            // 鲜肉月饼
+                        output.accept(BakeriesItems.CHAR_SIU_PASTRY.get());          // 叉烧酥
                         output.accept(BakeriesItems.BAGEL.get());                    // 贝果
                         output.accept(BakeriesItems.WHOLE_WHEAT_BAGEL.get());        // 全麦贝果
                         output.accept(BakeriesItems.BERRY_BAGEL.get());              // 浆果贝果

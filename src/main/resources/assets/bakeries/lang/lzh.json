@@ -99,6 +99,7 @@
   "item.bakeries.honey_butter_spread_toast": "蜜黃油抹復炙饢",
   "item.bakeries.honey_butter_spread_country_bread": "蜜黃油抹艸市饢",
   "item.bakeries.scone": "命石餅",
+  "item.bakeries.char_siu_pastry": "叉燒酥",
   "item.bakeries.butter_flour_sand": "黃油麵沙",
   "item.bakeries.foamed_cream": "乳油",
   "item.bakeries.mould_cake_paste": "洋糕麵糊",
@@ -332,5 +333,8 @@
   "tip.bakeries.player_logged_in": "§6[焙馫園]]§f措置拔楸歷以得改囊教章",
   "gui.bakeries.oven.temperature": "時溫",
   "gui.bakeries.oven.rolling": "§o輪調",
-  "gui.bakeries.powder_note.tip": "擊罐以奏樂，右鍵或ESC可退"
+  "gui.bakeries.powder_note.tip": "擊罐或按而划之奏樂，右鍵或ESC可退",
+  "item.bakeries.fox_decoration_template": "狐狸裝飾模板",
+  "item.bakeries.pink_decoration_template": "pink裝飾模板",
+  "item.bakeries.create_decoration_template": "Create裝飾模板"
 }

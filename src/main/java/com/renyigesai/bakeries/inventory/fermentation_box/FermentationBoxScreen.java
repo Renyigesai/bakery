@@ -56,9 +56,14 @@ public class FermentationBoxScreen extends AbstractContainerScreen<FermentationB
         int x = this.leftPos;
         int y = this.topPos;
         if (pMouseX >= x + 121 && pMouseX <= x + 145 && pMouseY >= y + 33 && pMouseY <= y + 48){
-            boolean flag = pDelta == 1.0;
-            Messages.sendToServer(new FermentationBoxMessage(this.x,this.y,this.z,flag ? 0 : 1, Screen.hasShiftDown() ? 1 : 10));
+            if (pDelta == 0.0D) {
+                return true;
+            }
+            // 滚轮增量不一定是 ±1（灵敏度、触控板、平滑滚动），只按正负判断方向
+            boolean add = pDelta > 0.0D;
+            Messages.sendToServer(new FermentationBoxMessage(this.x,this.y,this.z,add ? 0 : 1, Screen.hasShiftDown() ? 1 : 10));
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT, 2.0F));
+            return true;
         }
         return super.mouseScrolled(pMouseX, pMouseY, pDelta);
     }
